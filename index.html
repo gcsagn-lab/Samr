@@ -422,6 +422,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
       <svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>
       اقتراحاتكم 💡
     </button>
+    <button class="nav-item" data-view="plans" type="button">👑 الخطط والاشتراكات</button>
     <button class="nav-item" id="themeBtn" type="button">🌙 الوضع الليلي / النهاري</button>
     <button class="nav-item" id="exportBtn" type="button">⬇️ تنزيل المحادثة</button>
     <button class="nav-item" data-view="settings" type="button">
@@ -686,6 +687,33 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
             <p id="starHint" style="margin-top:8px"></p>
             <button class="primary-btn" id="starSend" type="button" style="display:none;background:#229ED9">أرسل تقييمي للمطوّر ✈️</button>
           </div>
+        </section>
+
+        
+        <section class="panel" id="plansView" aria-label="الخطط">
+          <h2>👑 خطط Ghost</h2>
+          <p class="lede">اختار خطتك: العادي مجاني للكل، والمحترف والأسطوري باشتراك يفتح لك أقوى المميزات.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+            <div class="settings-box" style="text-align:center">
+              <div style="font-size:40px">🆓</div><h3>العادي</h3>
+              <p style="font-size:26px;font-weight:900;color:var(--ink)">مجاني</p>
+              <p>✅ محادثة ذكاء مجانية<br>✅ أغاني عراقية<br>✅ أدوات Ghost الأساسية<br>✅ مكتبة البرومبتات</p>
+              <button class="primary-btn" type="button" disabled style="opacity:.6">خطتك الحالية</button>
+            </div>
+            <div class="settings-box" style="text-align:center;border:2px solid #FF5A3C">
+              <div style="font-size:40px">🔥</div><h3>المحترف</h3>
+              <p style="font-size:26px;font-weight:900;color:var(--ink)">باشتراك</p>
+              <p>✅ كل مميزات العادي<br>✅ ذكاء أقوى وأسرع<br>✅ توليد صور أكثر<br>✅ إنشاء مواقع احترافية<br>✅ دعم أولوية</p>
+              <button class="primary-btn plan-sub" data-plan="المحترف 🔥" type="button">اشترك هسه</button>
+            </div>
+            <div class="settings-box" style="text-align:center;border:2px solid #FFB800;background:linear-gradient(180deg,rgba(255,184,0,.12),transparent)">
+              <div style="font-size:40px">👑</div><h3>الأسطوري</h3>
+              <p style="font-size:26px;font-weight:900;color:var(--ink)">باشتراك</p>
+              <p>✅ كل مميزات المحترف<br>✅ أقوى نموذج ذكاء<br>✅ حدود أعلى بمراحل<br>✅ مميزات جديدة أول بأول<br>✅ شارة أسطوري 👑</p>
+              <button class="primary-btn plan-sub" data-plan="الأسطوري 👑" type="button" style="background:linear-gradient(135deg,#FFB800,#FF5A3C)">اشترك هسه</button>
+            </div>
+          </div>
+          <p class="login-hint" id="planHint">الاشتراك يتم بمراسلة المطوّر صالح على تيليجرام، يفعّل لك خطتك مباشرة.</p>
         </section>
 
         <!-- الإعدادات والذكاء الحقيقي -->
@@ -960,6 +988,7 @@ function showView(v){
   $("settingsView").classList.toggle("on",v==="settings");
   $("suggestView").classList.toggle("on",v==="suggest");
   $("builderView").classList.toggle("on",v==="builder");
+  $("plansView").classList.toggle("on",v==="plans");
   $("composerZone").style.display=v==="chat"?"block":"none";
   var items=document.querySelectorAll(".nav-item[data-view]");
   items.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
@@ -2088,6 +2117,13 @@ window.addEventListener("error",function(e){try{var t=document.getElementById("g
     $("starHint").textContent="انسخ التقييم والصقه بتيليجرام وارسله للمطوّر ✈️";
   });
 })();
+
+document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("click",function(){
+  var txt="أريد الاشتراك بخطة "+b.dataset.plan+" في موقع Ghost";
+  if(navigator.clipboard)navigator.clipboard.writeText(txt);
+  window.open("https://t.me/s_a_v_h","_blank");
+  $("planHint").textContent="انسخ رسالة الاشتراك والصقها بتيليجرام للمطوّر صالح ✈️";
+})});
 </script>
 </body>
 </html>
