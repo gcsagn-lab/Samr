@@ -24,10 +24,10 @@
     }
   ],
   "lang": "ar",
-  "name": "جوست",
+  "name": "Ghost AI",
   "orientation": "portrait",
   "scope": "./",
-  "short_name": "جوست",
+  "short_name": "Ghost AI",
   "start_url": "./",
   "theme_color": "#D92B2B",
   "shortcuts": [
