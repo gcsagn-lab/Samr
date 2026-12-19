@@ -304,6 +304,18 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
 #empty .spark-big{animation:ghostFloat 3s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(217,43,43,.45))}
 @keyframes ghostFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @media(max-width:640px){.settings-box{border-radius:18px}.msg-user .bubble{max-width:92%}}
+
+/* Ghost polish v2 */
+.panel{max-width:920px;margin-inline:auto;width:100%}
+.panel h2{font-size:30px;background:linear-gradient(135deg,#D92B2B,#FF5A3C);-webkit-background-clip:text;background-clip:text;color:transparent}
+#toolsView .settings-box{margin-bottom:18px}
+@media(min-width:900px){#toolsView{display:none}#toolsView.on{display:block}}
+.settings-box h3{font-size:19px;margin-top:0}
+.lede{font-size:16px;line-height:1.9}
+.side-item,.nav-item{border-radius:14px;transition:background .15s,transform .15s}
+.side-item:hover,.nav-item:hover{transform:translateX(-3px)}
+.song-card,.prompt-card{border-radius:18px;transition:transform .15s,box-shadow .15s}
+.song-card:hover,.prompt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.12)}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -2006,7 +2018,8 @@ $("imgGen").addEventListener("click",()=>{
   $("imgStatus").textContent="جاري التوليد… انتظر ثواني ⏳";$("imgOut").style.display="none";$("imgDl").style.display="none";
   const im=new Image();
   im.onload=()=>{$("imgOut").src=url;$("imgOut").style.display="block";$("imgDl").href=url;$("imgDl").style.display="block";$("imgStatus").textContent="تم ✅ إذا ما عجبتك اضغط توليد مرة ثانية تطلع نسخة جديدة"};
-  im.onerror=()=>{$("imgStatus").textContent="الخدمة مشغولة هسه، جرّب بعد دقيقة"};
+  let tries=0;
+  im.onerror=()=>{if(++tries<3){$("imgStatus").textContent="أحاول مرة ثانية… ⏳";setTimeout(()=>{im.src=url+"&r="+tries},2500)}else{$("imgStatus").textContent="الخدمة مشغولة هسه، جرّب بعد دقيقة"}};
   im.src=url;
 });
 $("qrGen").addEventListener("click",()=>{
@@ -2017,7 +2030,7 @@ $("qrGen").addEventListener("click",()=>{
 async function aiTool(prompt){
   const t=$("sumText").value.trim(); if(!t){$("sumOut").textContent="الصق النص أولاً";return}
   $("sumOut").textContent="Ghost يفكّر… ⏳";
-  try{const r=await callFreeAI([{role:"user",content:prompt+"\n\n"+t}]);$("sumOut").textContent=r||"ما وصل رد، جرّب مرة ثانية"}
+  try{const r=await callFreeAI({messages:[{role:"user",text:prompt+"\n\n"+t}]});$("sumOut").textContent=r||"ما وصل رد، جرّب مرة ثانية"}
   catch(e){$("sumOut").textContent="صار خطأ، جرّب مرة ثانية"}
 }
 $("sumBtn").addEventListener("click",()=>aiTool("لخّص النص التالي بالعربية بنقاط واضحة ومختصرة:"));
