@@ -1491,6 +1491,12 @@ renderCats();renderLibrary();autoGrow();
 })();
 </script>
 <script>
+var $=function(id){return document.getElementById(id)};
+function callFreeAI(conv){
+  var msgs=[{role:"system",content:"أنت Ghost، مساعد ذكي بالعربية واللهجة العراقية. رد باختصار ووضوح."}].concat(conv.messages.slice(-10).map(function(m){return{role:m.role==="user"?"user":"assistant",content:m.text}}));
+  return fetch("https://ghost-server.gcsagn.workers.dev/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"kilo-auto/free",messages:msgs})})
+  .then(function(res){return res.json().catch(function(){return{}}).then(function(data){var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();if(!res.ok||!t)throw new Error("free-ai");return t})});
+}
 /* ================= عقل Ghost =================
    محرك إجابة محلي يفهم العربي واللهجة العراقية،
    يتذكّر سياق المحادثة، ويجاوب حسب السؤال نفسه. */
