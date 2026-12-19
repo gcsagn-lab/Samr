@@ -2137,17 +2137,17 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
   var HASHES={
    pro:["2e465568e2d254713fc3926575459018fbb1398eaf89e6a37c8c59610c7a701a","89cc174f23326e102465b2b467beb7402dd7078d1b1e8644598231d595062d90","bea3cf193011d7c92991f8d095e725d04fccb9739b7df8b0aee5d9ce2d3ea292","cbcab28f8dd84ef437889f00f500022668a3c23bc63008a1f8bc6750fbe82797","cfd2710525e323b4643edf7e42e8bb5349d7035701f9aa07ed2838326cb74c90"],
    leg:["3c7b1f7e0c3181e128b6bca0431ce803b79c535183441633f5224664a6cb0936","04ffdaa8921a49b6e1b765ab7a1d9bd81ae30f7bd6c8a49955caa0a51f64149e","fc23c1621aba1b9e15fee3b5f922631cfb7d1a3d7ff6367ce4a71c800df237c7","96e5fb20d5482596b4a18a286364be5e3206c9352b4a3a354338e4768346da29","c0a05da7c1f5d2870642956ea4d8530e325749030036a6d4e9a554244f8a07c2"]};
-  function plan(){try{return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
+  function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp){localStorage.removeItem("ghostPlan");localStorage.removeItem("ghostPlanExpiry");return "free"}return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
   function label(){return plan()==="leg"?"الأسطوري 👑":plan()==="pro"?"المحترف 🔥":"العادي المجاني"}
-  function paint(){$("planStatus").textContent="خطتك الحالية: "+label()}
+  function paint(){var exp=+localStorage.getItem("ghostPlanExpiry")||0;var days=exp?Math.max(0,Math.ceil((exp-Date.now())/86400000)):0;$("planStatus").textContent="خطتك الحالية: "+label()+(plan()!=="free"&&days?" — باقي "+days+" يوم (اشتراك شهري)":"")}
   paint();
   async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
   $("actBtn").addEventListener("click",async function(){
     var code=$("actCode").value.trim().toUpperCase();if(!code)return;
-    try{var sr=await fetch("https://ghost-server.gcsagn.workers.dev/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})});var sd=await sr.json();if(sd.ok){localStorage.setItem("ghostPlan",sd.plan);$("actHint").textContent=sd.plan==="leg"?"🎉 تم تفعيل الأسطوري 👑 من السيرفر":"🎉 تم تفعيل المحترف 🔥 من السيرفر";paint();toast("تم تفعيل اشتراكك 🎉");return}}catch(e){}
+    try{var sr=await fetch("https://ghost-server.gcsagn.workers.dev/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})});var sd=await sr.json();if(sd.ok){localStorage.setItem("ghostPlan",sd.plan);localStorage.setItem("ghostPlanExpiry",Date.now()+30*86400000);$("actHint").textContent=sd.plan==="leg"?"🎉 تم تفعيل الأسطوري 👑 من السيرفر":"🎉 تم تفعيل المحترف 🔥 من السيرفر";paint();toast("تم تفعيل اشتراكك 🎉");return}}catch(e){}
     var h=await sha(code);
-    if(HASHES.leg.includes(h)){localStorage.setItem("ghostPlan","leg");$("actHint").textContent="🎉 تم تفعيل الأسطوري 👑 استمتع بكل المميزات"}
-    else if(HASHES.pro.includes(h)){if(plan()!=="leg")localStorage.setItem("ghostPlan","pro");$("actHint").textContent="🎉 تم تفعيل المحترف 🔥"}
+    if(HASHES.leg.includes(h)){localStorage.setItem("ghostPlan","leg");localStorage.setItem("ghostPlanExpiry",Date.now()+30*86400000);$("actHint").textContent="🎉 تم تفعيل الأسطوري 👑 استمتع بكل المميزات"}
+    else if(HASHES.pro.includes(h)){if(plan()!=="leg")localStorage.setItem("ghostPlan","pro");localStorage.setItem("ghostPlanExpiry",Date.now()+30*86400000);$("actHint").textContent="🎉 تم تفعيل المحترف 🔥"}
     else{$("actHint").textContent="الكود غير صحيح، تأكد منه أو راسل المطوّر";return}
     paint();toast("تم تفعيل اشتراكك 🎉");
   });
