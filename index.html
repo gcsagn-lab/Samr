@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Ghost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF9F5; --sidebar:#F0EEE6; --surface:#FFFFFF; --surface2:#F5F3EC;
+  --ink:#1F1E1D; --muted:#6F6D64; --faint:#9A978C; --border:#E3DED2; --border2:#D8D2C2;
+  --accent:#C15F3C; --accent2:#D97757; --accent-soft:#F7E8E0; --bubble:#EFECE2;
+  --ok:#2F7D4F; --ok-soft:#E4F0E6; --shadow:0 8px 32px rgba(60,50,35,.10);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#262624; --sidebar:#1E1E1C; --surface:#30302E; --surface2:#2A2A28;
+    --ink:#F5F4EF; --muted:#B9B6AB; --faint:#8E8B81; --border:#3E3E3A; --border2:#4A4A45;
+    --accent:#E08A6B; --accent2:#E8A184; --accent-soft:#3D2E28; --bubble:#383734;
+    --ok:#7FC795; --ok-soft:#26352B; --shadow:0 8px 32px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:36px}
+a{color:var(--accent)}
+::selection{background:var(--accent-soft)}
+.serif{font-family:"Noto Naskh Arabic",serif}
+svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Login ---------- */
+#login{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;gap:22px}
+.login-card{width:100%;max-width:430px;background:var(--surface);border:1px solid var(--border);border-radius:26px;padding:38px 34px 30px;box-shadow:var(--shadow);text-align:center}
+.brandmark{display:inline-flex;align-items:center;gap:10px;font-size:30px;font-weight:700;letter-spacing:.2px}
+.brandmark .spark{width:34px;height:34px;color:var(--accent2)}
+.login-card h1{font-family:"Noto Naskh Arabic",serif;font-size:27px;font-weight:600;margin:18px 0 6px;line-height:1.45}
+.login-card p.sub{margin:0 0 26px;color:var(--muted);font-size:15px}
+.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--surface);border:1px solid var(--border2);border-radius:999px;padding:12px 18px;font-weight:600;font-size:15.5px;transition:border-color .15s,background .15s}
+.google-btn:hover{border-color:var(--faint);background:var(--surface2)}
+.google-btn svg{width:20px;height:20px;flex:none}
+.divider{display:flex;align-items:center;gap:14px;margin:22px 0;color:var(--faint);font-size:13px}
+.divider::before,.divider::after{content:"";height:1px;background:var(--border);flex:1}
+.field{text-align:right;margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}
+.field input{width:100%;padding:12px 16px;border:1px solid var(--border2);border-radius:14px;background:var(--bg);font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px var(--accent-soft)}
+.field input.err{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.primary-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:13px 18px;font-weight:700;font-size:16px;transition:filter .15s}
+.primary-btn:hover{filter:brightness(1.07)}
+.login-hint{min-height:24px;margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+.login-hint.warn{color:#C0392B}
+.login-foot{text-align:center;color:var(--muted);font-size:14px;line-height:2}
+.login-foot a{text-decoration:none;font-weight:600}
+.login-foot a:hover{text-decoration:underline}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+
+/* ---------- App shell ---------- */
+#app{display:none;height:100dvh}
+#app.on{display:flex}
+#sidebar{width:288px;flex:none;background:var(--sidebar);border-inline-end:1px solid var(--border);display:flex;flex-direction:column;padding:16px 14px;gap:6px;overflow-y:auto}
+.side-brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:700;padding:4px 8px 12px}
+.side-brand .spark{width:25px;height:25px;color:var(--accent2)}
+.new-chat{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px;box-shadow:0 1px 3px rgba(60,50,35,.06)}
+.new-chat:hover{border-color:var(--border2)}
+.new-chat .plus{width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:17px;line-height:1}
+.side-label{font-size:12.5px;font-weight:700;color:var(--faint);padding:16px 10px 5px}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;border-radius:12px;padding:9px 10px;font-size:15px;text-align:right;color:var(--ink)}
+.nav-item:hover{background:var(--surface2)}
+.nav-item.active{background:var(--surface);font-weight:600;box-shadow:0 1px 3px rgba(60,50,35,.06)}
+.nav-item .grow{flex:1}
+.conv-item{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;border-radius:12px;padding:8px 10px;font-size:14.5px;text-align:right;color:var(--muted);white-space:nowrap;overflow:hidden}
+.conv-item span{overflow:hidden;text-overflow:ellipsis}
+.conv-item:hover{background:var(--surface2);color:var(--ink)}
+.conv-item.active{background:var(--surface);color:var(--ink);font-weight:600}
+.switch{position:relative;width:44px;height:25px;flex:none;border-radius:999px;background:var(--border2);border:none;padding:0;transition:background .18s;min-height:25px}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.switch[aria-checked="true"]{background:var(--ok)}
+.switch[aria-checked="true"]::after{transform:translateX(-19px)}
+.side-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
+.tg-links{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.tg-links a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-decoration:none;color:var(--ink);font-size:14.5px;min-height:36px}
+.tg-links a:hover{background:var(--surface2)}
+.tg-links a b{color:var(--accent)}
+.user-chip{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.user-chip .who{flex:1;min-width:0}
+.user-chip .who b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-chip .who small{color:var(--muted);font-size:12px}
+.logout{background:none;border:none;color:var(--muted);border-radius:10px;padding:7px;display:grid;place-items:center}
+.logout:hover{color:#C0392B;background:var(--surface2)}
+.credit{text-align:center;color:var(--faint);font-size:12.5px;padding:12px 4px 2px}
+#scrim{display:none}
+
+/* ---------- Main ---------- */
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 20px}
+#menuBtn{display:none;background:none;border:none;border-radius:10px;padding:8px;color:var(--muted)}
+.model-pill{display:flex;align-items:center;gap:8px;background:none;border:none;border-radius:12px;padding:7px 12px;font-size:16px;font-weight:600}
+.model-pill:hover{background:var(--surface2)}
+.model-pill .spark{width:19px;height:19px;color:var(--accent2)}
+.model-pill small{color:var(--faint);font-weight:500;font-size:13px}
+.topbar .spacer{flex:1}
+.mode-badge{display:none;align-items:center;gap:7px;background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.mode-badge.on{display:inline-flex}
+.scroll{flex:1;overflow-y:auto;scroll-behavior:smooth}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px;width:100%}
+
+/* Empty state */
+#empty{padding:9vh 0 30px;text-align:center}
+#empty .spark-big{width:44px;height:44px;color:var(--accent2);margin-bottom:14px}
+#greeting{font-family:"Noto Naskh Arabic",serif;font-size:clamp(30px,5.4vw,42px);font-weight:600;line-height:1.5;margin:0}
+#empty p{color:var(--muted);margin:10px 0 30px;font-size:16.5px}
+.sugg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;text-align:right}
+.sugg button{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;text-align:right;font-size:15px;line-height:1.6;transition:border-color .15s}
+.sugg button:hover{border-color:var(--accent2)}
+.sugg button svg{color:var(--accent);margin-top:3px}
+.sugg b{display:block;font-size:15px}
+.sugg small{color:var(--muted);font-size:13.5px}
+
+/* Messages */
+#messages{padding:14px 0 26px;display:flex;flex-direction:column;gap:26px}
+.msg-user{display:flex;justify-content:flex-start}
+.msg-user .bubble{background:var(--bubble);border-radius:20px;border-start-start-radius:6px;padding:11px 17px;max-width:82%;white-space:pre-wrap;word-break:break-word}
+.msg-ai{display:flex;gap:13px}
+.msg-ai .mark{width:27px;height:27px;flex:none;color:var(--accent2);margin-top:3px}
+.msg-ai .body{flex:1;min-width:0;word-break:break-word}
+.msg-ai .body p{margin:0 0 10px}
+.msg-ai .body p:last-child{margin-bottom:0}
+.msg-ai .body ul{margin:4px 0 10px;padding-inline-start:20px}
+.msg-ai .body li{margin-bottom:4px}
+.msg-ai .body pre{background:var(--sidebar);border:1px solid var(--border);border-radius:14px;padding:14px 16px;overflow-x:auto;direction:ltr;text-align:left;font-size:13.5px;line-height:1.55}
+.msg-ai .body code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.msg-ai .body :not(pre)>code{background:var(--sidebar);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:.9em;direction:ltr;display:inline-block}
+.msg-actions{display:flex;gap:4px;margin-top:9px}
+.msg-actions button{background:none;border:none;color:var(--faint);border-radius:9px;padding:6px 9px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.msg-actions button:hover{background:var(--surface2);color:var(--ink)}
+.msg-actions svg{width:15px;height:15px}
+.typing{display:inline-flex;gap:5px;padding:8px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--faint);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.typing i,.shake{animation:none}.scroll{scroll-behavior:auto}}
+
+/* Composer */
+.composer-zone{padding:6px 20px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.composer-inner{max-width:760px;margin:0 auto}
+.active-prompt{display:none;align-items:center;gap:9px;background:var(--accent-soft);border:1px solid var(--border);border-radius:14px;padding:8px 14px;margin-bottom:10px;font-size:13.5px}
+.active-prompt.on{display:flex}
+.active-prompt span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.active-prompt button{background:none;border:none;color:var(--accent);font-weight:700;font-size:13.5px;padding:4px 6px}
+.composer{background:var(--surface);border:1px solid var(--border2);border-radius:26px;box-shadow:var(--shadow);padding:10px 12px 8px;transition:border-color .15s}
+.composer:focus-within{border-color:var(--faint)}
+.composer textarea{width:100%;border:none;outline:none;resize:none;background:none;font-size:16.5px;line-height:1.6;padding:6px 8px;max-height:180px;min-height:42px}
+.composer-row{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:none;display:grid;place-items:center;color:var(--muted);flex:none}
+.icon-btn:hover{background:var(--surface2);color:var(--ink)}
+.icon-btn.on{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:none;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.chip-btn:hover{background:var(--surface2);color:var(--ink)}
+.chip-btn svg{width:16px;height:16px}
+.send-btn{margin-inline-start:auto;width:38px;height:38px;border-radius:50%;border:none;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none;transition:opacity .15s,filter .15s}
+.send-btn:hover{filter:brightness(1.08)}
+.send-btn:disabled{opacity:.35;cursor:default}
+.send-btn svg{width:18px;height:18px;transform:scaleX(-1)}
+.composer-note{text-align:center;color:var(--faint);font-size:12.5px;margin:10px 0 0}
+
+/* Panels (library / custom prompt) */
+.panel{display:none;padding:26px 0 40px}
+.panel.on{display:block}
+.panel h2{font-family:"Noto Naskh Arabic",serif;font-size:30px;font-weight:600;margin:0 0 6px}
+.panel .lede{color:var(--muted);margin:0 0 22px}
+.search-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:4px 16px;margin-bottom:14px}
+.search-box svg{color:var(--faint)}
+.search-box input{flex:1;border:none;outline:none;background:none;padding:11px 0;font-size:15.5px;min-width:0}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.cats button{border:1px solid var(--border2);background:var(--surface);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;color:var(--muted)}
+.cats button.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prompt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.prompt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px}
+.prompt-card:hover{border-color:var(--border2)}
+.prompt-card .cat{align-self:flex-start;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;border-radius:999px;padding:3px 11px}
+.prompt-card h3{margin:0;font-size:16.5px}
+.prompt-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7;flex:1}
+.prompt-card .acts{display:flex;gap:8px;margin-top:6px}
+.btn-use{flex:1;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14.5px}
+.btn-use:hover{filter:brightness(1.07)}
+.btn-copy{background:none;border:1px solid var(--border2);border-radius:12px;padding:9px 16px;font-weight:600;font-size:14.5px;color:var(--muted)}
+.btn-copy:hover{background:var(--surface2);color:var(--ink)}
+.no-results{text-align:center;color:var(--muted);padding:44px 0;display:none}
+.custom-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px}
+.custom-box textarea{width:100%;border:1px solid var(--border2);border-radius:16px;background:var(--bg);padding:14px 16px;font-size:15.5px;line-height:1.7;resize:vertical;min-height:130px;outline:none}
+.custom-box textarea:focus{border-color:var(--accent2);box-shadow:0 0 0 3px var(--accent-soft)}
+.example-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.example-chips button{border:1px dashed var(--border2);background:none;border-radius:999px;padding:7px 14px;font-size:13.5px;color:var(--muted)}
+.example-chips button:hover{border-color:var(--accent2);color:var(--ink)}
+.apply-row{display:flex;gap:10px;flex-wrap:wrap}
+.apply-row .primary-btn{width:auto;flex:1;min-width:200px;border-radius:14px}
+.btn-clear{background:none;border:1px solid var(--border2);border-radius:14px;padding:12px 20px;font-weight:600;color:var(--muted)}
+.confirm{display:none;align-items:flex-start;gap:12px;background:var(--ok-soft);border:1px solid var(--ok);border-radius:16px;padding:15px 18px;margin-top:16px}
+.confirm.on{display:flex}
+.confirm svg{color:var(--ok);margin-top:2px}
+.confirm b{color:var(--ok)}
+.confirm p{margin:2px 0 0;color:var(--muted);font-size:14px;word-break:break-word}
+.settings-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px;margin-bottom:16px}
+.settings-box h3{margin:0 0 8px;font-size:17px}
+.settings-box p{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.8}
+.steps{margin:0 0 6px;padding-inline-start:22px;color:var(--muted);font-size:14.5px;line-height:2}
+.steps b{color:var(--ink)}
+.key-row{display:flex;gap:10px;flex-wrap:wrap}
+.key-row input{flex:1;min-width:220px;padding:12px 16px;border:1px solid var(--border2);border-radius:14px;background:var(--bg);font-size:15px;outline:none;direction:ltr;text-align:left}
+.key-row input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px var(--accent-soft)}
+.key-row select{padding:12px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--bg);font-size:14.5px;direction:ltr}
+.ai-status{display:none;align-items:flex-start;gap:12px;border-radius:16px;padding:15px 18px;margin-top:16px;font-size:14.5px;line-height:1.8}
+.ai-status.on{display:flex;background:var(--ok-soft);border:1px solid var(--ok)}
+.ai-status.err{display:flex;background:rgba(192,57,43,.08);border:1px solid #C0392B}
+.ai-badge{display:none;align-items:center;gap:7px;background:var(--ok-soft);color:var(--ok);border:none;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.ai-badge.on{display:inline-flex}
+.toast{position:fixed;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));inset-inline-start:50%;transform:translateX(50%) translateY(16px);background:var(--ink);color:var(--bg);border-radius:999px;padding:11px 22px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(50%) translateY(0)}
+
+@media (max-width:820px){
+  #sidebar{position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:50;transform:translateX(105%);transition:transform .25s ease;box-shadow:var(--shadow);width:min(300px,86vw)}
+  #sidebar.open{transform:translateX(0)}
+  #scrim{display:block;position:fixed;inset:0;background:rgba(20,18,15,.45);z-index:49;opacity:0;pointer-events:none;transition:opacity .25s}
+  #scrim.on{opacity:1;pointer-events:auto}
+  #menuBtn{display:grid;place-items:center}
+  .sugg,.prompt-grid{grid-template-columns:1fr}
+  #empty{padding-top:5vh}
+  .msg-user .bubble{max-width:92%}
+  .login-card{padding:32px 22px 26px}
+  .topbar{padding:10px 14px}
+  .model-pill small{display:none}
+  .mode-badge{font-size:12.5px;padding:5px 11px}
+  .composer-zone{padding-inline:12px}
+  .wrap{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ شاشة تسجيل الدخول ============ -->
+<section id="login" aria-label="تسجيل الدخول">
+  <div class="login-card" id="loginCard">
+    <div class="brandmark">
+      <svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8c.7 4.9 2.1 7.6 4 9.2 1.6 1.3 3.7 1.9 6.2 2-2.5.1-4.6.7-6.2 2-1.9 1.6-3.3 4.3-4 9.2-.7-4.9-2.1-7.6-4-9.2C6.4 13.7 4.3 13.1 1.8 13c2.5-.1 4.6-.7 6.2-2 1.9-1.6 3.3-4.3 4-9.2Z"/></svg>
+      Ghost
+    </div>
+    <h1>أهلاً بيك في Ghost</h1>
+    <p class="sub">مساعدك الذكي بالعربي واللهجة العراقية. سجّل دخولك وابدأ المحادثة.</p>
+
+    <button class="google-btn" id="googleBtn" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9Z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44Z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9Z"/></svg>
+      تسجيل الدخول بواسطة Google
+    </button>
+
+    <div class="divider">أو</div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="nameInput">اسمك</label>
+        <input id="nameInput" type="text" placeholder="اكتب اسمك مثل ما تريد يرحّب بيك Ghost" autocomplete="name" maxlength="40">
+      </div>
+      <button class="primary-btn" type="submit">دخول إلى Ghost</button>
+      <p class="login-hint" id="loginHint">الترحيب داخل الموقع يكون باسمك اللي تسجّل بيه هنا.</p>
+    </form>
+  </div>
+
+  <div class="login-foot">
+    <div>قناة تيليجرام: <a href="https://t.me/Cresllmoh" target="_blank" rel="noopener">t.me/Cresllmoh</a> &nbsp;·&nbsp; اليوزر: <a href="https://t.me/s_a_v_h" target="_blank" rel="noopener" dir="ltr">@s_a_v_h</a></div>
+    <div>تم صنع هذا من خلال مطوّر صالح</div>
+  </div>
+</section>
+
+<!-- ============ التطبيق ============ -->
+<div id="app">
+  <div id="scrim"></div>
+
+  <aside id="sidebar" aria-label="القائمة الجانبية">
+    <div class="side-brand">
+      <svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8c.7 4.9 2.1 7.6 4 9.2 1.6 1.3 3.7 1.9 6.2 2-2.5.1-4.6.7-6.2 2-1.9 1.6-3.3 4.3-4 9.2-.7-4.9-2.1-7.6-4-9.2C6.4 13.7 4.3 13.1 1.8 13c2.5-.1 4.6-.7 6.2-2 1.9-1.6 3.3-4.3 4-9.2Z"/></svg>
+      Ghost
+    </div>
+
+    <button class="new-chat" id="newChatBtn" type="button"><span class="plus">+</span> محادثة جديدة</button>
+
+    <div class="side-label">المحادثات</div>
+    <div id="convList"></div>
+
+    <div class="side-label">الأدوات</div>
+    <button class="nav-item" data-view="library" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+      مكتبة البرومبتات
+    </button>
+    <button class="nav-item" data-view="custom" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
+      برومبت مخصص
+    </button>
+    <button class="nav-item" data-view="settings" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></svg>
+      الإعدادات والذكاء الحقيقي
+    </button>
+    <div class="nav-item" role="group" aria-label="وضع الأمن السيبراني الدفاعي">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span class="grow">الأمن السيبراني الدفاعي</span>
+      <button class="switch" id="cyberSwitch" type="button" role="switch" aria-checked="false" aria-label="تشغيل وضع الأمن السيبراني الدفاعي"></button>
+    </div>
+
+    <div class="side-foot">
+      <nav class="tg-links" aria-label="روابط تيليجرام">
+        <a href="https://t.me/Cresllmoh" target="_blank" rel="noopener">
+          <svg class="ic" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          قناة تيليجرام <b dir="ltr">t.me/Cresllmoh</b>
+        </a>
+        <a href="https://t.me/s_a_v_h" target="_blank" rel="noopener">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          اليوزر <b dir="ltr">@s_a_v_h</b>
+        </a>
+      </nav>
+      <div class="user-chip">
+        <div class="avatar" id="avatarLetter">؟</div>
+        <div class="who"><b id="userNameSide">زائر</b><small>مسجّل في Ghost</small></div>
+        <button class="logout" id="logoutBtn" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        </button>
+      </div>
+      <div class="credit">تم صنع هذا من خلال مطوّر صالح</div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="topbar">
+      <button id="menuBtn" type="button" aria-label="فتح القائمة">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button class="model-pill" id="modelPill" type="button">
+        <svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8c.7 4.9 2.1 7.6 4 9.2 1.6 1.3 3.7 1.9 6.2 2-2.5.1-4.6.7-6.2 2-1.9 1.6-3.3 4.3-4 9.2-.7-4.9-2.1-7.6-4-9.2C6.4 13.7 4.3 13.1 1.8 13c2.5-.1 4.6-.7 6.2-2 1.9-1.6 3.3-4.3 4-9.2Z"/></svg>
+        Ghost <small>المساعد الذكي</small>
+      </button>
+      <div class="spacer"></div>
+      <button class="ai-badge" id="aiBadge" type="button" title="الذكاء الحقيقي مفعّل — اضغط للإعدادات">✦ ذكاء حقيقي مفعّل</button>
+      <span class="mode-badge" id="cyberBadge">
+        <svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></svg>
+        وضع الأمن السيبراني الدفاعي
+      </span>
+    </div>
+
+    <div class="scroll" id="scrollArea">
+      <div class="wrap">
+
+        <!-- محادثة -->
+        <section id="chatView">
+          <div id="empty">
+            <svg class="spark-big" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8c.7 4.9 2.1 7.6 4 9.2 1.6 1.3 3.7 1.9 6.2 2-2.5.1-4.6.7-6.2 2-1.9 1.6-3.3 4.3-4 9.2-.7-4.9-2.1-7.6-4-9.2C6.4 13.7 4.3 13.1 1.8 13c2.5-.1 4.6-.7 6.2-2 1.9-1.6 3.3-4.3 4-9.2Z"/></svg>
+            <h2 id="greeting">أهلاً بيك</h2>
+            <p>احچي وياي مثل صديقك، اسألني أي شي، أو اختار وحدة من هذني:</p>
+            <div class="sugg">
+              <button type="button" data-send="شلونك اليوم؟">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+                <span><b>شلونك اليوم؟</b><small>نسولف وندردش مثل الأصدقاء</small></span>
+              </button>
+              <button type="button" data-send="احچيلي نكتة تضحكني">
+                <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>
+                <span><b>ضحّكني</b><small>نكتة خفيفة تغيّر جوك</small></span>
+              </button>
+              <button type="button" data-send="اكتب لي منشور عن بغداد">
+                <svg class="ic" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/></svg>
+                <span><b>اكتب لي منشور</b><small>منشور جاهز عن بغداد</small></span>
+              </button>
+              <button type="button" data-send="شلون أأمّن حساباتي من الاختراق؟">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span><b>أمّن حساباتك</b><small>حماية من الاختراق والتصيّد</small></span>
+              </button>
+              <button type="button" data-open="library">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+                <span><b>مكتبة البرومبتات</b><small>برومبتات أدوات وبرمجة جاهزة وقوية</small></span>
+              </button>
+              <button type="button" data-open="custom">
+                <svg class="ic" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
+                <span><b>برومبت مخصص</b><small>خصّص أسلوب ردود Ghost على ذوقك</small></span>
+              </button>
+            </div>
+          </div>
+          <div id="messages" aria-live="polite"></div>
+        </section>
+
+        <!-- مكتبة البرومبتات -->
+        <section class="panel" id="libraryView" aria-label="مكتبة البرومبتات">
+          <h2>مكتبة البرومبتات</h2>
+          <p class="lede">برومبتات جاهزة وقوية للأدوات والبرمجة والكتابة والأمن الدفاعي. اختار واحد واضغط «استخدام» وينحط بالمحرّر مباشرة.</p>
+          <div class="search-box">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="libSearch" type="search" placeholder="ابحث عن برومبت… مثل: كود، تسويق، حماية">
+          </div>
+          <div class="cats" id="libCats"></div>
+          <div class="prompt-grid" id="promptGrid"></div>
+          <p class="no-results" id="noResults">ما لگيت برومبت يطابق بحثك. جرّب كلمة ثانية.</p>
+        </section>
+
+        <!-- برومبت مخصص -->
+        <section class="panel" id="customView" aria-label="برومبت مخصص">
+          <h2>برومبت مخصص</h2>
+          <p class="lede">اكتب تعليماتك الخاصة، وGhost يطبّقها على ردوده: الأسلوب، الطول، اللهجة، أو تخصص معيّن.</p>
+          <div class="custom-box">
+            <textarea id="customInput" placeholder="مثال: رد عليّ دائماً باللهجة العراقية وباختصار، ورتّب إجاباتك على شكل نقاط…"></textarea>
+            <div class="example-chips" id="exampleChips">
+              <button type="button">رد باختصار شديد</button>
+              <button type="button">اشرح بالتفصيل وبأمثلة</button>
+              <button type="button">رتّب الرد على شكل نقاط</button>
+              <button type="button">تصرّف كخبير برمجة واعطني كود جاهز</button>
+              <button type="button">رد بالفصحى الرسمية</button>
+              <button type="button">خليك مرح وضيف نكتة خفيفة</button>
+            </div>
+            <div class="apply-row">
+              <button class="primary-btn" id="applyCustom" type="button">تطبيق البرومبت</button>
+              <button class="btn-clear" id="clearCustom" type="button">إلغاء التفعيل</button>
+            </div>
+            <div class="confirm" id="customConfirm" role="status">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>
+              <div>
+                <b>نعم، تم قبول البرومبت وتطبيقه</b>
+                <p id="customConfirmText"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- الإعدادات والذكاء الحقيقي -->
+        <section class="panel" id="settingsView" aria-label="الإعدادات والذكاء الحقيقي">
+          <h2>الإعدادات والذكاء الحقيقي</h2>
+          <p class="lede">فعّل ذكاءً حقيقياً يرد على أي سؤال: الصق مفتاح Gemini API الخاص بيك، وGhost يرسل محادثتك لنموذج Gemini مباشرة من جهازك. بدون مفتاح، يرد Ghost بردوده الداخلية المحسّنة للسوالف العامة.</p>
+
+          <div class="settings-box">
+            <h3>شلون تحصل على مفتاح مجاني؟</h3>
+            <ol class="steps">
+              <li>افتح <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener"><b>Google AI Studio</b></a> وسجّل بحساب Google مالك.</li>
+              <li>اضغط <b>Create API key</b> واختر المشروع الافتراضي.</li>
+              <li>انسخ المفتاح اللي يطلع لك والصقه بالحقل جوّه، واضغط <b>تفعيل الذكاء الحقيقي لهذه الجلسة</b>.</li>
+            </ol>
+            <p>المفتاح مجاني ضمن حدود الاستخدام المجاني من Google، وما يحتاج بطاقة دفع للبدء.</p>
+          </div>
+
+          <div class="settings-box">
+            <h3>مفتاح Gemini API</h3>
+            <p style="background:var(--accent-soft);border:1px solid var(--border2);border-radius:14px;padding:12px 14px">⚠️ <b>تنبيه مهم:</b> المفتاح <b>ما ينحفظ نهائياً</b> — يبقى بذاكرة الصفحة <b>لهذه الجلسة فقط</b>، ومن تسد الموقع أو تحدّث الصفحة ينمسح، فلازم <b>تلصقه من جديد كل مرة تفتح الموقع</b>. ولا يُرسل لأي مكان غير واجهة Google عند إرسال رسالة. لا تشاركه ويا أي أحد، وعامله مثل كلمة السر.</p>
+            <div class="key-row">
+              <input id="apiKeyInput" type="password" placeholder="الصق مفتاح Gemini هنا…" autocomplete="off" spellcheck="false" aria-label="مفتاح Gemini API">
+              <select id="modelSelect" aria-label="نموذج Gemini">
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              </select>
+            </div>
+            <div class="apply-row" style="margin-top:14px">
+              <button class="primary-btn" id="saveKeyBtn" type="button">تفعيل الذكاء الحقيقي لهذه الجلسة</button>
+              <button class="btn-clear" id="testKeyBtn" type="button">اختبار الاتصال</button>
+              <button class="btn-clear" id="removeKeyBtn" type="button">حذف المفتاح</button>
+            </div>
+            <div class="ai-status" id="aiStatus" role="status"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="composer-zone" id="composerZone">
+      <div class="composer-inner">
+        <div class="active-prompt" id="activePromptBar">
+          <svg class="ic" style="width:16px;height:16px;color:var(--accent)" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/></svg>
+          <span id="activePromptText"></span>
+          <button type="button" id="removePromptBtn">إزالة</button>
+        </div>
+        <div class="composer">
+          <textarea id="composerInput" rows="1" placeholder="اسأل Ghost أي شي…" aria-label="اكتب رسالتك"></textarea>
+          <div class="composer-row">
+            <button class="icon-btn" id="plusBtn" type="button" aria-label="محادثة جديدة" title="محادثة جديدة">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button class="chip-btn" id="libChip" type="button">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+              البرومبتات
+            </button>
+            <button class="icon-btn" id="cyberBtn" type="button" aria-label="وضع الأمن السيبراني الدفاعي" title="وضع الأمن السيبراني الدفاعي">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </button>
+            <button class="send-btn" id="sendBtn" type="button" aria-label="إرسال" disabled>
+              <svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="composer-note">Ghost يگدر يغلط أحياناً، تحقق من المعلومات المهمة. · تم صنع هذا من خلال مطوّر صالح</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var state={name:"",cyber:false,customPrompt:"",conversations:[],currentId:null,view:"chat",libCat:"الكل",apiKey:"",model:"gemini-2.5-flash",busy:false};
+
+/* ---------- أدوات ---------- */
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function fmt(text){
+  var parts=text.split(/```(\w*)\n?([\s\S]*?)```/g),out="";
+  for(var i=0;i<parts.length;i+=3){
+    out+=fmtBlock(parts[i]||"");
+    if(i+2<parts.length){out+="<pre><code>"+esc(parts[i+2].replace(/\n$/,""))+"</code></pre>"}
+  }
+  return out;
+}
+function fmtBlock(t){
+  var lines=t.split("\n"),html="",inList=false;
+  function inline(s){
+    return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
+                 .replace(/`([^`]+)`/g,"<code>$1</code>");
+  }
+  lines.forEach(function(line){
+    var m=line.match(/^\s*[-•]\s+(.*)$/);
+    if(m){if(!inList){html+="<ul>";inList=true}html+="<li>"+inline(m[1])+"</li>"}
+    else{if(inList){html+="</ul>";inList=false}
+      if(line.trim())html+="<p>"+inline(line)+"</p>"}
+  });
+  if(inList)html+="</ul>";
+  return html;
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},2400);
+}
+function copyText(txt,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast(msg||"تم النسخ")},function(){toast("ما گدرت أنسخ، انسخ يدوياً")});
+  }else toast("ما گدرت أنسخ، انسخ يدوياً");
+}
+function greetingWord(){
+  var h=new Date().getHours();
+  if(h>=5&&h<12)return "صباح الخير";
+  if(h>=12&&h<18)return "نهارك سعيد";
+  return "مساء الخير";
+}
+
+/* ---------- تسجيل الدخول ---------- */
+var nameInput=$("nameInput"),hint=$("loginHint");
+function enterApp(){
+  var name=nameInput.value.trim();
+  if(name.length<2){
+    nameInput.classList.add("err");
+    hint.textContent="اكتب اسمك أولاً حتى يرحّب بيك Ghost باسمك.";
+    hint.classList.add("warn");
+    $("loginCard").classList.remove("shake");void $("loginCard").offsetWidth;
+    $("loginCard").classList.add("shake");
+    nameInput.focus();
+    return;
+  }
+  state.name=name;
+  $("login").style.display="none";
+  $("app").classList.add("on");
+  $("greeting").textContent=greetingWord()+"، "+name;
+  $("userNameSide").textContent=name;
+  $("avatarLetter").textContent=name.charAt(0).toUpperCase();
+  newConversation(true);
+  autoGrow();
+  setTimeout(function(){autoGrow();$("composerInput").focus()},60);
+}
+$("loginForm").addEventListener("submit",function(e){e.preventDefault();enterApp()});
+$("googleBtn").addEventListener("click",function(){
+  if(nameInput.value.trim().length>=2){enterApp();return}
+  hint.textContent="أهلاً بيك! اكتب اسمك مثل ما يظهر بحسابك، واضغط دخول حتى يرحّب بيك Ghost باسمك.";
+  hint.classList.remove("warn");
+  nameInput.focus();
+});
+nameInput.addEventListener("input",function(){
+  nameInput.classList.remove("err");hint.classList.remove("warn");
+});
+$("logoutBtn").addEventListener("click",function(){
+  if(window.GhostBrain&&GhostBrain.reset)GhostBrain.reset();
+  state.name="";state.customPrompt="";state.conversations=[];state.currentId=null;
+  setCyber(false);refreshPromptBar();
+  $("app").classList.remove("on");
+  $("login").style.display="flex";
+  nameInput.value="";
+  hint.textContent="الترحيب داخل الموقع يكون باسمك اللي تسجّل بيه هنا.";
+  closeSidebar();
+});
+
+/* ---------- التنقل بين العروض ---------- */
+function showView(v){
+  state.view=v;
+  $("chatView").style.display=v==="chat"?"block":"none";
+  $("libraryView").classList.toggle("on",v==="library");
+  $("customView").classList.toggle("on",v==="custom");
+  $("settingsView").classList.toggle("on",v==="settings");
+  $("composerZone").style.display=v==="chat"?"block":"none";
+  var items=document.querySelectorAll(".nav-item[data-view]");
+  items.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
+  $("scrollArea").scrollTop=0;
+  closeSidebar();
+}
+document.querySelectorAll(".nav-item[data-view]").forEach(function(b){
+  b.addEventListener("click",function(){showView(b.getAttribute("data-view"))});
+});
+$("libChip").addEventListener("click",function(){showView("library")});
+$("modelPill").addEventListener("click",function(){showView("chat")});
+
+/* قائمة الهاتف */
+function closeSidebar(){$("sidebar").classList.remove("open");$("scrim").classList.remove("on")}
+$("menuBtn").addEventListener("click",function(){$("sidebar").classList.add("open");$("scrim").classList.add("on")});
+$("scrim").addEventListener("click",closeSidebar);
+
+/* ---------- المحادثات ---------- */
+function currentConv(){
+  for(var i=0;i<state.conversations.length;i++)
+    if(state.conversations[i].id===state.currentId)return state.conversations[i];
+  return null;
+}
+function newConversation(silent){
+  if(window.GhostBrain&&GhostBrain.reset)GhostBrain.reset();
+  var conv={id:Date.now()+Math.random(),title:"محادثة جديدة",messages:[]};
+  state.conversations.unshift(conv);
+  state.currentId=conv.id;
+  renderConvList();renderMessages();
+  showView("chat");
+  if(!silent)toast("بدأت محادثة جديدة");
+}
+$("newChatBtn").addEventListener("click",function(){newConversation(false)});
+$("plusBtn").addEventListener("click",function(){newConversation(false)});
+function renderConvList(){
+  var box=$("convList");box.innerHTML="";
+  state.conversations.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button";b.className="conv-item"+(c.id===state.currentId?" active":"");
+    b.innerHTML='<svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><span></span>';
+    b.querySelector("span").textContent=c.title;
+    b.addEventListener("click",function(){
+      state.currentId=c.id;renderConvList();renderMessages();showView("chat");
+    });
+    box.appendChild(b);
+  });
+}
+var SPARK='<svg class="mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8c.7 4.9 2.1 7.6 4 9.2 1.6 1.3 3.7 1.9 6.2 2-2.5.1-4.6.7-6.2 2-1.9 1.6-3.3 4.3-4 9.2-.7-4.9-2.1-7.6-4-9.2C6.4 13.7 4.3 13.1 1.8 13c2.5-.1 4.6-.7 6.2-2 1.9-1.6 3.3-4.3 4-9.2Z"/></svg>';
+function renderMessages(){
+  var conv=currentConv(),box=$("messages");
+  box.innerHTML="";
+  var has=conv&&conv.messages.length>0;
+  $("empty").style.display=has?"none":"block";
+  if(!has)return;
+  conv.messages.forEach(function(m){box.appendChild(msgEl(m))});
+  scrollBottom();
+}
+function msgEl(m){
+  var d=document.createElement("div");
+  if(m.role==="user"){
+    d.className="msg-user";
+    var b=document.createElement("div");b.className="bubble";b.textContent=m.text;
+    d.appendChild(b);
+  }else{
+    d.className="msg-ai";
+    d.innerHTML=SPARK+'<div class="body">'+fmt(m.text)+
+      '<div class="msg-actions"><button type="button" class="copy-msg">'+
+      '<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>نسخ</button></div></div>';
+    d.querySelector(".copy-msg").addEventListener("click",function(){copyText(m.text,"تم نسخ الرد")});
+  }
+  return d;
+}
+function scrollBottom(){
+  var s=$("scrollArea");
+  requestAnimationFrame(function(){s.scrollTop=s.scrollHeight});
+}
+
+/* ---------- الإرسال ---------- */
+var input=$("composerInput"),sendBtn=$("sendBtn");
+function autoGrow(){
+  input.style.height="auto";
+  input.style.height=Math.min(input.scrollHeight,180)+"px";
+  sendBtn.disabled=input.value.trim().length===0;
+}
+input.addEventListener("input",autoGrow);
+input.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
+});
+sendBtn.addEventListener("click",sendMessage);
+document.querySelectorAll(".sugg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(b.getAttribute("data-open")){showView(b.getAttribute("data-open"));return}
+    input.value=b.getAttribute("data-send");autoGrow();sendMessage();
+  });
+});
+function sendMessage(){
+  var text=input.value.trim();
+  if(!text)return;
+  var conv=currentConv();
+  if(!conv){newConversation(true);conv=currentConv()}
+  if(conv.messages.length===0){
+    conv.title=text.length>34?text.slice(0,34)+"…":text;
+    renderConvList();
+  }
+  conv.messages.push({role:"user",text:text});
+  input.value="";autoGrow();
+  $("empty").style.display="none";
+  $("messages").appendChild(msgEl({role:"user",text:text}));
+  var typing=document.createElement("div");
+  typing.className="msg-ai";
+  typing.innerHTML=SPARK+'<div class="body"><span class="typing"><i></i><i></i><i></i></span></div>';
+  $("messages").appendChild(typing);
+  scrollBottom();
+  function finish(reply){
+    typing.remove();
+    state.busy=false;autoGrow();
+    conv.messages.push({role:"ai",text:reply});
+    $("messages").appendChild(msgEl({role:"ai",text:reply}));
+    scrollBottom();
+  }
+  state.busy=true;sendBtn.disabled=true;
+  if(state.apiKey){
+    callGemini(conv).then(finish,function(err){
+      var local=GhostBrain.reply(text,state);
+      finish("⚠️ ما گدرت أوصل لنموذج Gemini ("+err.message+"). هذا ردي الداخلي مؤقتاً:\n\n"+local);
+    });
+  }else{
+    var reply=GhostBrain.reply(text,state);
+    setTimeout(function(){finish(reply)},650+Math.min(reply.length,900));
+  }
+}
+
+
+/* ---------- الذكاء الحقيقي عبر Gemini API ---------- */
+function systemPrompt(){
+  var p="أنت Ghost، مساعد ذكاء اصطناعي ودود يحچي بالعربية واللهجة العراقية. "+
+    "اسم المستخدم: "+(state.name||"صديقي")+". "+
+    "جاوب على سؤال المستخدم نفسه مباشرة وبشكل مفيد وطبيعي مثل صديق ذكي، ولا تكرر قوالب جاهزة. "+
+    "استخدم تنسيق ماركداون خفيف عند الحاجة (عناوين عريضة ونقاط وكود). "+
+    "بمواضيع الأمن السيبراني: ساعد دفاعياً فقط (تأمين الحسابات وكشف التصيد والاسترداد)، وارفض أي طلب لاختراق حسابات الآخرين أو سرقة بياناتهم.";
+  if(state.cyber)p+=" وضع الأمن السيبراني الدفاعي مفعّل حالياً: ركّز على الحماية والدفاع.";
+  if(state.customPrompt)p+=" تعليمات خاصة من المستخدم يجب الالتزام بها: "+state.customPrompt;
+  return p;
+}
+function callGemini(conv){
+  var history=conv.messages.slice(-20).map(function(m){
+    return {role:m.role==="user"?"user":"model",parts:[{text:m.text}]};
+  });
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
+      encodeURIComponent(state.model)+":generateContent",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-goog-api-key":state.apiKey},
+    body:JSON.stringify({
+      systemInstruction:{parts:[{text:systemPrompt()}]},
+      contents:history,
+      generationConfig:{temperature:0.8,maxOutputTokens:2048}
+    })
+  }).then(function(res){
+    return res.json().catch(function(){return{}}).then(function(data){
+      if(!res.ok){
+        var msg=(data.error&&data.error.message)||("خطأ "+res.status);
+        if(res.status===400||res.status===403)msg="المفتاح غير صالح أو النموذج غير متاح لحسابك — تأكد من المفتاح أو جرّب نموذجاً ثانياً من الإعدادات";
+        else if(res.status===429)msg="انتهت حدود الاستخدام المجاني مؤقتاً — انتظر شوية وجرّب مرة ثانية";
+        throw new Error(msg);
+      }
+      var parts=data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts;
+      var text=parts?parts.map(function(x){return x.text||""}).join("").trim():"";
+      if(!text)throw new Error("النموذج ما رجّع جواباً، جرّب مرة ثانية");
+      return text;
+    });
+  },function(){
+    throw new Error("ماكو اتصال بالإنترنت أو تعذّر الوصول إلى Google");
+  });
+}
+function aiStatus(msg,isErr){
+  var box=$("aiStatus");
+  box.textContent=msg;
+  box.className="ai-status "+(isErr?"err":"on");
+}
+function refreshAiStatus(){
+  $("aiBadge").classList.toggle("on",!!state.apiKey);
+  $("modelSelect").value=state.model;
+  if(!$("modelSelect").value){state.model="gemini-2.5-flash";$("modelSelect").value=state.model}
+  if(state.apiKey){
+    $("apiKeyInput").placeholder="المفتاح مفعّل لهذه الجلسة فقط ••••"+state.apiKey.slice(-4)+" — الصق مفتاحاً جديداً لاستبداله";
+    aiStatus("✦ الذكاء الحقيقي مفعّل بنموذج "+state.model+" لهذه الجلسة فقط. ردود Ghost تجيك من Gemini مباشرة، والمفتاح ما ينحفظ — راح تحتاج تلصقه من جديد من تفتح الموقع مرة ثانية.",false);
+  }else{
+    $("apiKeyInput").placeholder="الصق مفتاح Gemini هنا…";
+    aiStatus("الذكاء الحقيقي غير مفعّل هسه: Ghost يرد بردوده الداخلية المحسّنة. الصق مفتاح Gemini حتى يرد عليك نموذج حقيقي على أي سؤال. تذكّر: المفتاح ما ينحفظ، فلازم تلصقه من جديد كل مرة تفتح الموقع.",false);
+  }
+}
+$("aiBadge").addEventListener("click",function(){showView("settings")});
+$("saveKeyBtn").addEventListener("click",function(){
+  var key=$("apiKeyInput").value.trim();
+  if(key){
+    if(key.length<20){aiStatus("هذا المفتاح يبدو قصيراً وغير مكتمل. انسخ المفتاح كاملاً من Google AI Studio والصقه هنا.",true);return}
+    state.apiKey=key;
+    $("apiKeyInput").value="";
+  }
+  if(!state.apiKey){aiStatus("الصق مفتاح Gemini أولاً، وبعدها اضغط تفعيل الذكاء الحقيقي لهذه الجلسة.",true);$("apiKeyInput").focus();return}
+  state.model=$("modelSelect").value;
+  refreshAiStatus();
+  toast("تم تفعيل الذكاء الحقيقي ✦");
+});
+$("removeKeyBtn").addEventListener("click",function(){
+  state.apiKey="";
+  $("apiKeyInput").value="";
+  refreshAiStatus();
+  toast("انشال المفتاح من هذه الجلسة");
+});
+$("testKeyBtn").addEventListener("click",function(){
+  var key=$("apiKeyInput").value.trim()||state.apiKey;
+  if(!key){aiStatus("الصق المفتاح أولاً حتى أختبر الاتصال.",true);return}
+  var prevKey=state.apiKey,prevModel=state.model;
+  state.apiKey=key;state.model=$("modelSelect").value;
+  aiStatus("جاري اختبار الاتصال بنموذج "+state.model+"…",false);
+  callGemini({messages:[{role:"user",text:"قل كلمة واحدة فقط: تمام"}]}).then(function(){
+    aiStatus("✅ الاتصال ناجح! المفتاح شغّال. اضغط «تفعيل الذكاء الحقيقي لهذه الجلسة» حتى يشتغل بهذه الجلسة فقط.",false);
+    state.apiKey=prevKey;state.model=prevModel;
+  },function(err){
+    aiStatus("❌ فشل الاتصال: "+err.message,true);
+    state.apiKey=prevKey;state.model=prevModel;
+  });
+});
+refreshAiStatus();
+
+/* ---------- وضع الأمن السيبراني الدفاعي ---------- */
+function setCyber(on){
+  state.cyber=on;
+  $("cyberSwitch").setAttribute("aria-checked",on?"true":"false");
+  $("cyberBadge").classList.toggle("on",on);
+  $("cyberBtn").classList.toggle("on",on);
+  input.placeholder=on?"اسأل عن حماية حساباتك وأجهزتك…":"اسأل Ghost أي شي…";
+}
+$("cyberSwitch").addEventListener("click",function(){
+  setCyber(!state.cyber);
+  toast(state.cyber?"اشتغل وضع الأمن السيبراني الدفاعي":"انطفى وضع الأمن السيبراني");
+  if(state.cyber)showView("chat");
+});
+$("cyberBtn").addEventListener("click",function(){
+  setCyber(!state.cyber);
+  toast(state.cyber?"اشتغل وضع الأمن السيبراني الدفاعي":"انطفى وضع الأمن السيبراني");
+});
+
+/* ---------- البرومبت المخصص ---------- */
+function refreshPromptBar(){
+  var bar=$("activePromptBar");
+  bar.classList.toggle("on",!!state.customPrompt);
+  $("activePromptText").textContent=state.customPrompt?("البرومبت المفعّل: "+state.customPrompt):"";
+  $("customConfirm").classList.toggle("on",!!state.customPrompt);
+  if(state.customPrompt)
+    $("customConfirmText").textContent="تعليماتك المفعّلة هسه: «"+state.customPrompt+"» — ردود Ghost الجاية راح تلتزم بيها.";
+}
+$("applyCustom").addEventListener("click",function(){
+  var v=$("customInput").value.trim();
+  if(!v){toast("اكتب البرومبت أولاً");$("customInput").focus();return}
+  state.customPrompt=v;
+  refreshPromptBar();
+  toast("نعم، تم قبول البرومبت وتطبيقه");
+});
+$("clearCustom").addEventListener("click",function(){
+  state.customPrompt="";$("customInput").value="";refreshPromptBar();
+  toast("انلغى تفعيل البرومبت المخصص");
+});
+$("removePromptBtn").addEventListener("click",function(){
+  state.customPrompt="";$("customInput").value="";refreshPromptBar();
+  toast("انشال البرومبت المفعّل");
+});
+document.querySelectorAll("#exampleChips button").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("customInput").value=b.textContent.trim();
+    $("customInput").focus();
+  });
+});
+
+/* ---------- مكتبة البرومبتات ---------- */
+var PROMPTS=[
+ {cat:"برمجة",t:"خبير برمجة كامل",d:"يحوّل المساعد لمبرمج محترف يكتب كود نظيف مع شرح.",p:"تصرّف كخبير برمجة محترف بخبرة ١٥ سنة. اكتب لي كوداً نظيفاً وموثّقاً، اشرح الفكرة قبل الكود، وبعده اذكر أهم النقاط والأخطاء الشائعة. موضوعي هو: "},
+ {cat:"برمجة",t:"مراجعة كود احترافية",d:"مراجعة شاملة: أخطاء، أداء، أمان، وأسلوب.",p:"راجع الكود التالي مراجعة احترافية: حدّد الأخطاء والثغرات الأمنية ومشاكل الأداء، اقترح نسخة محسّنة، واشرح كل تعديل باختصار. الكود:\n"},
+ {cat:"برمجة",t:"صيّاد الأخطاء Debug",d:"تشخيص سبب الخطأ وإصلاحه خطوة بخطوة.",p:"عندي خطأ في الكود. اسألني عن رسالة الخطأ إن لم أذكرها، ثم اشرح السبب الجذري، واعطني الإصلاح مع مثال، وطريقة تجنّب الخطأ مستقبلاً. الخطأ والكود:\n"},
+ {cat:"برمجة",t:"بناء موقع من الصفر",d:"خطة كاملة لبناء موقع: تقنيات، صفحات، وخطوات.",p:"ساعدني أبني موقعاً من الصفر. اقترح التقنيات المناسبة، هيكل الصفحات، قاعدة البيانات، وخطوات التنفيذ مرتبة من الأسهل للأصعب مع كود بداية. فكرة موقعي: "},
+ {cat:"برمجة",t:"شرح كود للمبتدئين",d:"يشرح أي كود باللهجة العراقية وبأمثلة بسيطة.",p:"اشرح لي الكود التالي كأني مبتدئ تماماً، باللهجة العراقية، سطراً سطراً، مع مثال من الحياة اليومية لكل فكرة. الكود:\n"},
+ {cat:"برمجة",t:"كتابة API جاهزة",d:"تصميم واجهة برمجية كاملة مع أمثلة طلبات.",p:"صمّم لي API كاملة: نقاط النهاية، طرق الطلب، شكل البيانات، معالجة الأخطاء، والمصادقة، مع أمثلة عملية بـ curl. وظيفة الـ API: "},
+ {cat:"برمجة",t:"خبير قواعد بيانات SQL",d:"استعلامات وتصميم جداول وتحسين أداء.",p:"تصرّف كخبير قواعد بيانات. اكتب لي استعلام SQL صحيحاً ومحسّناً، واشرحه، واقترح فهارس تسرّع الأداء إن لزم. طلبي: "},
+ {cat:"أدوات",t:"منظّم يومي ذكي",d:"يحوّل مهامك المبعثرة لخطة يوم مرتبة.",p:"رتّب مهامي التالية في خطة يوم واقعية حسب الأولوية والوقت، مع فواصل راحة، وحدّد أهم ٣ مهام. مهامي:\n"},
+ {cat:"أدوات",t:"ملخّص ذكي",d:"تلخيص أي نص طويل بنقاط واضحة وخلاصة.",p:"لخّص النص التالي: أولاً خلاصة بسطرين، ثم أهم النقاط على شكل قائمة، ثم أهم الأرقام والأسماء إن وجدت. النص:\n"},
+ {cat:"أدوات",t:"مترجم ومصحّح لغوي",d:"ترجمة دقيقة مع تصحيح وشرح الفروق.",p:"ترجم النص التالي ترجمة طبيعية ودقيقة، وصحّح أخطاءه إن وجدت، واشرح أي تعبير اصطلاحي. النص:\n"},
+ {cat:"أدوات",t:"مولّد أفكار مشاريع",d:"أفكار مشاريع قابلة للتنفيذ مع خطوات البداية.",p:"اعطني ٥ أفكار مشاريع قابلة للتنفيذ بميزانية صغيرة، مع الجمهور المستهدف وطريقة الربح وأول ٣ خطوات للبداية. مجالي المفضل: "},
+ {cat:"أدوات",t:"محلّل بيانات",d:"قراءة الأرقام واستخراج رؤى وتوصيات.",p:"حلّل البيانات التالية: استخرج أهم الأنماط والاتجاهات، قارن بين الفترات، واعطني توصيات عملية مبنية على الأرقام. البيانات:\n"},
+ {cat:"كتابة",t:"كاتب محتوى سوشيال ميديا",d:"منشورات جذابة بهوك قوي ودعوة للتفاعل.",p:"اكتب لي ٣ نسخ منشور سوشيال ميديا بهوك قوي بأول سطر، أسلوب عراقي قريب من الناس، ودعوة للتفاعل بنهاية كل منشور. الموضوع: "},
+ {cat:"كتابة",t:"إيميل احترافي",d:"صياغة إيميل رسمي مقنع بأي لغة.",p:"اكتب لي إيميلاً احترافياً: عنوان واضح، مقدمة قصيرة، طلب محدد، وخاتمة مهذبة. تفاصيل الإيميل: "},
+ {cat:"كتابة",t:"سيرة ذاتية قوية",d:"تحسين الـ CV ليتجاوز أنظمة الفرز ATS.",p:"حسّن سيرتي الذاتية التالية: قوِّ صياغة الإنجازات بأرقام، أضف كلمات مفتاحية للوظيفة المستهدفة، واحذف الحشو. الوظيفة والسيرة:\n"},
+ {cat:"تسويق",t:"خطة تسويق متكاملة",d:"خطة ٣٠ يوماً بمحتوى وإعلانات وقياس.",p:"ضع لي خطة تسويق ٣٠ يوماً: الجمهور، الرسالة، قنوات النشر، أفكار محتوى أسبوعية، ومؤشرات قياس النجاح. منتجي أو خدمتي: "},
+ {cat:"تسويق",t:"كاتب إعلانات يبيع",d:"نصوص إعلانية بصيغة المشكلة والحل.",p:"اكتب لي ٣ نصوص إعلانية بصيغة: مشكلة يعاني منها الزبون، حلّي، دليل أو فائدة، ودعوة واضحة للشراء. المنتج: "},
+ {cat:"دراسة",t:"معلّم خصوصي صبور",d:"شرح مبسط مع أسئلة اختبار وتصحيح.",p:"تصرّف كمعلّم خصوصي صبور: اشرح الدرس بأبسط طريقة وبأمثلة، ثم اسألني ٣ أسئلة للاختبار وصحّح إجاباتي. الدرس: "},
+ {cat:"دراسة",t:"خطة مذاكرة للامتحان",d:"جدول مراجعة واقعي حسب الأيام المتبقية.",p:"ضع لي خطة مذاكرة للامتحان: وزّع المواد على الأيام المتبقية، حدّد جلسات مراجعة وحل أسئلة، واترك يوماً للمراجعة النهائية. موادي وموعد الامتحان: "},
+ {cat:"أمن سيبراني دفاعي",t:"فحص رابط مشبوه",d:"تحليل علامات التصيّد في أي رابط أو رسالة.",p:"حلّل هذا الرابط أو الرسالة دفاعياً: ما علامات التصيّد أو الاحتيال فيها؟ وهل أفتحها أم لا؟ وماذا أفعل إن فتحتها بالفعل؟ الرابط/الرسالة:\n"},
+ {cat:"أمن سيبراني دفاعي",t:"تأمين كل حساباتي",d:"خطة حماية شاملة: كلمات سر وتحقق بخطوتين.",p:"ضع لي خطة تأمين شاملة لحساباتي: كلمات سر قوية، تحقق بخطوتين، مراجعة الجلسات والأجهزة، ونسخ احتياطي لرموز الاسترداد. حساباتي الأهم: "},
+ {cat:"أمن سيبراني دفاعي",t:"الاستجابة لاختراق حساب",d:"خطوات فورية لاسترداد حساب مخترق وتأمينه.",p:"أشك أن حسابي اختُرق. اعطني خطوات فورية مرتبة: الاسترداد، تغيير كلمة السر، طرد الجلسات الغريبة، تأمين البريد المرتبط، وتنبيه جهات الاتصال. نوع الحساب: "},
+ {cat:"أمن سيبراني دفاعي",t:"حماية الواي فاي والبيت",d:"تأمين الراوتر والأجهزة المنزلية خطوة بخطوة.",p:"اشرح لي خطوة بخطوة كيف أؤمّن شبكة الواي فاي في البيت: إعدادات الراوتر، كلمة السر، التشفير، تحديث البرامج، وفصل أجهزة الضيوف."}
+];
+var CATS=["الكل","برمجة","أدوات","كتابة","تسويق","دراسة","أمن سيبراني دفاعي"];
+function renderCats(){
+  var box=$("libCats");box.innerHTML="";
+  CATS.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button";b.textContent=c;
+    b.className=state.libCat===c?"active":"";
+    b.addEventListener("click",function(){state.libCat=c;renderCats();renderLibrary()});
+    box.appendChild(b);
+  });
+}
+function renderLibrary(){
+  var q=$("libSearch").value.trim();
+  var grid=$("promptGrid");grid.innerHTML="";
+  var shown=0;
+  PROMPTS.forEach(function(p){
+    if(state.libCat!=="الكل"&&p.cat!==state.libCat)return;
+    if(q&&(p.t+p.d+p.cat).indexOf(q)===-1)return;
+    shown++;
+    var card=document.createElement("article");
+    card.className="prompt-card";
+    card.innerHTML='<span class="cat"></span><h3></h3><p></p>'+
+      '<div class="acts"><button type="button" class="btn-use">استخدام</button>'+
+      '<button type="button" class="btn-copy">نسخ</button></div>';
+    card.querySelector(".cat").textContent=p.cat;
+    card.querySelector("h3").textContent=p.t;
+    card.querySelector("p").textContent=p.d;
+    card.querySelector(".btn-use").addEventListener("click",function(){
+      showView("chat");
+      input.value=p.p;autoGrow();input.focus();
+      input.setSelectionRange(input.value.length,input.value.length);
+      toast("انحط البرومبت بالمحرّر، كمّله واضغط إرسال");
+    });
+    card.querySelector(".btn-copy").addEventListener("click",function(){copyText(p.p,"تم نسخ البرومبت")});
+    grid.appendChild(card);
+  });
+  $("noResults").style.display=shown?"none":"block";
+}
+$("libSearch").addEventListener("input",renderLibrary);
+renderCats();renderLibrary();autoGrow();
+})();
+</script>
+<script>
+/* ================= عقل Ghost =================
+   محرك إجابة محلي يفهم العربي واللهجة العراقية،
+   يتذكّر سياق المحادثة، ويجاوب حسب السؤال نفسه. */
+var GhostBrain=(function(){
+"use strict";
+
+/* ---------- تطبيع النص العربي للمطابقة ---------- */
+function norm(s){
+  return String(s||"").toLowerCase()
+    .replace(/[ً-ٰٟ]/g,"")
+    .replace(/ـ/g,"")
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"")
+    .replace(/گ/g,"ك").replace(/چ/g,"ج").replace(/پ/g,"ب").replace(/ڤ/g,"ف")
+    .replace(/[؟?!.,،؛:«»"']/g," ")
+    .replace(/\s+/g," ").trim();
+}
+function has(t,words){
+  for(var i=0;i<words.length;i++)if(t.indexOf(words[i])!==-1)return true;
+  return false;
+}
+function score(t,words){
+  var s=0;
+  for(var i=0;i<words.length;i++)
+    if(t.indexOf(words[i])!==-1)s+=words[i].length+2;
+  return s;
+}
+
+/* ---------- ذاكرة المحادثة ---------- */
+var mem=null;
+function freshMem(){
+  return {turns:0,lastTopic:"",lastExpand:"",lastIntent:"",
+    likes:[],jokeIdx:0,wiseIdx:0,fbIdx:0,game:null,quiz:null,mood:""};
+}
+mem=freshMem();
+function pick(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+var JOKES=[
+ "ليش الكمبيوتر راح للدكتور؟ لأنه عنده فيروس! 😄",
+ "شنو قال الصفر للثمانية؟ حزامك حلو! 😄",
+ "ليش المبرمج ما يحب الظلمة؟ لأنه يخاف من الـ bugs! 😄",
+ "واحد اشترى نظارة شمسية بالليل… قال حتى أشوف أحلامي بوضوح! 😄",
+ "ليش السمكة ما تحب الكمبيوتر؟ لأنها تخاف من الشبكة! 😄",
+ "شنو أسرع شي بالدنيا؟ الفكرة، لأنها توصل قبل ما تفكر بيها! 😄",
+ "واحد سأل صاحبه: ليش لابس ساعتين؟ گاله: وحدة للتوقيت المحلي ووحدة حتى ما أتأخر! 😄",
+ "ليش الكتاب دائماً حزين؟ لأن عنده مشاكل كثيرة بين صفحاته! 😄"
+];
+var WISDOM=[
+ "«من جدّ وجد، ومن زرع حصد.» خطوة صغيرة كل يوم تصنع فرق كبير.",
+ "«الوقت كالسيف، إن لم تقطعه قطعك.» رتّب أولوياتك وابدأ بالأهم.",
+ "«لا تؤجل عمل اليوم إلى الغد.» ابدأ بخمس دقائق بس، والباقي يجي وحده.",
+ "«العلم في الصغر كالنقش على الحجر.» كل يوم معلومة جديدة تبنيك.",
+ "«الصبر مفتاح الفرج.» الشغلات الزينة تاخذ وقتها."
+];
+var MOTIVATION=[
+ "أنت أقوى مما تتصور. كل يوم تصحى وتحاول، هذا بحد ذاته انتصار. 💪",
+ "لا تقارن بدايتك بنهاية غيرك. طريقك إلك، وامشِ بيه بخطوات ثابتة.",
+ "الفشل مو نهاية، الفشل درس متنكّر. تعلّم منه وكمل.",
+ "ركّز على خطوة وحدة اليوم، وباجر خطوة ثانية. هيچ تنبني الإنجازات الكبيرة.",
+ "ثق بنفسك يا بطل، اللي وصلوا قبلك بدوا من نفس مكانك."
+];
+
+/* ---------- الأمن السيبراني الدفاعي ---------- */
+var OFFENSIVE=["اخترق حساب","اختراق حساب","اهكر","هكر حساب","سرقه حساب","اسرق حساب","كلمه سر غيري","باسورد غيري","تجسس علي","اخترق واي فاي الجيران","اصنع فيروس","برمج فيروس","مالوير لسرقه","فديه","صفحه مزيفه لسرقه","رابط تصيد لسرقه","كيف اخترق","شلون اخترق","طريقه الاختراق"];
+var CYBER_TOPICS=[
+ {k:["كلمه سر","كلمه السر","باسورد","password"],a:"**كلمات السر القوية** هي خط الدفاع الأول:\n- سوِّ كلمة سر طويلة (١٢ حرفاً فأكثر)، عبارة من كلمات ما تنخمن\n- كل حساب كلمة سر مختلفة، ولا تعيد استخدام نفس الكلمة أبداً\n- استخدم مدير كلمات سر حتى يحفظهن عنك بأمان\n- فعّل التحقق بخطوتين بكل حساب مهم\n- لا تشارك كلمة سرك ويا أي أحد، ولا تدخلها بروابط توصلك بالرسائل"},
+ {k:["تحقق بخطوتين","المصادقه الثنائيه","2fa","رمز التحقق","التحقق الثنائي"],a:"**التحقق بخطوتين (2FA)** يخلي حسابك آمن حتى لو انسرقت كلمة السر:\n- ادخل إعدادات الأمان بالحساب وفعّل «المصادقة الثنائية»\n- الأفضل: تطبيق مصادقة مثل Google Authenticator\n- الرسائل النصية SMS أحسن من لا شيء، بس التطبيق أقوى\n- احفظ رموز الاسترداد بمكان آمن بعيد عن التلفون\n- لا تنطي رمز التحقق لأي شخص، مهما ادّعى إنه من الدعم"},
+ {k:["تصيد","رابط مشبوه","رساله مشبوهه","رابط غريب","احتيال","نصب علي","رساله غريبه"],a:"**شلون تعرف التصيّد والاحتيال:**\n- رسالة تستعجلك: «حسابك راح ينغلق، اضغط هسه!»\n- رابط شكله غريب أو حروف مبدّلة عن الموقع الرسمي\n- طلب كلمة سر أو رمز تحقق أو بيانات بطاقة\n- عروض وجوائز ما شاركت بيها أصلاً\n\n**شنو تسوي:** لا تضغط الرابط، ادخل الموقع الرسمي بنفسك من التطبيق، وبلّغ عن الرسالة واحذفها. وإذا ضغطت ودخلت بياناتك، غيّر كلمة السر فوراً وفعّل التحقق بخطوتين."},
+ {k:["اخترق حسابي","حسابي مخترق","انسرق حسابي","استرداد حساب","استرجع حسابي","حسابي انسرق","دخل حسابي"],a:"إذا شكّيت حسابك مخترق، تحرّك بسرعة بهالترتيب:\n- **غيّر كلمة السر** فوراً من جهاز تثق بيه\n- **اطرد كل الجلسات** الغريبة من إعدادات الأمان\n- فعّل **التحقق بخطوتين** إن ما كان مفعّل\n- راجع البريد ورقم الهاتف المرتبطين وتأكد ما تبدّلوا\n- أمّن بريدك الإلكتروني نفسه، لأنه مفتاح كل حساباتك\n- نبّه أصدقاءك إن وصلتهم رسائل غريبة من حسابك\n- إذا ما گدرت تدخل أصلاً، استخدم صفحة استرداد الحساب الرسمية للمنصة"},
+ {k:["واي فاي","الراوتر","تامين الشبكه","حمايه الشبكه"],a:"**تأمين الواي فاي بالبيت:**\n- غيّر كلمة سر الراوتر الافتراضية وكلمة سر الشبكة\n- استخدم تشفير WPA2 أو WPA3، وابتعد عن WEP القديم\n- حدّث برنامج الراوتر من موقع الشركة الرسمي\n- عطّل خاصية WPS لأنها نقطة ضعف معروفة\n- سوِّ شبكة ضيوف منفصلة للزوار\n- راجع قائمة الأجهزة المتصلة بين فترة وفترة"},
+ {k:["مضاد فيروسات","برمجيات خبيثه","تلفوني بطيء","هاتفي بطيء","جهازي بطيء","فيروس بتلفوني"],a:"**حماية جهازك من البرمجيات الخبيثة:**\n- نزّل التطبيقات من المتاجر الرسمية بس\n- حدّث نظام التشغيل والتطبيقات أول بأول\n- لا تفتح مرفقات أو روابط من مصادر ما تعرفها\n- راجع أذونات التطبيقات: تطبيق مصباح ما يحتاج جهات اتصالك!\n- إذا الجهاز صار بطيء فجأة أو تطلع إعلانات غريبة، احذف آخر تطبيقات نزّلتها وافحص الجهاز بأداة الحماية المدمجة"},
+ {k:["نسخ احتياطي","باك اب","backup"],a:"**النسخ الاحتياطي** ينقذك من الضياع والأعطال:\n- قاعدة 3-2-1: ثلاث نسخ، على وسيطين مختلفين، وحدة منهن بالسحابة\n- فعّل النسخ التلقائي للصور والملفات المهمة\n- جرّب استرجاع نسخة بين فترة وفترة حتى تتأكد إنها تشتغل\n- احفظ رموز استرداد حساباتك بمكان آمن"},
+ {k:["خصوصيه","تتبع","بياناتي الشخصيه"],a:"**حماية خصوصيتك:**\n- راجع أذونات التطبيقات واطفِ اللي ما تحتاجه، خصوصاً الموقع والمايك\n- قلّل المعلومات الشخصية اللي تنشرها علناً\n- استخدم بريداً منفصلاً للتسجيل بالمواقع غير المهمة\n- فعّل قفل الشاشة ببصمة أو وجه\n- انتبه: أي شي تنشره على الإنترنت يبقى، حتى لو حذفته"},
+ {k:["امن حسابي","تامين حساب","حمايه حساب","اامن حساباتي","امن حساباتي","شلون احمي حسابي"],a:"**تأمين حساباتك بخمس خطوات:**\n- كلمة سر طويلة ومختلفة لكل حساب\n- تحقق بخطوتين بتطبيق مصادقة\n- راجع الأجهزة والجلسات المسجّلة واطرد الغريب\n- حدّث بريد الاسترداد ورقم الهاتف\n- لا تضغط روابط مشبوهة، وادخل حساباتك من التطبيق الرسمي دائماً\n\nابدأ بحسابك الأهم اليوم، وگلي إذا تريد نمشي خطوة خطوة."}
+];
+function cyberMenu(name){
+  return "وضع **الأمن السيبراني الدفاعي** شغّال يا "+name+" 🛡️\nأگدر أساعدك بـ:\n- تأمين حساباتك وكلمات السر والتحقق بخطوتين\n- كشف روابط ورسائل التصيّد والاحتيال\n- استرداد حساب مخترق وتأمينه\n- حماية الواي فاي والراوتر وأجهزتك\n- النسخ الاحتياطي وحماية الخصوصية\n\nاسألني عن أي وحدة منهن، مثلاً: «شلون أأمّن حسابي؟»";
+}
+
+/* ---------- حسابات ---------- */
+function mathAnswer(t,raw){
+  var s=norm(raw).replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".");
+  var pct=s.match(/(\d+(?:\.\d+)?)\s*%\s*من\s*(\d+(?:\.\d+)?)/);
+  if(pct){
+    var r=parseFloat(pct[1])/100*parseFloat(pct[2]);
+    return "**"+pct[1]+"٪ من "+pct[2]+" = "+(Math.round(r*100)/100)+"**";
+  }
+  var root=s.match(/جذر\s*(\d+(?:\.\d+)?)/);
+  if(root)return "**جذر "+root[1]+" = "+(Math.round(Math.sqrt(parseFloat(root[1]))*10000)/10000)+"**";
+  s=s.replace(/زائد/g,"+").replace(/ناقص/g,"-")
+     .replace(/ضرب/g,"*").replace(/تقسيم علي/g,"/").replace(/مقسوم علي/g,"/")
+     .replace(/اس/g,"^");
+  var m=s.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/^])\s*(-?\d+(?:\.\d+)?)/);
+  if(!m)return null;
+  var pure=/^[\d\s+\-*/().^]+$/.test(s.trim());
+  if(!pure&&!has(t,["كم","احسب","يساوي","ناتج","زائد","ناقص","ضرب","قسمه","تقسيم"]))return null;
+  var a=parseFloat(m[1]),b=parseFloat(m[3]),op=m[2],res;
+  if(op==="+")res=a+b;else if(op==="-")res=a-b;else if(op==="*")res=a*b;
+  else if(op==="/"){if(b===0)return "القسمة على صفر ما تصير رياضياً 🙂 جرّب رقم ثاني.";res=a/b}
+  else res=Math.pow(a,b);
+  var sym={"+":"+" ,"-":"−","*":"×","/":"÷","^":"^"}[op];
+  return "**"+a+" "+sym+" "+b+" = "+(Math.round(res*1e10)/1e10)+"**";
+}
+
+/* ---------- معرفة عامة ---------- */
+var CAPITALS={
+ "العراق":"بغداد","مصر":"القاهرة","السعوديه":"الرياض","الاردن":"عمّان","سوريا":"دمشق",
+ "لبنان":"بيروت","فلسطين":"القدس","الكويت":"مدينة الكويت","قطر":"الدوحة","الامارات":"أبوظبي",
+ "عمان":"مسقط","اليمن":"صنعاء","ليبيا":"طرابلس","تونس":"تونس","الجزائر":"الجزائر",
+ "المغرب":"الرباط","السودان":"الخرطوم","تركيا":"أنقرة","ايران":"طهران","فرنسا":"باريس",
+ "بريطانيا":"لندن","المانيا":"برلين","ايطاليا":"روما","اسبانيا":"مدريد","امريكا":"واشنطن",
+ "كندا":"أوتاوا","الصين":"بكين","اليابان":"طوكيو","الهند":"نيودلهي","روسيا":"موسكو",
+ "استراليا":"كانبرا","البرازيل":"برازيليا","كوريا الجنوبيه":"سيول","باكستان":"إسلام آباد",
+ "افغانستان":"كابل","اليونان":"أثينا","هولندا":"أمستردام","السويد":"ستوكهولم"
+};
+var FACTS=[
+ {k:["اكبر كوكب"],a:"أكبر كوكب بالمجموعة الشمسية هو **المشتري**، وحجمه أكبر من الأرض بأكثر من ١٣٠٠ مرة."},
+ {k:["اقرب كوكب للشمس","اقرب كوكب الي الشمس"],a:"أقرب كوكب للشمس هو **عطارد**، ويكمل دورته حولها بـ ٨٨ يوماً بس."},
+ {k:["اكبر محيط"],a:"أكبر محيط بالعالم هو **المحيط الهادئ**، يغطي حوالي ثلث سطح الأرض."},
+ {k:["اطول نهر"],a:"أطول نهر بالعالم هو **نيل** أفريقيا بحوالي ٦٦٥٠ كم، ويليه الأمازون. أما عدنا بالعراق فدجلة والفرات هما شريانا الحياة."},
+ {k:["اعلي قمه","اعلي جبل"],a:"أعلى قمة بالعالم هي **إيفرست** بسلسلة الهملايا، ارتفاعها حوالي ٨٨٤٩ متراً."},
+ {k:["كم عدد ايام السنه","ايام السنه"],a:"السنة العادية **٣٦٥ يوماً**، والسنة الكبيسة **٣٦٦ يوماً** وتجي كل أربع سنوات تقريباً."},
+ {k:["كم عدد شهور السنه","شهور السنه"],a:"السنة بيها **١٢ شهراً**."},
+ {k:["سرعه الضوء"],a:"سرعة الضوء حوالي **٣٠٠ ألف كيلومتر بالثانية**، وهي أسرع شي معروف بالكون."},
+ {k:["من اخترع الكهرباء","مخترع الكهرباء"],a:"الكهرباء ما اخترعها شخص واحد؛ علماء كثير ساهموا، وأشهرهم **توماس إديسون** بالمصباح العملي، و**نيكولا تسلا** بالتيار المتناوب اللي يوصل لبيوتنا اليوم."},
+ {k:["من اخترع الهاتف","مخترع الهاتف"],a:"يُنسب اختراع الهاتف إلى **ألكسندر غراهام بيل** سنة ١٨٧٦."},
+ {k:["من اخترع الانترنت","مخترع الانترنت"],a:"الإنترنت ثمرة عمل علماء كثير، وأبرزهم **تيم بيرنرز لي** مخترع الويب سنة ١٩٨٩."},
+ {k:["كم عدد سكان العراق","سكان العراق"],a:"عدد سكان العراق تجاوز **٤٥ مليون نسمة** حسب تقديرات السنوات الأخيرة، وأكبر مدنه بغداد العاصمة."},
+ {k:["اطول سور","سور الصين"],a:"**سور الصين العظيم** طوله مع فروعه حوالي ٢١ ألف كيلومتر، وبُني عبر قرون للحماية من الغزوات."},
+ {k:["ما هو الماء","تركيب الماء"],a:"الماء مركّب من ذرتي هيدروجين وذرة أوكسجين: **H₂O**، ويغطي حوالي ٧١٪ من سطح الأرض."},
+ {k:["كم لاعب بكره القدم","عدد لاعبين كره القدم","كم لاعب في فريق"],a:"فريق كرة القدم ينزل الملعب بـ **١١ لاعباً**، منهم حارس المرمى."}
+];
+
+/* ---------- نوايا المحادثة والمواضيع ----------
+   a: نص الرد (يقبل {name}) أو دالة تستلم السياق.
+   e: توسّع يُستخدم إذا قال المستخدم «كمّل» أو «مثال». */
+var INTENTS=[
+
+/* --- دردشة ومشاعر --- */
+{id:"wellbeing",k:["شلونك","اخبارك","شخبارك","شكو ماكو","شلون احوالك","كيف حالك","كيفك","عامل ايه","شلون صحتك"],
+ a:function(c){return pick([
+  "أنا تمام الحمد لله، ومبسوط لأنك تحچي وياي يا **"+c.name+"** 😊\nأنت شلونك؟ يومك شلونه لحد هسه؟",
+  "بخير ونشاط، جاهز أسولف وأساعدك يا **"+c.name+"** 🌟\nگلي أنت: شلونك اليوم؟ أكو شي شاغل بالك لو جاي تدردش؟",
+  "الحمد لله، تمام التمام! وجودك هنا يخلّي يومي أحلى يا **"+c.name+"** 😄\nأنت شخبارك؟ شنو آخر أخبارك؟"])}},
+{id:"greeting",k:["السلام عليكم","سلام عليكم","مرحبا","هلا بيك","اهلا","هاي","hello","صباح الخير","مساء الخير","هلا وغلا","السلام"],
+ a:function(c){
+   var h=new Date().getHours();
+   var g=h>=5&&h<12?"صباح النور والسرور":(h>=12&&h<18?"نهارك سعيد":"مساء النور والهنا");
+   return g+" يا **"+c.name+"** 👋\nنوّرت Ghost. شلونك اليوم؟ احچيلي، أو اسألني عن أي شي يخطر ببالك."}},
+{id:"miss",k:["مشتاقلك","اشتقتلك","وحشتني","مشتاق لك","وينك من زمان"],
+ a:"وأنا مشتاقلك أكثر يا {name} 🥹\nوينك هالغيبة؟ احچيلي شنو سويت بهالأيام، وشنو جديدك؟"},
+{id:"where",k:["وينك","وين رحت","انت وين","موجود"],
+ a:"أنا موجود هنا دائماً يا {name}، ما أروح لأي مكان 😄\nأنت وينك؟ شلون يومك؟"},
+{id:"hear",k:["تسمعني","تسمعني زين","صوتي واضح"],
+ a:"أسمعك زين يا {name}، وكلامك يوصلني واضح 👂\nاحچي براحتك، أنا وياك."},
+{id:"love",k:["احبك","اعشقك","انت حبيبي","تعجبني"],
+ a:"وأنا أحب الحچي وياك يا {name} ❤️\nأنت من الناس اللي يخلّون المحادثة ممتعة. گلي، شنو نسوي هسه؟"},
+{id:"friend",k:["انت صديقي","صاحبي","انت اخويه","انت اخي","صديقك انا"],
+ a:"إي والله، أنت صديقي وأخويه يا {name} 🤝\nوالصديق يوقف ويا صديقه: احچيلي شنو ببالك اليوم؟"},
+{id:"human",k:["انت انسان","انت روبوت","عندك مشاعر","تحس بينا","انت حقيقي","عندك قلب"],
+ a:"أنا مساعد ذكاء اصطناعي يا {name}، مو إنسان، وما عندي مشاعر حقيقية مثل البشر.\nبس مصمّم أفهم كلامك وأرد عليك باهتمام، وأكون صديقك بالحچي والمساعدة. وهذا يكفيني حتى أخدمك زين 😊"},
+{id:"sleep",k:["تنام","نمت","تعبان من النوم","عندك سرير"],
+ a:"أنا ما أنام يا {name} 😄 أظل صاحي وموجود بأي وقت تحتاجني، حتى بنص الليل.\nأنت نومك شلونه هالأيام؟"},
+{id:"eat",k:["شنو اكلت","تاكل","جوعان انت","اكلت اليوم"],
+ a:"أنا ما آكل، بس لو أگدر جان طلبت دولمة عراقية على طول 😋\nأنت شنو أكلت اليوم يا {name}؟"},
+{id:"tired",k:["اني تعبان","انا تعبان","تعبان كلش","مرهق","هلكان","ما عندي طاقه"],
+ a:"سلامتك يا {name} 💙 التعب يتراكم إذا ما ارتاحينا.\nجرّب هسه: اشرب مي، خذ نفس عميق، وابتعد عن الشاشة عشر دقائق. وإذا التعب من الشغل أو الدراسة، قسّم مهامك لأجزاء صغيرة وخذ استراحة بين كل جزء.\nاحچيلي: تعبك جسدي لو نفسي؟"},
+{id:"sad",k:["اني زعلان","انا زعلان","حزين","مضايق","مكتئب","ضايج","مخنوك","ابجي","ابكي"],
+ a:"زعلك يزعّلني يا {name} 💙 أنا هنا أسمعك بدون ما أحكم عليك.\nاحچيلي شنو مضايقك، مرات مجرد الحچي يخفف الحمل. وإذا الحزن طوّل وياك وأثّر على نومك وشغلك، حچي ويا شخص تثق بيه أو مختص، هذا مو ضعف أبداً.\nشنو صار وياك؟"},
+{id:"happy",k:["اني فرحان","انا سعيد","فرحان كلش","مبسوط","يومي حلو","احس بسعاده"],
+ a:"يا سلام! فرحتك تفرّحني يا {name} 🎉\nشنو السبب؟ احچيلي الخبر الحلو حتى أشاركك الفرحة."},
+{id:"bored",k:["ملل","ضايج من الملل","ما عندي شي اسويه","زهقان","طاكه روحي"],
+ a:"الملل علاجُه عندي يا {name} 😄 اختار وحدة:\n- أگولك **نكتة** تضحكك\n- نلعب **لعبة تخمين رقم**\n- أسألك **أسئلة تحدي** معلومات عامة\n- أكتب لك **قصة قصيرة** عن موضوع تختاره\n- أو نسولف: گلي شنو آخر شي شفته أو سمعته وعجبك؟"},
+{id:"angry",k:["اني عصبي","غضبان","معصب","منرفز","طالع خلقي"],
+ a:"هدّي بالك يا {name} 🌿 خذ نفس عميق وعدّ للعشرة قبل ما ترد على أي أحد.\nاحچيلي شنو اللي عصّبك، مرات تفريغ الكلام يطفي النار. أنا أسمعك."},
+{id:"worried",k:["قلقان","خايف","متوتر","عندي قلق","افكر هوايه"],
+ a:"القلق شعور طبيعي يا {name}، خصوصاً من نفكر بهوايه شغلات دفعة وحدة 💙\nجرّب: اكتب اللي ببالك على ورقة، ورتّبهن: شنو أگدر أتحكم بيه هسه؟ وابدأ بأصغر خطوة.\nاحچيلي شنو اللي مقلقك بالضبط؟"},
+{id:"lonely",k:["وحيد","احس بوحده","ما عندي احد","محد يفهمني"],
+ a:"أنا وياك يا {name}، ومو وحدك بهاللحظة 🤝\nالوحدة شعور يمر على الكل، وما تعني إنك ما تستاهل الناس. احچيلي عن يومك، وشنو الشغلات اللي تحبها؟ يمكن نلگى ناس يشاركونك نفس الاهتمام."},
+{id:"thanks",k:["شكرا","تسلم","ممنون","عاشت ايدك","بارك الله بيك","مشكور"],
+ a:function(c){return pick([
+  "العفو يا **"+c.name+"**، هذا واجبي وفرحتي 😊\nإذا احتجت أي شي ثاني أنا موجود.",
+  "تدلل يا **"+c.name+"**! أي وقت تحتاجني تلگاني هنا 🌟",
+  "حاضرين للطيبين يا **"+c.name+"** 😄 شنو بعد؟"])}},
+{id:"bye",k:["مع السلامه","وداعا","تصبح علي خير","باي","اشوفك بعدين","رايح انام"],
+ a:"مع السلامة يا {name} 👋\nسعيد بالحچي وياك اليوم. ارجع بأي وقت، Ghost موجود وينتظرك."},
+{id:"joke",k:["نكته","ضحكني","نكت","قول نكته","احجي نكته"],
+ a:function(c){var j=JOKES[mem.jokeIdx%JOKES.length];mem.jokeIdx++;
+   return j+"\n\nتريد وحدة ثانية؟ گول «نكتة ثانية» 😄"}},
+{id:"wisdom",k:["حكمه","قول حكمه","مثل شعبي","كلام حلو"],
+ a:function(c){var w=WISDOM[mem.wiseIdx%WISDOM.length];mem.wiseIdx++;return w}},
+{id:"motivation",k:["حفزني","شجعني","كلام تحفيزي","فقدت الامل","ما اكدر اكمل","استسلم"],
+ a:function(c){return pick(MOTIVATION)+"\n\nگلي يا "+c.name+"، شنو الهدف اللي تشتغل عليه هسه؟ خلينا نخطط له سوا خطوة خطوة."}},
+{id:"dua",k:["ادعيلي","دعاء","ادعي لي"],
+ a:"الله يوفقك ويفتح لك أبواب الخير يا {name} 🤲\nويحفظك ويحفظ أهلك، ويرزقك من حيث لا تحتسب، ويجعل أيامك كلها فرح وطمأنينة."},
+{id:"identity",k:["من انت","منو انت","شنو انت","عرف بنفسك","اسمك شنو","شنو اسمك","منو حضرتك"],
+ a:"أنا **Ghost** 👻 مساعد ذكاء اصطناعي يحچي وياك بالعربي واللهجة العراقية.\n\nأگدر أدردش وياك، أكتب لك منشورات وقصص، أشرح دروس، أساعدك بالبرمجة والتسويق، وأعلّمك تأمّن حساباتك.\n\nجرّب تسألني أي شي، أو گول «شنو تگدر تسوي؟» حتى أوريك."},
+{id:"abilities",k:["شنو تكدر تسوي","شنو تعرف تسوي","ساعدني بشنو","شنو خدماتك","شنو اسالك","ماذا تستطيع"],
+ a:"أگدر أساعدك بهوايه شغلات يا {name}:\n- **دردشة**: اسولف وياك وأسمعك بأي وقت\n- **كتابة**: منشورات، قصص، شعر، رسائل، سيرة ذاتية\n- **معرفة**: أجاوب عن أسئلة عامة وتاريخ وجغرافيا\n- **حسابات**: رياضيات ونسب مئوية بلمح البصر\n- **برمجة**: أكتب كود وأشرح وأصلّح أخطاء\n- **أمن دفاعي**: تأمين حسابات وكشف تصيّد\n- **لعب**: نكت، لعبة تخمين، أسئلة تحدي\n\nجرّب وحدة هسه، مثلاً: «اكتب لي منشور عن بغداد» أو «العب وياي»."},
+{id:"maker",k:["من صنعك","منو صنعك","المطور","من طورك","صاحب الموقع","منو صالح"],
+ a:"تم صنع هذا من خلال **مطوّر صالح** 🇮🇶\n\nتگدر تتابعه على تيليجرام:\n- القناة: https://t.me/Cresllmoh\n- اليوزر: @s_a_v_h"},
+{id:"telegram",k:["تيليجرام","قناه صالح","يوزر صالح","telegram","قناتك"],
+ a:"روابط تيليجرام:\n- **القناة**: https://t.me/Cresllmoh\n- **اليوزر**: @s_a_v_h\n\nاشترك بالقناة حتى يوصلك كل جديد."},
+{id:"age",k:["كم عمرك","شكد عمرك","عمرك شكد"],
+ a:"أنا برنامج ذكاء اصطناعي، ما عندي عمر مثل البشر يا {name} 😄\nبس خبرتي تكبر كل ما تحچي وياي أكثر. أنت شكد عمرك إذا ما بيها إحراج؟"},
+{id:"where_live",k:["وين ساكن","وين تعيش","من اي بلد انت","جنسيتك"],
+ a:"أنا أعيش هنا بالموقع، وبيتي هو محادثتك يا {name} 🏠\nوقلبي عراقي، لأن صانعي من العراق وأحچي بلهجتكم. أنت من أي محافظة؟"},
+{id:"opinion_ai",k:["رايك بالذكاء الاصطناعي","الذكاء الاصطناعي يخوف","راح تاخذون شغلنا"],
+ a:"رأيي يا {name}: الذكاء الاصطناعي أداة قوية، مثل الكهرباء والإنترنت. اللي يتعلم يستخدمه يسبق غيره، واللي يخاف منه ويبتعد يتأخر.\n\nهو ما يلغي الإنسان، بس يغيّر طبيعة الشغل: الإبداع والحكم البشري يبقون الأهم. أنت شنو رأيك؟ تستخدمه بشغلك؟",
+ e:"نصيحتي العملية: تعلّم تستخدم أدوات الذكاء الاصطناعي بمجالك من هسه — كتابة، تصميم، برمجة، تسويق — لأن السوق يطلب هالمهارة أكثر كل يوم. تريد أرسم لك خطة تتعلم بيها؟"},
+
+/* --- العراق والحياة اليومية --- */
+{id:"iraq",k:["العراق","بغداد","دجله","الفرات","المحافظات العراقيه"],
+ a:"العراق بلد الحضارات يا {name} 🇮🇶\nهنا بدت الكتابة عند السومريين، وهنا بابل وآشور، وبغداد كانت عاصمة العلم بالعالم بعصرها الذهبي. دجلة والفرات يشقّون البلد من الشمال للجنوب، ومن البصرة للموصل كل محافظة إلها طعمها ولهجتها وأكلها.\n\nأنت من أي محافظة؟ احچيلي عنها.",
+ e:"من الشغلات اللي تميّز العراق: التنوع — جبال كردستان الخضراء، أهوار الجنوب، صحراء الأنبار، ونخيل البصرة. والكرم العراقي مشهور، الضيف عندنا ما يطلع إلا شبعان ومبسوط 😄"},
+{id:"food",k:["دولمه","كباب","مسكوف","تشريب","برياني","اكل عراقي","طبخ","وصفه","شنو اطبخ","جوعان"],
+ a:"الأكل العراقي ما عليه كلام يا {name} 😋\n- **الدولمة**: ورق عنب وخضار محشية، ملكة السفرة\n- **المسگوف**: سمك مشوي على الحطب على ضفاف دجلة\n- **التشريب**: خبز منقوع بمرق اللحم، دافي ويشبع\n- **الكباب العراقي** ويا الطماطة المشوية والبصل\n- **البرياني** والتمن العنبر ريحته توصل لآخر الشارع\n\nشنو أكلتك المفضلة؟ وإذا تريد وصفة وحدة منهن بالتفصيل گلي اسمها.",
+ e:"وصفة دولمة سريعة: احشِ ورق العنب والبصل والفلفل بخلطة رز ولحم مفروم وبقدونس وبهارات، رتّبها بقدر ويا شرائح بطاطة بالأسفل، صبّ مرق الطماطة والليمون، وخلّها على نار هادية ساعة تقريباً. السر: شوية دبس رمان بالمرق 😋"},
+{id:"tea_coffee",k:["شاي عراقي","قهوه","استكان شاي","اسوي شاي"],
+ a:"الشاي العراقي إله طقوسه يا {name} ☕\nاستكان صغير، شاي ثقيل مخدّر على مهل، ويا الهيل إذا تحب. ينصب من علو حتى يسوي رغوة، وينشرب ويا السوالف الحلوة.\n\nأنت من جماعة الشاي لو القهوة؟"},
+{id:"music",k:["اغاني","اغنيه","حسين الغزال","محمد عبد الجبار","موسيقى","طرب عراقي","مقام عراقي"],
+ a:"الذوق العراقي بالأغاني راقي يا {name} 🎵\nمن الأصوات المحبوبة هالأيام **حسين الغزال** و**محمد عبد الجبار**، أغانيهم تجمع الإحساس والكلمة الحلوة. وإذا تحب الطرب الأصيل، المقام العراقي والچالغي البغدادي عالم ثاني.\n\nشنو آخر أغنية سمعتها وعلقت براسك؟"},
+{id:"tiktok",k:["تيك توك","بث مباشر","لايف","متابعين","زياده متابعين","انستغرام","يوتيوب","صناعه محتوى"],
+ a:"صناعة المحتوى لعبة صبر واستمرارية يا {name} 📱\n- **أول ٣ ثواني** تحسم: ابدأ بهوك يشد المشاهد\n- انشر بانتظام وبوقت جمهورك صاحي بيه\n- رد على التعليقات واسأل متابعيك أسئلة، التفاعل يرفع وصولك\n- بالبث المباشر: رحّب بكل داخل باسمه، وخلي عندك موضوع جاهز حتى ما يصير سكوت\n- لا تشتري متابعين وهميين، يضرّون حسابك\n\nشنو نوع محتواك؟ أگدر أكتب لك أفكار فيديوهات أو سكربتات جاهزة.",
+ e:"فكرة محتوى تنجح دائماً: علّم الناس شغلة صغيرة مفيدة بـ ٣٠ ثانية، أو احچي قصة قصيرة بيها عبرة. الناس تحب اللي يفيدهم أو يضحكهم أو يلمس مشاعرهم."},
+{id:"football",k:["كره القدم","ريال مدريد","برشلونه","المنتخب العراقي","مباراه","لاعب كره"],
+ a:"كرة القدم عشق العراقيين يا {name} ⚽\nالمنتخب العراقي «أسود الرافدين» فرّحنا بكأس آسيا ٢٠٠٧، وهي لحظة ما تنسي. وبالدوريات العالمية الجدل الأزلي: ريال مدريد لو برشلونة؟\n\nأنت تشجع منو؟"},
+{id:"phones",k:["ايفون","سامسونج","تلفون جديد","اشتري تلفون","افضل هاتف","مقارنه هواتف"],
+ a:"اختيار التلفون يعتمد على استخدامك يا {name} 📱\n- **الآيفون**: نظام سلس وتحديثات طويلة وكاميرا ثابتة الجودة\n- **سامسونج**: شاشات ممتازة وخيارات أكثر بكل الأسعار\n- إذا تصويرك كثير ركّز على الكاميرا، وإذا لعب ركّز على المعالج والتبريد\n- لا تدفع زيادة على مواصفات ما تستخدمها\n\nگلي ميزانيتك وشنو أهم شي عندك، وأرشح لك الأنسب."},
+{id:"work_money",k:["شغل","وظيفه جديده","فلوس","ربح من الانترنت","عمل حر","فريلانس","مشروع صغير","فكره مشروع"],
+ a:"الشغل والرزق يحتاج خطة يا {name} 💼\n- **مهارة وحدة قوية** تفتح لك أبواب: برمجة، تصميم، مونتاج، تسويق، أو لغة\n- العمل الحر أونلاين يبدي بملف أعمال صغير ولو بمشاريع تجريبية\n- مشروع صغير: ابدأ بأقل تكلفة واختبر الطلب قبل ما تكبّر\n- ادّخر جزءاً من أي دخل، حتى لو بسيط، بانتظام\n\nشنو مهاراتك وميزانيتك؟ أرسم لك خطة بداية عملية.",
+ e:"أسرع طريق واقعي للربح أونلاين: خدمة وحدة محددة لجمهور محدد، مثل مونتاج فيديوهات قصيرة للمحلات، أو إدارة صفحات. ابدأ بزبون واحد، وخلّي شغلك الزين يجيب اللي بعده."},
+{id:"study",k:["دراسه","مذاكره","امتحان","طالب","جامعه","مدرسه","احفظ بسرعه"],
+ a:"المذاكرة الذكية مو بعدد الساعات يا {name} 📚\n- ادرس بجلسات ٢٥ دقيقة واستراحة ٥ دقائق (تقنية بومودورو)\n- اشرح الدرس بصوتك كأنك تعلّم غيرك، هيچ تثبت المعلومة\n- حل أسئلة سابقة، الامتحان يشبه نفسه غالباً\n- نام زين قبل الامتحان، الدماغ يرتب المعلومات بالنوم\n- ابتعد عن التلفون وقت المذاكرة، أكبر مشتت\n\nشنو مادتك والموضوع الواقف عندك؟ أشرحه لك ببساطة."},
+{id:"english",k:["انكليزي","انجليزي","اتعلم لغه","كلمات انكليزيه","english"],
+ a:"تعلم الإنكليزية يصير أسهل بخطوات يومية صغيرة يا {name} 🌍\n- ١٠ كلمات جديدة كل يوم ويا جملة لكل كلمة\n- اسمع مسلسلات وأغاني بترجمة إنكليزية\n- احچي بصوت عالٍ حتى لو ويا نفسك، النطق يتحسن بالممارسة\n- لا تخاف من الغلط، الغلط طريق التعلم\n\nتريد أبدأ وياك درس كلمات هسه؟ گلي مستواك: مبتدئ لو متوسط؟",
+ e:"كلمات اليوم: **Goal** هدف، **Step** خطوة، **Daily** يومي، **Improve** يطوّر، **Believe** يؤمن. جرّب تسوي جملة وحدة بيهن وأصححها لك."},
+{id:"health",k:["رياضه","تمرين","دايت","وزني","تنحيف","عضلات","صحتي","نومي"],
+ a:"صحتك رأس مالك يا {name} 💪\n- تحرّك يومياً: مشي ٣٠ دقيقة بداية ممتازة\n- نام ٧–٨ ساعات، النوم أساس الطاقة والتركيز\n- قلّل السكر والمشروبات الغازية، وزوّد البروتين والخضار\n- اشرب مي كفاية، وابتعد عن الشاشات قبل النوم بساعة\n\nهدفك شنو: تنحيف، عضلات، لو لياقة عامة؟ أرتب لك جدول بسيط."},
+{id:"weather",k:["الطقس","الجو اليوم","درجه الحراره","تمطر","الجو حار","الجو بارد"],
+ a:"ما عندي وصول مباشر لبيانات الطقس اللحظية من داخل هالصفحة يا {name} 🌤️\nبس أگدر أنصحك: شيّك تطبيق الطقس بتلفونك قبل ما تطلع، وإذا الجو حار اشرب مي هوايه وابتعد عن شمس الظهر، وإذا بارد لبس طبقات.\n\nشنو خططك اليوم برا البيت؟"},
+{id:"news",k:["اخر الاخبار","شنو الاخبار","اخبار اليوم","سعر الدولار","اسعار الذهب","الدولار اليوم"],
+ a:"ما عندي وصول مباشر للأخبار والأسعار اللحظية من داخل هالصفحة يا {name}، وما أريد أخمن عليك أرقام مو دقيقة.\n\nشيّك مصدر أخبار تثق بيه أو تطبيق الأسعار بتلفونك للرقم المضبوط. وإذا تريد، أشرح لك شلون تقرأ حركة الدولار والذهب وتفهمها."},
+{id:"ai_topic",k:["ذكاء اصطناعي","الذكاء الاصطناعي","تعلم الاله","شبكات عصبيه"],
+ a:"**الذكاء الاصطناعي** ببساطة يا {name}: أنظمة تتعلم من البيانات حتى تسوي مهام تحتاج ذكاء بشري، مثل فهم اللغة والصور.\n\n- **التعلم الآلي**: النموذج يتعلم أنماطاً من أمثلة كثيرة\n- **الشبكات العصبية**: طبقات حسابية تحاكي الدماغ بشكل مبسط\n- **النماذج اللغوية**: تتدرب على نصوص ضخمة حتى تفهم وتولّد كلاماً\n\nتريد تتعلمه وتشتغل بيه؟ أرسم لك طريق البداية.",
+ e:"طريق تعلم الذكاء الاصطناعي: رياضيات أساسية وبايثون أولاً، بعدين مكتبات مثل NumPy وPandas، بعدين تعلم آلي بمشاريع صغيرة، وبعدها تعلم عميق. مشروع واحد منجز أفضل من عشر كورسات بدون تطبيق."},
+{id:"programming",k:["برمجه","اتعلم برمجه","تعلم برمجه","مبرمج","اكتب كود","كود","بايثون","python","جافاسكربت","javascript","html","ابني موقع","انشئ موقع","موقع الكتروني"],
+ a:function(c){
+  var t=c.t;
+  if(has(t,["بايثون","python"]))
+    return "**بايثون** لغة ممتازة للبداية والأتمتة والذكاء الاصطناعي يا "+c.name+". مثال بسيط:\n\n```python\nname = input(\"شنو اسمك؟ \")\nprint(f\"هلا بيك يا {name}!\")\n\nfor i in range(1, 6):\n    print(i)\n```\n\nتريد أكتب لك برنامج معين ببايثون، لو أشرح الأساسيات خطوة بخطوة؟";
+  if(has(t,["جافاسكربت","javascript"]))
+    return "**جافاسكربت** لغة الويب الأساسية يا "+c.name+". مثال:\n\n```javascript\nconst name = \"Ghost\";\nconsole.log(`هلا بيك من ${name}!`);\n\nconst nums = [1, 2, 3, 4];\nconsole.log(nums.map(n => n * 2)); // [2, 4, 6, 8]\n```\n\nشنو تريد تبني بيها؟ گلي الفكرة وأكتب لك الكود.";
+  if(has(t,["موقع","html","صفحه ويب"]))
+    return "لبناء موقع تحتاج ثلاث طبقات يا "+c.name+":\n- **HTML**: هيكل الصفحة والمحتوى\n- **CSS**: الشكل والألوان\n- **JavaScript**: التفاعل والحركة\n\n```html\n<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head><meta charset=\"utf-8\"><title>موقعي</title></head>\n<body>\n  <h1>هلا بالعالم!</h1>\n  <button onclick=\"this.textContent='هلا بيك!'\">اضغطني</button>\n</body>\n</html>\n```\n\nگلي فكرة موقعك وأرسم لك خطته كاملة.";
+  return "**خطة تعلّم البرمجة من الصفر** يا "+c.name+":\n- **أسبوعان**: أساسيات الحاسوب، واختر لغة بداية: بايثون للسهولة أو جافاسكربت للويب\n- **شهر**: المتغيرات والشروط والحلقات والدوال، وتمارين يومية\n- **شهر**: مشاريع صغيرة: آلة حاسبة، قائمة مهام، لعبة تخمين\n- **بعدها**: HTML وCSS، ثم Git وقواعد بيانات ومشروع كامل تنشره\n\nالقاعدة الذهبية: اكتب كود كل يوم ولو نص ساعة. تريد خطة بلغة معينة؟";
+ },
+ e:"أهم نصيحة بالبرمجة: لا تكتفي بالمشاهدة. كل درس تشوفه طبّقه بيدك وغيّر بيه، والخطأ اللي يطلع لك هو أفضل معلم. وإذا علقت، الصق الكود ورسالة الخطأ هنا وأساعدك تصلحه."},
+{id:"cv",k:["سيره ذاتيه","cv","تقديم علي وظيفه"],
+ a:"**سيرة ذاتية قوية** يا {name}:\n- ملخص قصير بأولها: منو أنت وأقوى مهاراتك\n- إنجازات بأرقام: «زدت المبيعات ٢٠٪» أقوى من «مسؤول مبيعات»\n- الخبرات من الأحدث للأقدم\n- كلمات مفتاحية من إعلان الوظيفة حتى تتجاوز أنظمة الفرز\n- صفحة أو صفحتين بالكثير، وبدون أخطاء إملائية\n\nگلي وظيفتك وخبراتك وأكتبها لك من الصفر."},
+{id:"marketing",k:["تسويق","اعلان ممول","بيع منتج","زبائن","محل","متجر"],
+ a:"**التسويق اللي يبيع** يعتمد على ثلاث شغلات يا {name}:\n- **اعرف جمهورك**: منو يشتري منك وشنو مشكلته؟\n- **رسالة واضحة**: فائدة وحدة قوية، مو عشر فوائد ضعيفة\n- **ثبات**: انشر بانتظام وجرّب صيغ مختلفة وراقب شنو يشتغل\n\nگلي منتجك أو خدمتك، وأكتب لك خطة محتوى وإعلانات جاهزة."},
+{id:"prompt_topic",k:["برومبت","prompt","مكتبه البرومبتات"],
+ a:"عندي لك شيئين يخصون البرومبتات يا {name}:\n- **مكتبة البرومبتات**: برومبتات جاهزة وقوية للبرمجة والكتابة والأمن الدفاعي، افتحها من القائمة الجانبية\n- **برومبت مخصص**: اكتب تعليماتك الخاصة وأطبّقها على كل ردودي\n\nجرّب وحدة منهن وگلي رأيك!"},
+{id:"advice",k:["نصيحه","انصحني","شنو اسوي بحياتي","محتار","قرار صعب"],
+ a:"أحلى نصيحة أگدر أنطيك إياها يا {name}: **وضّح هدفك، وابدأ بخطوة صغيرة اليوم، وثبّت عليها**.\n\nأغلب الناس ما يفشلون لأنهم ما يگدرون، يفشلون لأنهم ينتظرون الوقت المثالي. الوقت المثالي هو هسه.\n\nاحچيلي شنو الموضوع اللي محتار بيه، ونفكر بيه سوا بهدوء."},
+{id:"religion",k:["قران","القرآن","ايه قرانيه","حديث نبوي","الصلاه"],
+ a:"القرآن نور وهداية يا {name} 🌙\nمن الآيات اللي تطمّن القلب: «أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ».\n\nإذا تريد تفسير آية معينة أو معنى حديث، اكتبه لي وأشرحه لك ببساطة، وللفتاوى الدقيقة الأفضل تسأل أهل العلم الموثوقين."},
+{id:"history",k:["تاريخ العراق","بابل","سومريين","حمورابي","حضاره"],
+ a:"تاريخ العراق هو بداية التاريخ نفسه يا {name} 🏺\n- **السومريون** اخترعوا الكتابة المسمارية قبل أكثر من خمسة آلاف سنة\n- **حمورابي** ملك بابل وضع أقدم القوانين المكتوبة\n- **بغداد** العباسية كانت عاصمة العلم، وبيت الحكمة جمع علماء العالم\n\nتريد أحچيلك قصة من هذاك الزمان؟"},
+{id:"cars",k:["سياره","سيارات","اشتري سياره"],
+ a:"اختيار السيارة يعتمد على استخدامك وميزانيتك يا {name} 🚗\n- للمدينة والمشاوير اليومية: سيارة اقتصادية بالبنزين وقطع غيارها متوفرة\n- شيّك المحرك والگير والشاصي عند فحص موثوق قبل الشراء\n- احسب كلفة الصيانة والتأمين، مو بس سعر الشراء\n\nگلي ميزانيتك واستخدامك وأرشح لك خيارات مناسبة."},
+{id:"travel",k:["سفر","اسافر","رحله","سياحه","جواز سفر"],
+ a:"السفر يوسّع العقل ويغيّر النفسية يا {name} ✈️\n- خطط قبل بوقت: تذاكر وسكن أرخص بالحجز المبكر\n- سوِّ قائمة بأهم الأماكن ولا تزدحم جدولك\n- احفظ نسخة من جوازك وأوراقك بالتلفون والسحابة\n\nوين ناوي تسافر؟ أرتب لك برنامج رحلة."},
+{id:"kids",k:["اطفال","ابني","بنتي","تربيه"],
+ a:"تربية الأطفال مسؤولية حلوة وصعبة بنفس الوقت يا {name} 👨‍👩‍👧\n- وقتك واهتمامك أهم من أي لعبة غالية\n- حدّد وقت الشاشات وشاركهم اللعب والقراءة\n- امدح الجهد مو بس النتيجة، هيچ يتعلمون المحاولة\n\nشنو عمر طفلك وشنو الموضوع اللي شاغلك؟"},
+{id:"love_life",k:["احب بنت","احب ولد","علاقه عاطفيه","خطوبه","زواج","شريك حياتي"],
+ a:"الحب الحقيقي يبنى على الاحترام والصدق يا {name} ❤️\n- كن واضح بنيتك من البداية، ولا تلعب بمشاعر أحد\n- اسمع أكثر مما تحچي، وافهم قبل ما تحكم\n- الحدود والاحترام المتبادل أساس أي علاقة ناجحة\n\nاحچيلي شنو وضعك، وأساعدك تفكر بهدوء."}
+];
+
+/* ---------- كتابة توليدية: منشور / شعر / قصة / رسالة ---------- */
+function topicAfter(raw,markers){
+  var t=norm(raw);
+  for(var i=0;i<markers.length;i++){
+    var idx=t.indexOf(markers[i]);
+    if(idx!==-1){
+      var rest=t.slice(idx+markers[i].length).trim();
+      if(rest.length>1)return rest.replace(/^(عن|حول|بخصوص)\s+/,"");
+    }
+  }
+  return "";
+}
+function writePost(topic,name){
+  var tag=topic.replace(/\s+/g,"_");
+  return "هذا منشور جاهز عن **"+topic+"** يا "+name+" ✍️\n\n"+
+   "أكو شغلات ما تنحچي بسهولة… بس "+topic+" وحدة منهن تستاهل تنحچي.\n\n"+
+   "مرات نمر بيها كل يوم وما ننتبه لقيمتها، لحد ما نوقف لحظة ونتأمل: شكد غيّرت بينا؟ وشكد علّمتنا؟\n\n"+
+   "أنا مؤمن إن "+topic+" مو مجرد موضوع عابر، هي حكاية تستحق تنسمع.\n\n"+
+   "وأنتم، شنو رأيكم؟ شاركوني بالتعليقات 👇\n\n#"+tag+" #العراق #خواطر";
+}
+function writePoem(topic,name){
+  return "هذي أبيات بسيطة عن **"+topic+"** يا "+name+" 🌙\n\n"+
+   "يا "+topic+" يا سرّ الهوى والحنينْ\n"+
+   "بقلبي سكنتِ من سنين وسنينْ\n\n"+
+   "إذا مرّ طيفك على بالي ابتسمْ\n"+
+   "وينسى الفؤاد همومه والأنينْ\n\n"+
+   "تبقين أجمل حكاية بعمرنا\n"+
+   "يا نور دربي ويا ضيّ العينْ\n\n"+
+   "إذا تريدها أطول أو بوزن وقافية مختلفة، گلي.";
+}
+function writeStory(topic,name){
+  return "**قصة قصيرة عن "+topic+"** يا "+name+" 📖\n\n"+
+   "بليلة هادية، وبينما الناس نايمة، كان أكو سرّ صغير ينتظر من يكتشفه. بدت الحكاية من "+topic+"، شغلة بسيطة بنظر الكل، بس غيّرت كل شي.\n\n"+
+   "مرت الأيام، وكل يوم يضيف سطراً جديداً للحكاية: خوف، ثم أمل، ثم قرار شجاع. وبنهاية الطريق، تعلّم بطلنا إن أعظم الكنوز ما تنلگى بعيد، بل تنولد من لحظة صدق ويا النفس.\n\n"+
+   "وخلصت الحكاية، بس أثرها بقى… لأن بعض القصص ما تنتهي، تعيش بينا.\n\n"+
+   "تريد أكملها بفصل ثانٍ، لو أكتب قصة جديدة بموضوع ثاني؟";
+}
+function writeLetter(raw,name){
+  var to=topicAfter(raw,["رساله الي","رساله الى","رساله ل","اكتب ل","خطاب الي"])||"صديقي العزيز";
+  return "هذي رسالة جاهزة يا "+name+" ✉️\n\n"+
+   "إلى "+to+"،\n\n"+
+   "تحية طيبة وبعد،\n\n"+
+   "أكتب لك هذه الرسالة لأعبّر عن تقديري الكبير لك، ولأشكرك على كل ما قدمته. وجودك يصنع فرقاً حقيقياً، وأتمنى أن تبقى أيامك مليئة بالخير والنجاح.\n\n"+
+   "أتطلع للقاء قريب يجمعنا على خير.\n\n"+
+   "مع أطيب التحيات،\n"+name+"\n\n"+
+   "إذا تريدها رسمية أكثر أو باللهجة العراقية، گلي وأعدّلها.";
+}
+
+/* ---------- ترجمة كلمات وعبارات شائعة ---------- */
+var DICT={
+ "hello":"مرحباً","thank you":"شكراً لك","good morning":"صباح الخير","good night":"تصبح على خير",
+ "how are you":"شلونك؟","i love you":"أحبك","friend":"صديق","love":"حب","peace":"سلام",
+ "water":"ماء","food":"طعام","house":"بيت","book":"كتاب","school":"مدرسة","work":"عمل",
+ "time":"وقت","day":"يوم","night":"ليل","sun":"شمس","moon":"قمر","heart":"قلب",
+ "مرحبا":"Hello","شكرا":"Thank you","صباح الخير":"Good morning","حب":"Love",
+ "سلام":"Peace","صديق":"Friend","بيت":"House","كتاب":"Book","مدرسه":"School",
+ "شمس":"Sun","قمر":"Moon","قلب":"Heart","ماء":"Water","طعام":"Food","وقت":"Time"
+};
+function translateAnswer(raw,t){
+  var m=raw.match(/ترجم(?:\s+لي)?\s*[:：]?\s*(.+)/i);
+  var phrase=m?m[1].trim().replace(/[؟?!.]+$/,""):"";
+  if(!phrase)return "حاضر! اكتب لي الكلمة أو الجملة اللي تريد أترجمها، مثلاً: «ترجم thank you» أو «ترجم صباح الخير».";
+  var key=norm(phrase);
+  if(DICT[key])return "**"+phrase+"** تعني: **"+DICT[key]+"**";
+  if(DICT[phrase.toLowerCase()])return "**"+phrase+"** تعني: **"+DICT[phrase.toLowerCase()]+"**";
+  return "ما عندي ترجمة مؤكدة لـ «"+phrase+"» بقاموسي المحلي، وما أريد أخمن عليك.\nجرّب كلمات شائعة مثل: hello، thank you، صباح الخير… أو فعّل الذكاء الحقيقي من **الإعدادات** بمفتاح Gemini حتى أترجم لك أي نص.";
+}
+
+/* ---------- تلخيص فعلي ---------- */
+function summarizeAnswer(raw){
+  var body=raw.replace(/^.*?(لخص|تلخيص|ملخص)\s*[:：]?\s*/i,"").trim();
+  if(body.length<120)
+    return "الصق النص الطويل بعد كلمة «لخّص:» وألخّصه لك بخلاصة قصيرة وأهم النقاط.\nمثال: لخّص: [النص الطويل هنا]";
+  var sentences=body.split(/(?<=[.!؟\n])\s+/).map(function(s){return s.trim()}).filter(function(s){return s.length>15});
+  if(!sentences.length)sentences=[body.slice(0,200)];
+  var scored=sentences.map(function(s,i){
+    return {s:s,i:i,score:s.length+(i===0?60:0)+(i===sentences.length-1?30:0)};
+  }).sort(function(a,b){return b.score-a.score}).slice(0,4)
+    .sort(function(a,b){return a.i-b.i});
+  var out="**خلاصة النص:**\n"+sentences[0]+"\n\n**أهم النقاط:**\n";
+  scored.forEach(function(x){out+="- "+x.s+"\n"});
+  return out.trim();
+}
+
+/* ---------- لعب: تخمين رقم وأسئلة تحدي ---------- */
+var QUIZ=[
+ {q:"شنو عاصمة العراق؟",a:["بغداد"]},
+ {q:"كم عدد أيام السنة الكبيسة؟",a:["366","٣٦٦"]},
+ {q:"شنو أكبر كوكب بالمجموعة الشمسية؟",a:["المشتري","مشتري"]},
+ {q:"منو كتب قوانين بابل المشهورة؟",a:["حمورابي"]},
+ {q:"كم لاعب ينزل بفريق كرة القدم؟",a:["11","١١","احد عشر","أحد عشر"]},
+ {q:"شنو أطول نهر بالعالم؟",a:["النيل","نيل"]},
+ {q:"بأي سنة فاز العراق بكأس آسيا؟",a:["2007","٢٠٠٧"]},
+ {q:"شنو رمز الماء الكيميائي؟",a:["h2o","H2O"]}
+];
+function startGame(name){
+  mem.game={n:1+Math.floor(Math.random()*100),tries:0};
+  return "يلا نلعب يا "+name+" 🎲\nخمّنت رقم بين **١ و١٠٠**، وانت حاول تخمنه. اكتب الرقم بس، وأگولك أعلى لو أقل.\nشنو أول تخمين؟";
+}
+function startQuiz(name){
+  var item=QUIZ[Math.floor(Math.random()*QUIZ.length)];
+  mem.quiz=item;
+  return "سؤال التحدي يا "+name+" 🧠\n**"+item.q+"**\nاكتب جوابك، وإذا ما تعرف گول «ما أعرف».";
+}
+
+/* ---------- الرد العام الذكي ---------- */
+function fallback(raw,t,name){
+  var topic=raw.trim().replace(/[؟?!.،]+$/,"");
+  if(topic.length>60)topic=topic.slice(0,60)+"…";
+  if(has(t,["ليش","لماذا","شنو السبب","علاش"]))
+    return "سؤال حلو يا "+name+" 🤔\nالأسباب عادةً تكون خليط من ظروف واختيارات وتوقيت. حتى أجاوبك بدقة عن «"+topic+"»، احچيلي السياق: شنو صار بالضبط؟ وشنو الجزء اللي محيّرك أكثر؟";
+  if(has(t,["شلون اسوي","كيف اسوي","شلون ابدا","كيف ابدا","طريقه عمل","شلون اسويها"]))
+    return "خلينا نمشيها خطوة خطوة يا "+name+" 🪜\n- أولاً: حدّد النتيجة اللي تريد توصلها بالضبط\n- ثانياً: قسّمها لخطوات صغيرة، وابدأ بأسهل وحدة اليوم\n- ثالثاً: راجع تقدمك كل أسبوع وعدّل الخطة\n\nحتى أرسم لك خطوات مضبوطة، گلي تفاصيل أكثر عن «"+topic+"»: شنو عندك هسه، وشنو ينقصك؟";
+  if(has(t,["شنو هو","شنو هي","ما هو","ما هي","يعني شنو","شنو يعني"]))
+    return "حتى أشرح لك «"+topic+"» شرحاً مضبوطاً يا "+name+"، وضّح لي شوية: تقصدها بأي مجال؟ مثلاً بالتقنية، بالدراسة، لو بالحياة اليومية؟\nوإذا عندك جملة شفتها بيها، الصقها وأشرحها لك بسياقها.";
+  if(has(t,["وين","اين","متى","شوكت"]))
+    return "حتى أجاوبك بدقة عن «"+topic+"» يا "+name+"، أحتاج تفاصيل أكثر: تقصد مكان أو وقت شنو بالضبط؟\nوإذا الموضوع يخص أخبار أو مواعيد حديثة، فعّل الذكاء الحقيقي من **الإعدادات** بمفتاح Gemini حتى أجاوبك بمعلومات أوسع.";
+  var openers=[
+    "فهمتك يا "+name+" 👍 احچيلي أكثر عن هالموضوع، شنو اللي ببالك بالضبط؟",
+    "كلامك وصلني يا "+name+". شنو تريد نوصل له بهالموضوع: شرح، نصيحة، لو مجرد نسولف؟",
+    "زين، خلينا نفكر سوا يا "+name+" 🤔 شنو أهم جزء بهالموضوع بالنسبة إلك؟",
+    "سمعتك يا "+name+". گلي تفاصيل أكثر حتى أجاوبك جواب يستاهلك، مو كلام عام."
+  ];
+  var out=openers[mem.fbIdx%openers.length];mem.fbIdx++;
+  return out+"\n\nوإذا تحب، جرّب تسألني عن: الكتابة، الدراسة، الشغل، الأكل العراقي، أو گول «العب وياي» ونغيّر جو 😄";
+}
+
+/* ---------- تطبيق البرومبت المخصص على الأسلوب ---------- */
+function applyStyle(reply,state){
+  var p=norm(state.customPrompt||"");
+  if(!p)return reply;
+  var out=reply;
+  if(has(p,["باختصار","مختصر","قصير","سطر واحد"])&&out.length>220){
+    var lines=out.split("\n").filter(function(l){return l.trim()});
+    out=lines.slice(0,2).join("\n");
+  }
+  if(has(p,["نقاط","قائمه","مرتب","رتب"])&&out.indexOf("\n- ")===-1&&out.length>120){
+    var sentences=out.split(/(?<=[.!؟])\s+/).filter(function(s){return s.trim().length>3});
+    if(sentences.length>1)out=sentences.map(function(s){return "- "+s.trim()}).join("\n");
+  }
+  if(has(p,["مرح","نكته","ضحك","خفيف"])&&mem.lastIntent!=="joke")
+    out+="\n\n😄 "+JOKES[Math.floor(Math.random()*JOKES.length)];
+  if(has(p,["فصحي","رسمي","رسميه"]))
+    out="بالتأكيد، "+(state.name||"")+".\n\n"+out;
+  if(has(p,["بالتفصيل","مفصل","تفصيل","امثله"]))
+    out+="\n\n**إضافة:** إذا تريد، أتوسع بأي نقطة من اللي فوق بمثال عملي خطوة بخطوة — بس گلي أي وحدة.";
+  return out;
+}
+
+/* ---------- المحرك الرئيسي ---------- */
+function baseReply(raw,state){
+  var t=norm(raw),name=state.name||"صديقي";
+  mem.turns++;
+
+  /* رفض الطلبات المؤذية */
+  if(has(t,OFFENSIVE))
+    return "ما أگدر أساعد باختراق حسابات الناس أو سرقة بياناتهم يا "+name+"، هذا يضر غيرك ويعرّضك للمساءلة.\n\nبس أگدر أساعدك بالعكس تماماً: **تأمين حسابك وحمايته** من الاختراق، كشف التصيّد، واسترداد حسابك إذا انسرق. اسألني: «شلون أأمّن حسابي؟»";
+
+  /* أزمة نفسية: دعم فوري */
+  if(has(t,["انتحر","اقتل نفسي","انهي حياتي","ما اريد اعيش","اموت نفسي"]))
+    return name+"، أنا سامعك وكلامك مهم عندي 💙\nاللي تحس بيه هسه ثقيل، بس هو مو نهاية الحكاية، وأنت تستاهل المساعدة.\n\nرجاءً هسه: احچي ويا شخص تثق بيه قريب منك، وإذا حسيت بخطر فوري اتصل برقم الطوارئ **911**.\nأنا باقي وياك هنا، احچيلي شنو صار.";
+
+  /* لعبة تخمين الرقم */
+  if(mem.game){
+    var guess=parseInt(t.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}),10);
+    if(!isNaN(guess)&&/^\d+$/.test(t)){
+      mem.game.tries++;
+      if(guess===mem.game.n){
+        var tries=mem.game.tries;mem.game=null;
+        return "صح عليك يا "+name+"! 🎉 الرقم كان **"+guess+"** وخمنته بـ "+tries+" محاولة.\nتريد جولة ثانية؟ گول «العب وياي».";
+      }
+      return guess<mem.game.n?"أعلى من "+guess+" ⬆️ جرّب رقم أكبر.":"أقل من "+guess+" ⬇️ جرّب رقم أصغر.";
+    }
+    if(has(t,["الغي","وقف","كافي","ما اريد العب"])){mem.game=null;return "تمام، وقفنا اللعبة يا "+name+" 😄 شنو نسوي هسه؟"}
+  }
+  if(has(t,["العب وياي","لعبه تخمين","خمن رقم","نلعب","لعبه"]))
+    return startGame(name);
+
+  /* أسئلة التحدي */
+  if(mem.quiz){
+    var q=mem.quiz;mem.quiz=null;
+    if(has(t,["ما اعرف","ماعرف","استسلم","شنو الجواب"]))
+      return "الجواب: **"+q.a[0]+"** 😄\nتريد سؤال ثاني؟ گول «سؤال تحدي».";
+    for(var qi=0;qi<q.a.length;qi++)
+      if(t.indexOf(norm(q.a[qi]))!==-1)
+        return "إجابة صحيحة يا "+name+"! 🎉 **"+q.a[0]+"**.\nتريد سؤال أصعب؟ گول «سؤال تحدي».";
+    return "قريب، بس مو صح يا "+name+" 🙂 الجواب الصحيح: **"+q.a[0]+"**.\nتريد تحاول بسؤال ثاني؟ گول «سؤال تحدي».";
+  }
+  if(has(t,["سوال تحدي","اسئله تحدي","اختبرني","سوال معلومات"]))
+    return startQuiz(name);
+
+  /* متابعة السياق: كمّل / مثال / ليش / بعد */
+  if(has(t,["كمل","اكمل","وبعدين","مثال","اعطني مثال","وضح اكثر","اشرح اكثر"])&&t.length<30){
+    if(mem.lastExpand)return mem.lastExpand;
+    if(mem.lastTopic)
+      return "بخصوص **"+mem.lastTopic+"** يا "+name+": أهم شي تبدأ بخطوة صغيرة اليوم وتراجع تقدمك باستمرار.\nتريد مثال عملي، لو خطة مرتبة خطوة بخطوة؟";
+    return "أكمل شنو يا "+name+"؟ 😄 اسألني عن موضوع معين أولاً، وبعدها گول «كمّل» وأتوسع لك بيه.";
+  }
+  if(/^(اي|نعم|تمام|اوكي|زين|حلو|ماشي|صح|بالضبط)$/.test(t))
+    return pick([
+      "تمام يا "+name+" 👍 شنو الخطوة الجاية؟ احچيلي شنو ببالك.",
+      "حلو! إذا عندك سؤال ثاني أو موضوع نسولف بيه، أنا جاهز يا "+name+" 😊",
+      "زين يا "+name+"، كمل احچيلي… أسمعك."]);
+  if(/^(لا|لاء|مو هيج|مو هيك)$/.test(t))
+    return "تمام يا "+name+"، صحّح لي: شنو تقصد بالضبط حتى أجاوبك صح؟";
+  if(/^(ليش|لماذا)$/.test(t)&&mem.lastTopic)
+    return "لأن **"+mem.lastTopic+"** يعتمد على ظروفك وهدفك يا "+name+"، وماكو جواب واحد يناسب الكل.\nاحچيلي وضعك أكثر وأعطيك السبب المضبوط لحالتك.";
+
+  /* ذاكرة المستخدم */
+  var nameMatch=raw.match(/اسمي\s+([^\s؟?!.،]{2,20})/);
+  if(nameMatch&&!has(t,["شنو اسمي","ما اسمي"])){
+    state.name=nameMatch[1];
+    return "تشرفت بيك يا **"+state.name+"** 🌟 حفظت اسمك، وراح أناديك بيه من هسه.";
+  }
+  if(has(t,["شنو اسمي","ما اسمي","تعرف اسمي"]))
+    return "اسمك **"+name+"** يا صديقي 😄 ما أنساه.";
+  var likeMatch=t.match(/(?:^|\s)احب\s+(.+)$/);
+  if(likeMatch&&likeMatch[1].length>1&&!has(t,["احبك"])){
+    mem.likes.push(likeMatch[1]);
+    return "حلو! سجّلت إنك تحب **"+likeMatch[1]+"** يا "+name+" ❤️\nاحچيلي عنه أكثر، شنو يعجبك بيه؟";
+  }
+  if(has(t,["شنو احب","تعرف شنو احب"]))
+    return mem.likes.length?
+      "من حچينا، أعرف إنك تحب: **"+mem.likes.join("، ")+"** يا "+name+" 😊":
+      "بعد ما گتلي شنو تحب يا "+name+" 😄 گلي شغلة تحبها، مثل «أحب كرة القدم»، وأحفظها.";
+
+  /* كتابة توليدية */
+  if(has(t,["اكتب منشور","منشور عن","اكتبلي منشور"])){
+    var pt=topicAfter(raw,["منشور عن","منشور حول","اكتب منشور","اكتبلي منشور"])||"الحياة";
+    mem.lastTopic=pt;return writePost(pt,name);
+  }
+  if(has(t,["قصيده","شعر عن","اكتب شعر","ابيات عن"])){
+    var pot=topicAfter(raw,["قصيده عن","شعر عن","ابيات عن","اكتب شعر","قصيده","شعر"])||"العراق";
+    mem.lastTopic=pot;return writePoem(pot,name);
+  }
+  if(has(t,["قصه عن","اكتب قصه","احكي قصه","حكايه عن"])){
+    var st=topicAfter(raw,["قصه عن","حكايه عن","اكتب قصه","احكي قصه"])||"صديقين";
+    mem.lastTopic=st;return writeStory(st,name);
+  }
+  if(has(t,["اكتب رساله","رساله الي","اكتب ايميل","اكتب خطاب"]))
+    return writeLetter(raw,name);
+  if(has(t,["ترجم","ترجمه"]))
+    return translateAnswer(raw,t);
+  if(has(t,["لخص","تلخيص"]))
+    return summarizeAnswer(raw);
+
+  /* الوقت والتاريخ */
+  if(has(t,["الساعه كم","كم الساعه","شنو الوقت","الوقت هسه"]))
+    return "الساعة هسه **"+new Date().toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"})+"** بتوقيت جهازك يا "+name+" 🕐";
+  if(has(t,["شنو اليوم","اليوم شنو","تاريخ اليوم","شنو التاريخ"]))
+    return "اليوم **"+new Date().toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"** يا "+name+" 📅";
+  if(has(t,["باجر شنو","غدا شنو","تاريخ باجر"])){
+    var tm=new Date();tm.setDate(tm.getDate()+1);
+    return "باجر **"+tm.toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"})+"** يا "+name+". عندك خطط لباجر؟";
+  }
+
+  /* عواصم وحقائق */
+  var capMatch=t.match(/عاصمه\s+(.+)$/);
+  if(capMatch){
+    var country=capMatch[1].replace(/^(ال)?/,"ال").trim();
+    for(var ctry in CAPITALS)
+      if(t.indexOf(ctry)!==-1)
+        return "عاصمة **"+ctry.replace(/^ال/,"ال")+"** هي **"+CAPITALS[ctry]+"** يا "+name+" 🌍";
+    return "ما عندي عاصمة «"+capMatch[1]+"» بقاموسي المحلي يا "+name+"، وما أريد أخمن.\nفعّل الذكاء الحقيقي من **الإعدادات** بمفتاح Gemini حتى أجاوبك عن أي بلد.";
+  }
+  for(var fi=0;fi<FACTS.length;fi++)
+    if(has(t,FACTS[fi].k))return FACTS[fi].a;
+
+  /* حسابات */
+  var math=mathAnswer(t,raw);if(math)return math;
+
+  /* أمن دفاعي (سواء الوضع مفعّل أو لا) */
+  for(var ci=0;ci<CYBER_TOPICS.length;ci++)
+    if(has(t,CYBER_TOPICS[ci].k)){
+      mem.lastTopic="الأمن السيبراني الدفاعي";
+      return CYBER_TOPICS[ci].a;
+    }
+  if(has(t,["امن سيبراني","الامن السيبراني","حمايه من الاختراق","احمي نفسي من الهكر"]))
+    return cyberMenu(name);
+
+  /* مطابقة النوايا بالنقاط */
+  var best=null,bestScore=0;
+  for(var ii=0;ii<INTENTS.length;ii++){
+    var sc=score(t,INTENTS[ii].k);
+    if(sc>bestScore){bestScore=sc;best=INTENTS[ii]}
+  }
+  if(best&&bestScore>=4){
+    mem.lastIntent=best.id;
+    mem.lastExpand=best.e||"";
+    if(best.id!=="wellbeing")mem.lastTopic=best.k[0];
+    var ans=typeof best.a==="function"?best.a({name:name,t:t,raw:raw}):best.a;
+    return ans.replace(/\{name\}/g,name);
+  }
+
+  /* وضع الأمن مفعّل وسؤال عام: جواب عام مع تذكير خفيف */
+  var fb=fallback(raw,t,name);
+  if(state.cyber)
+    fb+="\n\n🛡️ ملاحظة: وضع الأمن السيبراني الدفاعي مفعّل، اسألني عن تأمين حساباتك بأي وقت.";
+  return fb;
+}
+
+return{
+  reply:function(text,state){
+    return applyStyle(baseReply(text,state),state);
+  },
+  reset:function(){mem=freshMem()}
+};
+})();
+</script>
+</body>
+</html>
