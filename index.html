@@ -1213,7 +1213,7 @@ $("suggestSend").addEventListener("click",function(){
 })();
 
 /* ---------- التنقل بين العروض ---------- */
-function showView(v){
+function showView(v){window.__ghostView=v;
   state.view=v;
   $("chatView").style.display=v==="chat"?"block":"none";
   $("libraryView").classList.toggle("on",v==="library");
@@ -3424,5 +3424,28 @@ if(z&&z.parentNode!==document.body)document.body.appendChild(z);
 .song-card button{background:#fff!important;color:#000!important;font-weight:800;border:none;border-radius:999px;padding:10px 22px;margin-top:10px;cursor:pointer}
 .song-card b{color:#fff}.song-card small{color:#a3a3a3}
 </style>
+
+<style>
+.panel{padding-top:90px!important}
+.panel h2{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff}
+</style>
+<script>
+(function(){
+/* ربط أزرار التنقل كلها */
+document.querySelectorAll("[data-view]").forEach(function(b){
+ b.addEventListener("click",function(){
+  var v=b.getAttribute("data-view");
+  document.querySelectorAll(".panel").forEach(function(pn){pn.classList.remove("on")});
+  var chat=document.getElementById("chatView");
+  var zone=document.getElementById("composerZone");
+  if(v==="chat"){if(chat)chat.style.display="block";if(zone)zone.style.display="block"}
+  else{if(chat)chat.style.display="none";if(zone)zone.style.display="none";
+   var t=document.getElementById(v+"View");if(t)t.classList.add("on")}
+  var sb=document.getElementById("sidebar");if(sb)sb.classList.remove("open");
+  window.scrollTo(0,0);
+ });
+});
+})();
+</script>
 </body>
 </html>
