@@ -343,6 +343,10 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
       <svg class="ic" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
       برومبت مخصص
     </button>
+    <button class="nav-item" data-view="suggest" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>
+      اقتراحاتكم 💡
+    </button>
     <button class="nav-item" data-view="settings" type="button">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></svg>
       الإعدادات والذكاء الحقيقي
@@ -533,6 +537,20 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
           </div>
         </section>
 
+        <!-- اقتراحات الناس -->
+        <section class="panel" id="suggestView" aria-label="اقتراحاتكم">
+          <h2>💡 اقتراحاتكم لتطوير Ghost</h2>
+          <p class="lede">عندك فكرة أو نصيحة؟ اكتبها هنا واضغط إرسال، وتوصل لفريق Ghost. نراجع الاقتراحات كل يوم، والفكرة الزينة نضيفها للموقع.</p>
+          <div class="settings-box">
+            <div class="field">
+              <label for="suggestText">اقتراحك</label>
+              <textarea id="suggestText" rows="5" maxlength="1000" placeholder="مثال: ضيفوا قسم ألعاب، أو أغاني أكثر، أو وضع ليلي..." style="width:100%;border:1px solid var(--border2);border-radius:14px;padding:12px;background:var(--surface);color:inherit;font:inherit"></textarea>
+            </div>
+            <button class="primary-btn" id="suggestSend" type="button">إرسال الاقتراح 🚀</button>
+            <p class="login-hint" id="suggestHint">الإرسال يفتح صفحة تأكيد سريعة، اضغط بيها Submit حتى يوصل اقتراحك.</p>
+          </div>
+        </section>
+
         <!-- الإعدادات والذكاء الحقيقي -->
         <section class="panel" id="settingsView" aria-label="الإعدادات والذكاء الحقيقي">
           <h2>الإعدادات والذكاء الحقيقي</h2>
@@ -707,6 +725,17 @@ $("logoutBtn").addEventListener("click",function(){
   closeSidebar();
 });
 
+
+/* ---------- اقتراحات الناس ---------- */
+$("suggestSend").addEventListener("click",function(){
+  var t=$("suggestText").value.trim();
+  if(t.length<5){$("suggestHint").textContent="اكتب اقتراحك أولاً (5 حروف على الأقل).";$("suggestText").focus();return}
+  var title=encodeURIComponent("اقتراح من زائر Ghost: "+t.slice(0,60));
+  var body=encodeURIComponent("اقتراح من موقع Ghost:\n\n"+t+"\n\nالاسم: "+(state.name||"زائر"));
+  window.open("https://github.com/gcsagn-lab/Samr/issues/new?title="+title+"&body="+body,"_blank");
+  $("suggestHint").textContent="شكراً! كمّل الإرسال بصفحة التأكيد، واقتراحك يوصلنا ونراجعه.";
+});
+
 /* ---------- التنقل بين العروض ---------- */
 function showView(v){
   state.view=v;
@@ -716,6 +745,7 @@ function showView(v){
   $("toolsView").classList.toggle("on",v==="tools");
   $("customView").classList.toggle("on",v==="custom");
   $("settingsView").classList.toggle("on",v==="settings");
+  $("suggestView").classList.toggle("on",v==="suggest");
   $("composerZone").style.display=v==="chat"?"block":"none";
   var items=document.querySelectorAll(".nav-item[data-view]");
   items.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
