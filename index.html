@@ -276,6 +276,8 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .uc-out{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:14px}
 .uc-out output{flex:1;min-width:220px;font-size:18px;font-weight:700;background:var(--accent-soft);border:1px solid var(--border2);border-radius:14px;padding:13px 16px;word-break:break-word}
 @media (max-width:560px){.uc-grid{grid-template-columns:1fr}.uc-swap{width:100%;height:42px}}
+html[data-theme="dark"]{--bg:#1a1a18;--sidebar:#141412;--surface:#262624;--surface2:#20201e;--ink:#F5F4EF;--muted:#B9B6AB;--faint:#8E8B81;--border:#3E3E3A;--border2:#4A4A45;--accent:#E08A6B;--accent2:#E8A184;--accent-soft:#3D2E28;--bubble:#2e2e2b;--ok:#7FC795;--ok-soft:#26352B}
+html[data-theme="light"]{--bg:#FAF9F5;--sidebar:#F0EEE6;--surface:#FFFFFF;--surface2:#F5F3EC;--ink:#1F1E1D;--muted:#6F6D64;--faint:#9A978C;--border:#E3DED2;--border2:#D8D2C2;--accent:#C15F3C;--accent2:#D97757;--accent-soft:#F7E8E0;--bubble:#EFECE2;--ok:#2F7D4F;--ok-soft:#E4F0E6}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -356,6 +358,8 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
       <svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>
       اقتراحاتكم 💡
     </button>
+    <button class="nav-item" id="themeBtn" type="button">🌙 الوضع الليلي / النهاري</button>
+    <button class="nav-item" id="exportBtn" type="button">⬇️ تنزيل المحادثة</button>
     <button class="nav-item" data-view="settings" type="button">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></svg>
       الإعدادات والذكاء الحقيقي
@@ -640,6 +644,7 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
             <button class="icon-btn" id="cyberBtn" type="button" aria-label="وضع الأمن السيبراني الدفاعي" title="وضع الأمن السيبراني الدفاعي">
               <svg class="ic" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></svg>
             </button>
+            <button class="icon-btn" id="micBtn" type="button" aria-label="إدخال صوتي" title="احچي وGhost يكتب">🎤</button>
             <button class="send-btn" id="sendBtn" type="button" aria-label="إرسال" disabled>
               <svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
             </button>
@@ -803,6 +808,40 @@ $("suggestSend").addEventListener("click",function(){
   window.open("https://github.com/gcsagn-lab/Samr/issues/new?title="+title+"&body="+body,"_blank");
   $("suggestHint").textContent="شكراً! كمّل الإرسال بصفحة التأكيد، واقتراحك يوصلنا ونراجعه.";
 });
+
+
+/* ---------- ميزات إضافية: ثيم، تصدير، صوت ---------- */
+(function(){
+  try{var th=localStorage.getItem("ghostTheme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}
+  $("themeBtn").addEventListener("click",function(){
+    var cur=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+    document.documentElement.setAttribute("data-theme",cur);
+    try{localStorage.setItem("ghostTheme",cur)}catch(e){}
+    toast(cur==="dark"?"تم تفعيل الوضع الليلي 🌙":"تم تفعيل الوضع النهاري ☀️");
+  });
+  $("exportBtn").addEventListener("click",function(){
+    var conv=currentConv();
+    if(!conv||!conv.messages.length){toast("ماكو محادثة بعد حتى تنزّلها");return}
+    var txt=conv.messages.map(function(m){return (m.role==="user"?(state.name||"أنت"):"Ghost")+": "+m.text}).join("\n\n");
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
+    a.download="ghost-chat.txt";a.click();URL.revokeObjectURL(a.href);
+    toast("تم تنزيل المحادثة ⬇️");
+  });
+  $("micBtn").addEventListener("click",function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){toast("الإدخال الصوتي ما يدعمه متصفحك، جرّب Chrome");return}
+    var r=new SR();r.lang="ar-IQ";r.interimResults=false;
+    toast("دا أسمعك... احچي 🎤");
+    r.onresult=function(e){
+      var t=e.results[0][0].transcript;
+      var inp=$("composerInput");inp.value=(inp.value?inp.value+" ":"")+t;
+      inp.dispatchEvent(new Event("input"));inp.focus();
+    };
+    r.onerror=function(){toast("ما سمعتك زين، جرّب مرة ثانية")};
+    r.start();
+  });
+})();
 
 /* ---------- التنقل بين العروض ---------- */
 function showView(v){
