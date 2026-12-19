@@ -735,8 +735,10 @@ function sendMessage(){
       finish("⚠️ ما گدرت أوصل لنموذج Gemini ("+err.message+"). هذا ردي الداخلي مؤقتاً:\n\n"+local);
     });
   }else{
-    var reply=GhostBrain.reply(text,state);
-    setTimeout(function(){finish(reply)},650+Math.min(reply.length,900));
+    callFreeAI(conv).then(finish,function(){
+      var reply=GhostBrain.reply(text,state);
+      finish(reply);
+    });
   }
 }
 
@@ -751,6 +753,18 @@ function systemPrompt(){
   if(state.cyber)p+=" وضع الأمن السيبراني الدفاعي مفعّل حالياً: ركّز على الحماية والدفاع.";
   if(state.customPrompt)p+=" تعليمات خاصة من المستخدم يجب الالتزام بها: "+state.customPrompt;
   return p;
+}
+
+function callFreeAI(conv){
+  var hist=conv.messages.slice(-8).map(function(m){return (m.role==="user"?"المستخدم: ":"Ghost: ")+m.text}).join("\n");
+  var url="https://text.pollinations.ai/"+encodeURIComponent(hist+"\nGhost:")+"?model=openai-fast&system="+encodeURIComponent(systemPrompt());
+  return fetch(url).then(function(res){
+    return res.text().then(function(t){
+      t=(t||"").trim();
+      if(!res.ok||!t||t.charAt(0)==="{")throw new Error("free-ai");
+      return t;
+    });
+  });
 }
 function callGemini(conv){
   var history=conv.messages.slice(-20).map(function(m){
@@ -796,7 +810,7 @@ function refreshAiStatus(){
     aiStatus("✦ الذكاء الحقيقي مفعّل بنموذج "+state.model+" لهذه الجلسة فقط. ردود Ghost تجيك من Gemini مباشرة، والمفتاح ما ينحفظ — راح تحتاج تلصقه من جديد من تفتح الموقع مرة ثانية.",false);
   }else{
     $("apiKeyInput").placeholder="الصق مفتاح Gemini هنا…";
-    aiStatus("الذكاء الحقيقي غير مفعّل هسه: Ghost يرد بردوده الداخلية المحسّنة. الصق مفتاح Gemini حتى يرد عليك نموذج حقيقي على أي سؤال. تذكّر: المفتاح ما ينحفظ، فلازم تلصقه من جديد كل مرة تفتح الموقع.",false);
+    aiStatus("الذكاء المجاني شغّال بدون مفتاح، فالناس تگدر تجرب Ghost مباشرة. وإذا عندك مفتاح Gemini الصقه هنا حتى يرد عليك نموذج Gemini الأقوى. تذكّر: المفتاح ما ينحفظ، فلازم تلصقه من جديد كل مرة تفتح الموقع.",false);
   }
 }
 $("aiBadge").addEventListener("click",function(){showView("settings")});
