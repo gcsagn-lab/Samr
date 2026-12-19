@@ -309,6 +309,8 @@ html[data-theme="light"]{--bg:#FAF9F5;--sidebar:#F0EEE6;--surface:#FFFFFF;--surf
       <button class="primary-btn" type="submit">دخول إلى Ghost</button>
       <p class="login-hint" id="loginHint">الترحيب داخل الموقع يكون باسمك اللي تسجّل بيه هنا.</p>
     <p class="login-hint">تسجيلك يبقى محفوظ على جهازك، ما تحتاج تسجّل كل مرة.</p>
+    <p class="login-hint warn" id="googleLoadHint" style="display:none">زر Google ما تحمّل، تأكد من النت واضغط تحديث الصفحة.</p>
+    <button class="primary-btn" id="googleReload" type="button" style="display:none;margin-top:8px" onclick="location.reload()">تحديث الصفحة 🔄</button>
     </form>
   </div>
 
@@ -743,8 +745,11 @@ function onGoogleCredential(resp){
     enterApp();
   }catch(e){hint.textContent="صار خطأ بتسجيل Google، جرّب مرة ثانية.";hint.classList.add("warn")}
 }
+var googleTries=0;
 function initGoogleButton(){
-  if(!(window.google&&google.accounts&&google.accounts.id)){setTimeout(initGoogleButton,300);return}
+  if(!(window.google&&google.accounts&&google.accounts.id)){
+    if(++googleTries>25){$("googleLoadHint").style.display="block";$("googleReload").style.display="block";return}
+    setTimeout(initGoogleButton,300);return}
   google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false});
   google.accounts.id.renderButton($("googleBtnContainer"),{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"ar",width:320});
 }
