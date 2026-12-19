@@ -3447,5 +3447,17 @@ document.querySelectorAll("[data-view]").forEach(function(b){
 });
 })();
 </script>
+
+<style>
+#featuresBtn{position:fixed;top:70px;inset-inline-start:16px;z-index:65;background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer}
+</style>
+<script>
+(function(){
+if(document.getElementById("featuresBtn"))return;
+var b=document.createElement("button");b.id="featuresBtn";b.type="button";b.textContent="✦ الميزات";
+b.onclick=function(){var t=document.getElementById("bodkaTools");if(t)t.classList.toggle("on")};
+document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
