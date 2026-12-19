@@ -702,18 +702,26 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
             </div>
             <div class="settings-box" style="text-align:center;border:2px solid #FF5A3C">
               <div style="font-size:40px">🔥</div><h3>المحترف</h3>
-              <p style="font-size:26px;font-weight:900;color:var(--ink)">باشتراك</p>
-              <p>✅ كل مميزات العادي<br>✅ ذكاء أقوى وأسرع<br>✅ توليد صور أكثر<br>✅ إنشاء مواقع احترافية<br>✅ دعم أولوية</p>
+              <p style="font-size:26px;font-weight:900;color:var(--ink)">$5 <small style="font-size:14px">/ شهر</small></p>
+              <p>✅ كل مميزات العادي<br>✅ ذكاء أقوى وأسرع<br>🔒 توليد صور بالذكاء<br>✅ تلخيص وترجمة بالذكاء<br>✅ دعم أولوية</p>
               <button class="primary-btn plan-sub" data-plan="المحترف 🔥" type="button">اشترك هسه</button>
             </div>
             <div class="settings-box" style="text-align:center;border:2px solid #FFB800;background:linear-gradient(180deg,rgba(255,184,0,.12),transparent)">
               <div style="font-size:40px">👑</div><h3>الأسطوري</h3>
-              <p style="font-size:26px;font-weight:900;color:var(--ink)">باشتراك</p>
-              <p>✅ كل مميزات المحترف<br>✅ أقوى نموذج ذكاء<br>✅ حدود أعلى بمراحل<br>✅ مميزات جديدة أول بأول<br>✅ شارة أسطوري 👑</p>
+              <p style="font-size:26px;font-weight:900;color:var(--ink)">$10 <small style="font-size:14px">/ شهر</small></p>
+              <p>✅ كل مميزات المحترف<br>✅ أقوى نموذج ذكاء<br>✅ حدود أعلى بمراحل<br>🔒 إنشاء مواقع احترافية<br>✅ شارة أسطوري 👑</p>
               <button class="primary-btn plan-sub" data-plan="الأسطوري 👑" type="button" style="background:linear-gradient(135deg,#FFB800,#FF5A3C)">اشترك هسه</button>
             </div>
           </div>
-          <p class="login-hint" id="planHint">الاشتراك يتم بمراسلة المطوّر صالح على تيليجرام، يفعّل لك خطتك مباشرة.</p>
+          
+          <div class="settings-box" style="text-align:center">
+            <h3>🔑 تفعيل الاشتراك</h3>
+            <p id="planStatus">خطتك الحالية: العادي المجاني</p>
+            <input id="actCode" type="text" placeholder="الصق كود التفعيل هنا" dir="ltr" style="width:100%;max-width:420px;padding:13px;border-radius:14px;border:1px solid var(--border2);background:var(--bg);color:var(--text);text-align:center;font-size:16px;margin-bottom:10px">
+            <br><button class="primary-btn" id="actBtn" type="button" style="max-width:420px">فعّل اشتراكي ✅</button>
+            <p id="actHint" style="margin-top:10px"></p>
+          </div>
+<p class="login-hint" id="planHint">الاشتراك يتم بمراسلة المطوّر صالح على تيليجرام، يفعّل لك خطتك مباشرة.</p>
         </section>
 
         <!-- الإعدادات والذكاء الحقيقي -->
@@ -2124,6 +2132,36 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
   window.open("https://t.me/s_a_v_h","_blank");
   $("planHint").textContent="انسخ رسالة الاشتراك والصقها بتيليجرام للمطوّر صالح ✈️";
 })});
+
+(function(){
+  var HASHES={
+   pro:["2e465568e2d254713fc3926575459018fbb1398eaf89e6a37c8c59610c7a701a","89cc174f23326e102465b2b467beb7402dd7078d1b1e8644598231d595062d90","bea3cf193011d7c92991f8d095e725d04fccb9739b7df8b0aee5d9ce2d3ea292","cbcab28f8dd84ef437889f00f500022668a3c23bc63008a1f8bc6750fbe82797","cfd2710525e323b4643edf7e42e8bb5349d7035701f9aa07ed2838326cb74c90"],
+   leg:["3c7b1f7e0c3181e128b6bca0431ce803b79c535183441633f5224664a6cb0936","04ffdaa8921a49b6e1b765ab7a1d9bd81ae30f7bd6c8a49955caa0a51f64149e","fc23c1621aba1b9e15fee3b5f922631cfb7d1a3d7ff6367ce4a71c800df237c7","96e5fb20d5482596b4a18a286364be5e3206c9352b4a3a354338e4768346da29","c0a05da7c1f5d2870642956ea4d8530e325749030036a6d4e9a554244f8a07c2"]};
+  function plan(){try{return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
+  function label(){return plan()==="leg"?"الأسطوري 👑":plan()==="pro"?"المحترف 🔥":"العادي المجاني"}
+  function paint(){$("planStatus").textContent="خطتك الحالية: "+label()}
+  paint();
+  async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  $("actBtn").addEventListener("click",async function(){
+    var code=$("actCode").value.trim().toUpperCase();if(!code)return;
+    var h=await sha(code);
+    if(HASHES.leg.includes(h)){localStorage.setItem("ghostPlan","leg");$("actHint").textContent="🎉 تم تفعيل الأسطوري 👑 استمتع بكل المميزات"}
+    else if(HASHES.pro.includes(h)){if(plan()!=="leg")localStorage.setItem("ghostPlan","pro");$("actHint").textContent="🎉 تم تفعيل المحترف 🔥"}
+    else{$("actHint").textContent="الكود غير صحيح، تأكد منه أو راسل المطوّر";return}
+    paint();toast("تم تفعيل اشتراكك 🎉");
+  });
+  var gates={imgGen:"pro",sumBtn:"pro",trBtn:"pro",siteBuild:"leg"};
+  Object.keys(gates).forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener("click",function(e){
+      var need=gates[id],cur=plan();
+      var ok=need==="pro"?(cur==="pro"||cur==="leg"):cur==="leg";
+      if(!ok){e.stopImmediatePropagation();e.preventDefault();
+        toast(need==="leg"?"هاي الميزة للأسطوري 👑 اشترك من قسم الخطط":"هاي الميزة للمحترف 🔥 اشترك من قسم الخطط");
+        showView("plans");}
+    },true);
+  });
+})();
 </script>
 </body>
 </html>
