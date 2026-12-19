@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://generativelanguage.googleapis.com https://api.kilo.ai https://accounts.google.com; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+
 <link rel="icon" href="data:," />
 <title>Ghost</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -343,6 +347,10 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
       <svg class="ic" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
       برومبت مخصص
     </button>
+    <button class="nav-item" data-view="builder" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></svg>
+      إنشاء مواقع 🌐
+    </button>
     <button class="nav-item" data-view="suggest" type="button">
       <svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>
       اقتراحاتكم 💡
@@ -537,6 +545,26 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
           </div>
         </section>
 
+        <!-- إنشاء مواقع -->
+        <section class="panel" id="builderView" aria-label="إنشاء مواقع">
+          <h2>🌐 إنشاء موقع احترافي بالذكاء</h2>
+          <p class="lede">اكتب اسم موقعك ونوعه ووصفه، وGhost يبني لك موقعاً عربياً جاهزاً: معاينة مباشرة وتنزيل ملف الموقع.</p>
+          <div class="settings-box">
+            <div class="field"><label for="siteName">اسم الموقع</label>
+            <input id="siteName" type="text" maxlength="60" placeholder="مثال: متجر النور"></div>
+            <div class="field"><label for="siteType">نوع الموقع</label>
+            <select id="siteType"><option>متجر إلكتروني</option><option>مطعم / كافيه</option><option>شركة / خدمات</option><option>معرض أعمال شخصي</option><option>قناة محتوى</option></select></div>
+            <div class="field"><label for="siteDesc">وصف الموقع وخدماته</label>
+            <textarea id="siteDesc" rows="3" maxlength="500" placeholder="شنو يقدم موقعك؟ اكتب الخدمات أو المنتجات..." style="width:100%;border:1px solid var(--border2);border-radius:14px;padding:12px;background:var(--surface);color:inherit;font:inherit"></textarea></div>
+            <div class="field"><label for="siteColor">لون الموقع</label>
+            <input id="siteColor" type="color" value="#c0392b" style="width:70px;height:42px;border:none;background:none"></div>
+            <button class="primary-btn" id="siteBuild" type="button">ابنِ موقعي ✨</button>
+            <button class="primary-btn" id="siteDownload" type="button" style="margin-top:10px;display:none">تنزيل ملف الموقع ⬇️</button>
+            <p class="login-hint" id="siteHint"></p>
+            <iframe id="sitePreview" title="معاينة الموقع" sandbox="" style="width:100%;height:480px;border:1px solid var(--border2);border-radius:18px;margin-top:14px;display:none;background:#fff"></iframe>
+          </div>
+        </section>
+
         <!-- اقتراحات الناس -->
         <section class="panel" id="suggestView" aria-label="اقتراحاتكم">
           <h2>💡 اقتراحاتكم لتطوير Ghost</h2>
@@ -546,8 +574,9 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
               <label for="suggestText">اقتراحك</label>
               <textarea id="suggestText" rows="5" maxlength="1000" placeholder="مثال: ضيفوا قسم ألعاب، أو أغاني أكثر، أو وضع ليلي..." style="width:100%;border:1px solid var(--border2);border-radius:14px;padding:12px;background:var(--surface);color:inherit;font:inherit"></textarea>
             </div>
-            <button class="primary-btn" id="suggestSend" type="button">إرسال الاقتراح 🚀</button>
-            <p class="login-hint" id="suggestHint">الإرسال يفتح صفحة تأكيد سريعة، اضغط بيها Submit حتى يوصل اقتراحك.</p>
+            <button class="primary-btn" id="suggestSend" type="button">إرسال عبر GitHub 🚀</button>
+            <button class="primary-btn" id="suggestTelegram" type="button" style="margin-top:10px;background:#229ED9">إرسال عبر تيليجرام ✈️</button>
+            <p class="login-hint" id="suggestHint">تيليجرام أسهل: يفتح حساب المطوّر @s_a_v_h واقتراحك منسوخ، الصقه وارسله. GitHub يحتاج حساب GitHub.</p>
           </div>
         </section>
 
@@ -726,7 +755,36 @@ $("logoutBtn").addEventListener("click",function(){
 });
 
 
+
+/* ---------- إنشاء مواقع ---------- */
+var builtSite="";
+function escHtml(t){return t.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+$("siteBuild").addEventListener("click",function(){
+  var name=$("siteName").value.trim(),type=$("siteType").value,desc=$("siteDesc").value.trim(),color=$("siteColor").value;
+  if(name.length<2){$("siteHint").textContent="اكتب اسم الموقع أولاً.";$("siteName").focus();return}
+  if(desc.length<5)desc="خدمات احترافية بجودة عالية وأسعار مناسبة، تواصل ويانا اليوم.";
+  var services=desc.split(/[،,\n]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,6);
+  if(services.length<3)services=services.concat(["جودة عالية","خدمة سريعة","أسعار مناسبة"]).slice(0,3);
+  var cards=services.map(function(x){return '<div class="card"><h3>'+escHtml(x)+'</h3><p>نقدمها باحتراف واهتمام بأدق التفاصيل.</p></div>'}).join("");
+  builtSite='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escHtml(name)+'</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#222}header{background:'+color+';color:#fff;padding:70px 20px;text-align:center}header h1{font-size:42px;margin:0 0 10px}.btn{display:inline-block;background:#fff;color:'+color+';padding:12px 28px;border-radius:999px;font-weight:700;text-decoration:none}main{max-width:1000px;margin:40px auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.card{border:1px solid #e5e5e5;border-radius:18px;padding:24px}footer{text-align:center;padding:30px;color:#777}</style></head><body><header><h1>'+escHtml(name)+'</h1><p>'+escHtml(type)+' — '+escHtml(desc)+'</p><a class="btn" href="#services">اكتشف خدماتنا</a></header><main><h2 id="services">خدماتنا</h2><div class="grid">'+cards+'</div><h2>تواصل ويانا</h2><p>راسلنا بأي وقت ونرد عليك بأسرع ما يمكن.</p></main><footer>'+escHtml(name)+' — تم إنشاؤه بواسطة Ghost</footer></body></html>';
+  var pv=$("sitePreview");pv.style.display="block";pv.srcdoc=builtSite;
+  $("siteDownload").style.display="block";
+  $("siteHint").textContent="تم بناء موقعك! شوف المعاينة، وإذا عجبك نزّل الملف وارفعه على أي استضافة.";
+});
+$("siteDownload").addEventListener("click",function(){
+  if(!builtSite)return;
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([builtSite],{type:"text/html"}));
+  a.download="index.html";a.click();URL.revokeObjectURL(a.href);
+});
+
 /* ---------- اقتراحات الناس ---------- */
+$("suggestTelegram").addEventListener("click",function(){
+  var t=$("suggestText").value.trim();
+  if(t.length<5){$("suggestHint").textContent="اكتب اقتراحك أولاً (5 حروف على الأقل).";$("suggestText").focus();return}
+  copyText("اقتراح لتطوير Ghost:\n"+t,"تم نسخ اقتراحك — الصقه بتيليجرام وارسله");
+  window.open("https://t.me/s_a_v_h","_blank");
+});
 $("suggestSend").addEventListener("click",function(){
   var t=$("suggestText").value.trim();
   if(t.length<5){$("suggestHint").textContent="اكتب اقتراحك أولاً (5 حروف على الأقل).";$("suggestText").focus();return}
@@ -746,6 +804,7 @@ function showView(v){
   $("customView").classList.toggle("on",v==="custom");
   $("settingsView").classList.toggle("on",v==="settings");
   $("suggestView").classList.toggle("on",v==="suggest");
+  $("builderView").classList.toggle("on",v==="builder");
   $("composerZone").style.display=v==="chat"?"block":"none";
   var items=document.querySelectorAll(".nav-item[data-view]");
   items.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
