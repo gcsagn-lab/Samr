@@ -3464,5 +3464,15 @@ document.body.appendChild(b);
 #micBtn,#callBtn{width:36px!important;height:36px!important;font-size:15px!important}
 .composer-row button{width:36px;height:36px}
 </style>
+
+<script>
+(function(){
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})});
+ var reloaded=false;
+ navigator.serviceWorker.addEventListener("controllerchange",function(){if(!reloaded){reloaded=true;location.reload()}});
+}
+})();
+</script>
 </body>
 </html>
