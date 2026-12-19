@@ -9,7 +9,7 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#D92B2B" />
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3288,5 +3288,19 @@ var sets=document.querySelectorAll(".bodka-chips");
 sets.forEach(function(c,i){if(i>0)c.remove()});
 })();
 </script>
+
+<style>
+/* ألوان موقع عبدالله: أسود وأبيض ورمادي فقط */
+:root,html[data-theme="dark"],html[data-theme="light"]{--bg:#000;--sidebar:#0d0d0d;--surface:#141414;--surface2:#1a1a1a;--ink:#fff;--muted:#a3a3a3;--faint:#737373;--border:#262626;--border2:#333;--accent:#fff;--accent2:#e5e5e5;--accent-soft:#1f1f1f;--bubble:#1c1c1c;--lux-hot:#fff;--lux-amber:#d4d4d4;--lux-glass:#141414;--lux-line:#262626}
+*{scrollbar-color:#333 #000}
+body{background:#000!important;color:#fff!important}
+button{box-shadow:none!important}
+.primary-btn,.send-btn{background:#fff!important;color:#000!important}
+#sidebar .new-chat{background:#fff!important;color:#000!important}
+.home-card,.sugg button,.ghost-stat{background:#141414!important;border-color:#262626!important}
+.msg-user .body{background:#262626!important;color:#fff!important}
+a{color:#fff}
+input,textarea,select{background:#141414!important;color:#fff!important;border-color:#2c2c2c!important}
+</style>
 </body>
 </html>
