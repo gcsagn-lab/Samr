@@ -948,6 +948,33 @@ $("siteBuild").addEventListener("click",function(){if(window.__ghostGate&&!__gho
   });
 })();
 </script>
+
+<script>
+(function(){
+  function cred(resp){
+    try{
+      var part=resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      var data=JSON.parse(decodeURIComponent(escape(atob(part))));
+      localStorage.setItem("ghostUser",JSON.stringify({name:data.name||"",email:data.email||""}));
+    }catch(e){}
+    location.reload();
+  }
+  function tryInit(n){
+    var box=document.getElementById("googleBtnContainer");
+    if(!box||box.children.length)return;
+    if(window.google&&google.accounts&&google.accounts.id){
+      try{
+        google.accounts.id.initialize({client_id:"948023812763-no0qqahh3lneousabgrotvoeh8ro231c.apps.googleusercontent.com",callback:cred,auto_select:false});
+        google.accounts.id.renderButton(box,{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"ar",width:320});
+        return;
+      }catch(e){}
+    }
+    if(n<40)setTimeout(function(){tryInit(n+1)},500);
+    else{var h=document.getElementById("googleLoadHint");if(h)h.style.display="block";var r=document.getElementById("googleReload");if(r)r.style.display="block"}
+  }
+  setTimeout(function(){tryInit(0)},1500);
+})();
+</script>
 </body></html>';
   var pv=$("sitePreview");pv.style.display="block";pv.srcdoc=builtSite;
   $("siteDownload").style.display="block";
