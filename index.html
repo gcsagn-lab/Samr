@@ -467,6 +467,8 @@ html[data-theme="light"]{--bg:#FAF9F5;--sidebar:#F0EEE6;--surface:#FFFFFF;--surf
           <p class="lede">اختار أغنية واضغط تشغيل، وتشتغل هنا داخل Ghost مباشرة.</p>
           <div class="player-box" id="playerBox"></div>
           <div class="now-playing" id="nowPlaying"></div>
+          <div class="field"><input id="songSearch" type="text" placeholder="ابحث عن أغنية أو فنان..."></div>
+          <button class="primary-btn" id="songShuffle" type="button" style="margin-bottom:6px">🎲 شغّل أغنية عشوائية</button>
           <div class="song-grid" id="songGrid"></div>
         </section>
 
@@ -1157,7 +1159,13 @@ var SONGS=[
  {t:"أسجل روحي",a:"محمد عبد الجبار",id:"uDwHaJiwRwk"},
  {t:"مشتاگه روحي",a:"محمد عبد الجبار وضياء الدين",id:"Mv1HlGmnuv8"},
  {t:"أحبك موت",a:"محمد عبد الجبار وإبراهيم عبد الجبار",id:"-6blgkSlgME"},
- {t:"أنا وليلى",a:"كاظم الساهر",id:"c8bNI-U3x4s"}
+ {t:"أنا وليلى",a:"كاظم الساهر",id:"c8bNI-U3x4s"},
+ {t:"تناديك",a:"ماجد المهندس",id:"HMHnPZta3CQ"},
+ {t:"أخ قلبي",a:"ماجد المهندس",id:"qltzUeoDTrA"},
+ {t:"والله واحشني موت",a:"ماجد المهندس",id:"ENRd5enAD6Q"},
+ {t:"أنا حنيت",a:"ماجد المهندس",id:"sh1SNguN8q4"},
+ {t:"الفاتنة",a:"ماجد المهندس",id:"-Ylbg-gd_Kc"},
+ {t:"محلا اللقى",a:"ماجد المهندس",id:"TOO2ERsoZhA"}
 ];
 (function(){
  var grid=$("songGrid"); if(!grid)return;
@@ -1176,7 +1184,16 @@ var SONGS=[
    box.scrollIntoView({behavior:"smooth",block:"center"});
   });
   card.appendChild(b);card.appendChild(sm);card.appendChild(document.createElement("br"));card.appendChild(btn);
+  card.dataset.search=(song.t+" "+song.a);
   grid.appendChild(card);
+ });
+ $("songSearch").addEventListener("input",function(){
+   var q=this.value.trim();
+   grid.querySelectorAll(".song-card").forEach(function(c){c.style.display=c.dataset.search.indexOf(q)>-1?"":"none"});
+ });
+ $("songShuffle").addEventListener("click",function(){
+   var btns=grid.querySelectorAll(".song-card button");
+   btns[Math.floor(Math.random()*btns.length)].click();
  });
 })();
 
