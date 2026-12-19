@@ -454,6 +454,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
           <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
         </button>
       </div>
+      <div id="ghostVisitors" style="text-align:center;font-size:13px;opacity:.85;padding:6px 4px">👥 زوار Ghost: … | اليوم: …</div>
       <div class="credit">تم صنع هذا من خلال مطوّر صالح</div>
     </div>
   </aside>
@@ -2240,5 +2241,16 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
 })();
 </script>
 
+<script>
+(function(){
+  var counted=false;
+  try{counted=sessionStorage.getItem("ghostCounted")==="1";if(!counted)sessionStorage.setItem("ghostCounted","1");}catch(e){}
+  if(typeof fetch!=="function")return;
+  fetch("https://ghost-server.gcsagn.workers.dev/"+(counted?"stats":"visit"))
+    .then(function(r){return r.json()})
+    .then(function(d){var el=document.getElementById("ghostVisitors");if(el&&typeof d.total!=="undefined")el.textContent="👥 زوار Ghost: "+d.total+" | اليوم: "+d.today;})
+    .catch(function(){});
+})();
+</script>
 </body>
 </html>
