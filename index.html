@@ -756,12 +756,18 @@ function systemPrompt(){
 }
 
 function callFreeAI(conv){
-  var hist=conv.messages.slice(-8).map(function(m){return (m.role==="user"?"المستخدم: ":"Ghost: ")+m.text}).join("\n");
-  var url="https://text.pollinations.ai/"+encodeURIComponent(hist+"\nGhost:")+"?model=openai-fast&system="+encodeURIComponent(systemPrompt());
-  return fetch(url).then(function(res){
-    return res.text().then(function(t){
+  var msgs=[{role:"system",content:systemPrompt()}].concat(conv.messages.slice(-10).map(function(m){
+    return {role:m.role==="user"?"user":"assistant",content:m.text};
+  }));
+  return fetch("https://api.kilo.ai/api/gateway/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"kilo-auto/free",messages:msgs})
+  }).then(function(res){
+    return res.json().catch(function(){return{}}).then(function(data){
+      var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
       t=(t||"").trim();
-      if(!res.ok||!t||t.charAt(0)==="{")throw new Error("free-ai");
+      if(!res.ok||!t)throw new Error("free-ai");
       return t;
     });
   });
