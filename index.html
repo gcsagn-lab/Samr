@@ -682,7 +682,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
         <!-- الإعدادات والذكاء الحقيقي -->
         <section class="panel" id="settingsView" aria-label="الإعدادات والذكاء الحقيقي">
           <h2>الإعدادات والذكاء الحقيقي</h2>
-          <p class="lede">فعّل ذكاءً حقيقياً يرد على أي سؤال: الصق مفتاح Gemini API الخاص بيك، وGhost يرسل محادثتك لنموذج Gemini مباشرة من جهازك. بدون مفتاح، يرد Ghost بردوده الداخلية المحسّنة للسوالف العامة.</p>
+          <p class="lede">فعّل ذكاءً حقيقياً يرد على أي سؤال: الصق مفتاح Gemini API الخاص بيك، وGhost يرسل محادثتك لنموذج Gemini مباشرة من جهازك. الذكاء المجاني شغال بدون أي مفتاح، والمفتاح اختياري إذا تريد نموذج Gemini الأقوى.</p>
 
           <div class="settings-box">
             <h3>شلون تحصل على مفتاح مجاني؟</h3>
@@ -911,7 +911,7 @@ $("suggestSend").addEventListener("click",function(){
 (function(){
   try{var th=localStorage.getItem("ghostTheme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}
   $("themeBtn").addEventListener("click",function(){
-    var cur=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+    var eff=document.documentElement.getAttribute("data-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var cur=eff==="dark"?"light":"dark";
     document.documentElement.setAttribute("data-theme",cur);
     try{localStorage.setItem("ghostTheme",cur)}catch(e){}
     toast(cur==="dark"?"تم تفعيل الوضع الليلي 🌙":"تم تفعيل الوضع النهاري ☀️");
