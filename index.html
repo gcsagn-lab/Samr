@@ -3171,5 +3171,96 @@ sheet.addEventListener("click",function(e){if(e.target===sheet||e.target.id==="t
 sheet.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){sheet.classList.remove("on");if(window.showView)showView(b.getAttribute("data-go"))}});
 })();
 </script>
+
+<style>
+/* v48: ترتيب عبود الظاهر باللقطات — الأدوات داخل صندوق الكتابة واقتراحات تحته */
+#toolsFab{display:none!important}
+#toolsPill{border:1px solid var(--border2);background:var(--surface);color:inherit;font:inherit;font-weight:800;padding:9px 18px;border-radius:999px;cursor:pointer}
+#imgPill{border:none;background:none;color:inherit;font-size:20px;cursor:pointer;padding:6px}
+#aboodChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 2px}
+#aboodChips button{border:1px solid var(--border2);background:var(--surface);color:inherit;font:inherit;font-size:13.5px;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer}
+#aboodChips button:hover{border-color:#FF5A3C}
+</style>
+<script>
+(function(){
+var row=document.querySelector(".composer-row");
+var inp=document.getElementById("composerInput");
+if(!row||!inp||document.getElementById("toolsPill"))return;
+var pill=document.createElement("button");
+pill.id="toolsPill";pill.type="button";pill.textContent="✦ الأدوات";
+pill.onclick=function(){var f=document.getElementById("toolsFab");if(f)f.click()};
+row.insertBefore(pill,row.firstChild);
+var img=document.createElement("button");
+img.id="imgPill";img.type="button";img.textContent="🖼️";img.title="أنشئ صورة";img.setAttribute("aria-label","أنشئ صورة");
+img.onclick=function(){inp.value="ارسم ";inp.dispatchEvent(new Event("input"));inp.focus()};
+row.insertBefore(img,pill.nextSibling);
+var chips=[["ابحث لي في الإنترنت","ابحث لي في الإنترنت عن "],["حلل صورة","حلل لي هذي الصورة: "],["ساعدني في البرمجة","ساعدني في البرمجة: "],["أنشئ صورة","ارسم "],["حلل ملفاً","حلل لي هذا الملف: "]];
+var bar=document.createElement("div");bar.id="aboodChips";
+chips.forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.textContent=c[0];
+  b.onclick=function(){inp.value=c[1];inp.dispatchEvent(new Event("input"));inp.focus()};
+  bar.appendChild(b);
+});
+var composer=document.querySelector(".composer");
+if(composer&&composer.parentNode)composer.parentNode.insertBefore(bar,composer.nextSibling);
+})();
+</script>
+
+<style>
+/* ترتيب BODKA: أسود نظيف */
+body{background:#000!important}
+#empty .spark-big,.sugg{display:none!important}
+#greeting{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff;font-size:clamp(28px,6vw,40px)!important;text-align:center}
+.clean-sub{color:#9a9a9a!important}
+.composer{background:#111!important;border:1px solid #2a2a2a!important;border-radius:26px!important}
+#composerInput{color:#fff!important}
+.send-btn{background:#fff!important;color:#000!important;border-radius:50%!important}
+#toolsFab{display:none!important}
+.bodka-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.bodka-chips button{background:#141414;color:#eee;border:1px solid #2c2c2c;border-radius:999px;padding:10px 16px;font:inherit;cursor:pointer}
+.bodka-top{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);color:#fff}
+.bodka-top button{background:none;border:1px solid #333;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.bodka-top .model{border:none;font-weight:800}
+#bodkaTools{position:fixed;inset-inline:14px;bottom:150px;z-index:85;background:#161616;color:#fff;border:1px solid #2c2c2c;border-radius:24px;padding:10px;display:none;max-height:70vh;overflow:auto}
+#bodkaTools.on{display:block}
+#bodkaTools button{display:block;width:100%;text-align:right;background:none;border:none;border-bottom:1px solid #262626;color:#fff;font:inherit;padding:14px 10px;cursor:pointer}
+#bodkaTools small{display:block;color:#999;margin-top:3px}
+#bodkaTasks{position:fixed;inset:70px 14px auto;z-index:85;background:#141414;color:#fff;border:1px solid #2c2c2c;border-radius:26px;padding:22px;display:none}
+#bodkaTasks.on{display:block}
+</style>
+<script>
+(function(){
+if(document.getElementById("bodkaTop"))return;
+var top=document.createElement("div");top.className="bodka-top";top.id="bodkaTop";
+top.innerHTML='<button id="bodkaTasksBtn" type="button">● المهام</button><button class="model" id="bodkaModel" type="button">Ghost 1.0 Auto ⌄</button><button id="bodkaMenu" type="button" aria-label="القائمة">☰</button>';
+document.body.appendChild(top);
+var tasks=document.createElement("div");tasks.id="bodkaTasks";
+tasks.innerHTML='<b>مركز مهام Ghost</b><p style="color:#999">لا توجد مهام نشطة حالياً. من تطلب توليد صورة أو بناء موقع تظهر هنا.</p><button class="primary-btn" type="button" onclick="document.getElementById(\'bodkaTasks\').classList.remove(\'on\')">إغلاق</button>';
+document.body.appendChild(tasks);
+document.getElementById("bodkaTasksBtn").onclick=function(){tasks.classList.toggle("on")};
+document.getElementById("bodkaModel").onclick=function(){if(window.showView)showView("models")};
+document.getElementById("bodkaMenu").onclick=function(){var b=document.getElementById("menuBtn");if(b)b.click()};
+var inp=document.getElementById("composerInput");
+if(inp)inp.placeholder="اسأل جوست أي شي، أو أرفق صورة، فيديو، ملف، أو…";
+var zone=document.getElementById("composerZone");
+if(zone&&!document.querySelector(".bodka-chips")){
+ var chips=document.createElement("div");chips.className="bodka-chips";
+ ["ابحث لي في الإنترنت","حلّل صورة","ساعدني في البرمجة","أنشئ صورة","حلّل ملفاً","اشرح موضوعاً"].forEach(function(t){
+  var b=document.createElement("button");b.type="button";b.textContent=t;
+  b.onclick=function(){if(inp){inp.value=t+" ";inp.focus();inp.dispatchEvent(new Event("input"))}};
+  chips.appendChild(b)});
+ zone.appendChild(chips);
+}
+var tools=document.createElement("div");tools.id="bodkaTools";
+var items=[["تلقائي (Ghost 1.0 Auto)","يختار الأداة الأنسب لطلبك تلقائياً","chat"],["بحث مباشر — Ghost Search","بحث حي في الإنترنت مع المصادر","chat"],["إنشاء صورة — Ghost Studio","توليد صور بكل نسب العرض","tools"],["تحليل صورة — Ghost Vision","قراءة النصوص وفهم الصور","tools"],["البرمجة والأكواد — Ghost Code","بناء مواقع وأكواد مع معاينة","builder"],["إنشاء مواقع — الوضع السلس","اكتب فكرتك وجوست يبنيها","builder"],["أغاني عراقية","حسين الغزال وماجد المهندس","songs"],["قنوات وIPTV","قنوات رسمية وقارئ M3U","iptv"],["مكالمة صوتية","احچي ويا جوست بالعراقي","call"]];
+tools.innerHTML=items.map(function(x){return '<button type="button" data-go="'+x[2]+'"><b>'+x[0]+'</b><small>'+x[1]+'</small></button>'}).join("");
+document.body.appendChild(tools);
+tools.querySelectorAll("button").forEach(function(b){b.onclick=function(){tools.classList.remove("on");
+ if(b.getAttribute("data-go")==="call"){var c=document.getElementById("callBtn");if(c)c.click()}
+ else if(window.showView)showView(b.getAttribute("data-go"))}});
+document.querySelectorAll("#toolsFab,.chip-btn").forEach(function(b){b.addEventListener("click",function(){tools.classList.toggle("on")})});
+var fab=document.getElementById("toolsFab");if(fab)fab.style.display="none";
+})();
+</script>
 </body>
 </html>
