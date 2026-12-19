@@ -316,6 +316,30 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
 .side-item:hover,.nav-item:hover{transform:translateX(-3px)}
 .song-card,.prompt-card{border-radius:18px;transition:transform .15s,box-shadow .15s}
 .song-card:hover,.prompt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.12)}
+
+/* Ghost Pro UI like famous AI */
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--border)}
+.model-pill{font-size:18px;font-weight:800;border-radius:14px;padding:8px 14px}
+.model-pill small{color:var(--faint);font-weight:600}
+.ai-badge{background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-weight:800;box-shadow:0 6px 18px rgba(217,43,43,.35)}
+#empty{text-align:center;padding:7vh 10px 20px}
+#empty .spark-big{width:64px;height:64px}
+#greeting{font-size:clamp(32px,6vw,52px);font-weight:900;line-height:1.25;background:linear-gradient(135deg,var(--ink) 30%,#FF5A3C);-webkit-background-clip:text;background-clip:text;color:transparent}
+#empty p{color:var(--muted);font-size:17px}
+.sugg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;max-width:820px;margin:26px auto 0;text-align:start}
+.sugg button{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.sugg button b{display:block;font-size:16px;margin-bottom:4px}
+.sugg button small{color:var(--muted);line-height:1.6}
+.composer{border-radius:30px;padding:14px 16px 10px;box-shadow:0 18px 45px rgba(0,0,0,.14);border:1px solid var(--border2)}
+.composer:focus-within{border-color:#FF5A3C;box-shadow:0 18px 45px rgba(217,43,43,.20)}
+.composer textarea{font-size:17.5px}
+.send-btn{width:44px;height:44px;background:linear-gradient(135deg,#D92B2B,#FF5A3C);box-shadow:0 8px 20px rgba(217,43,43,.4)}
+.icon-btn{width:42px;height:42px}
+.msg-ai .body{font-size:16.5px;line-height:1.95}
+.wrap{max-width:860px}
+#sidebar .new-chat{background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;border:none;border-radius:16px;box-shadow:0 10px 24px rgba(217,43,43,.35)}
+#sidebar .new-chat .plus{background:rgba(255,255,255,.22);color:#fff}
+@media(max-width:640px){.sugg{grid-template-columns:1fr 1fr;gap:10px}.sugg button{padding:14px}#empty{padding-top:4vh}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
