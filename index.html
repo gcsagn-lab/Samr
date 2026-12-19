@@ -458,9 +458,10 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
             <div class="key-row">
               <input id="apiKeyInput" type="password" placeholder="الصق مفتاح Gemini هنا…" autocomplete="off" spellcheck="false" aria-label="مفتاح Gemini API">
               <select id="modelSelect" aria-label="نموذج Gemini">
-                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (الأسرع والمجاني)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
               </select>
             </div>
             <div class="apply-row" style="margin-top:14px">
@@ -512,7 +513,7 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-var state={name:"",cyber:false,customPrompt:"",conversations:[],currentId:null,view:"chat",libCat:"الكل",apiKey:"",model:"gemini-2.5-flash",busy:false};
+var state={name:"",cyber:false,customPrompt:"",conversations:[],currentId:null,view:"chat",libCat:"الكل",apiKey:"",model:"gemini-3.5-flash-lite",busy:false};
 
 /* ---------- أدوات ---------- */
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -768,7 +769,7 @@ function callGemini(conv){
     return res.json().catch(function(){return{}}).then(function(data){
       if(!res.ok){
         var msg=(data.error&&data.error.message)||("خطأ "+res.status);
-        if(res.status===400||res.status===403)msg="المفتاح غير صالح أو النموذج غير متاح لحسابك — تأكد من المفتاح أو جرّب نموذجاً ثانياً من الإعدادات";
+        if(res.status===400||res.status===403)msg="رفض Google الطلب ("+res.status+"): "+msg+" — تأكد من المفتاح أو جرّب نموذجاً ثانياً من الإعدادات";
         else if(res.status===429)msg="انتهت حدود الاستخدام المجاني مؤقتاً — انتظر شوية وجرّب مرة ثانية";
         throw new Error(msg);
       }
@@ -789,7 +790,7 @@ function aiStatus(msg,isErr){
 function refreshAiStatus(){
   $("aiBadge").classList.toggle("on",!!state.apiKey);
   $("modelSelect").value=state.model;
-  if(!$("modelSelect").value){state.model="gemini-2.5-flash";$("modelSelect").value=state.model}
+  if(!$("modelSelect").value){state.model="gemini-3.5-flash-lite";$("modelSelect").value=state.model}
   if(state.apiKey){
     $("apiKeyInput").placeholder="المفتاح مفعّل لهذه الجلسة فقط ••••"+state.apiKey.slice(-4)+" — الصق مفتاحاً جديداً لاستبداله";
     aiStatus("✦ الذكاء الحقيقي مفعّل بنموذج "+state.model+" لهذه الجلسة فقط. ردود Ghost تجيك من Gemini مباشرة، والمفتاح ما ينحفظ — راح تحتاج تلصقه من جديد من تفتح الموقع مرة ثانية.",false);
