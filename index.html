@@ -3396,5 +3396,13 @@ var inp=document.getElementById("composerInput");if(inp)inp.placeholder="اسأ�
 #composerZone{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;transform:none!important;z-index:90!important;background:linear-gradient(transparent,#000 25%)!important;padding:8px 12px calc(14px + env(safe-area-inset-bottom))!important}
 .composer-inner{max-width:820px;margin:0 auto}
 </style>
+
+<script>
+(function(){
+var sets=document.querySelectorAll(".bodka-chips");
+sets.forEach(function(c,i){if(i>0)c.remove()});
+var sb=document.getElementById("sidebar");if(sb)sb.classList.remove("open");
+})();
+</script>
 </body>
 </html>
