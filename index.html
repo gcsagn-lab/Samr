@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://generativelanguage.googleapis.com https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https: https://generativelanguage.googleapis.com https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
@@ -407,6 +407,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
       أغاني عراقية
     </button>
     <button class="nav-item" data-view="channels" type="button">📺 قنوات مباشرة</button>
+    <button class="nav-item" data-view="iptv" type="button">📡 IPTV</button>
     <button class="nav-item" data-view="tools" type="button">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="m16 7 3 3"/></svg>
       أدوات Ghost
@@ -551,6 +552,21 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
             <a class="song-card" href="https://connect.bein.com/" target="_blank" rel="noopener">⚽ beIN CONNECT الرسمي</a>
             <a class="song-card" href="https://www.tod.tv/" target="_blank" rel="noopener">⚽ TOD الرسمي للمباريات</a>
           </div>
+        </section>
+
+        <!-- IPTV قنوات مجانية قانونية -->
+        <section class="panel" id="iptvView" aria-label="IPTV">
+          <h2>📡 IPTV</h2>
+          <p class="lede">قنوات عربية وعراقية مجانية قانونية من قائمة iptv-org العامة. روابط beIN الرسمية موجودة بقسم «قنوات مباشرة».</p>
+          <video id="iptvPlayer" controls playsinline style="width:100%;max-height:55vh;background:#000;border-radius:14px" aria-label="مشغّل IPTV"></video>
+          <p id="iptvNow" style="margin:8px 0;font-weight:700"></p>
+          <p id="iptvMsg" style="margin:8px 0;opacity:.9">اضغط «تحميل القنوات» حتى تظهر القائمة.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+            <button class="btn-use" id="iptvLoad" type="button">📡 تحميل القنوات</button>
+            <input id="iptvSearch" type="search" placeholder="🔍 ابحث عن قناة…" style="flex:1;min-width:180px;padding:10px;border-radius:12px" aria-label="بحث القنوات">
+          </div>
+          <div class="song-grid" id="iptvGrid"></div>
+          <button class="btn-use" id="iptvMore" type="button" style="display:none;margin-top:12px">عرض المزيد</button>
         </section>
 
         <!-- أدوات Ghost -->
@@ -1008,6 +1024,7 @@ function showView(v){
   $("libraryView").classList.toggle("on",v==="library");
   $("songsView").classList.toggle("on",v==="songs");
   $("channelsView").classList.toggle("on",v==="channels");
+  $("iptvView").classList.toggle("on",v==="iptv");
   $("toolsView").classList.toggle("on",v==="tools");
   $("customView").classList.toggle("on",v==="custom");
   $("settingsView").classList.toggle("on",v==="settings");
@@ -2250,6 +2267,74 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
     .then(function(r){return r.json()})
     .then(function(d){var el=document.getElementById("ghostVisitors");if(el&&typeof d.total!=="undefined")el.textContent="👥 زوار Ghost: "+d.total+" | اليوم: "+d.today;})
     .catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  var all=[],shown=100,hls=null,loaded=false;
+  function $(id){return document.getElementById(id)}
+  function msg(t){var m=$("iptvMsg");if(m)m.textContent=t}
+  function parseM3U(text){
+    var lines=text.split(/\r?\n/),out=[],name="";
+    for(var i=0;i<lines.length;i++){
+      var L=lines[i].trim();
+      if(L.indexOf("#EXTINF")===0){var c=L.lastIndexOf(",");name=c>=0?L.slice(c+1).trim():"قناة"}
+      else if(L&&L.charAt(0)!=="#"){
+        if(L.indexOf("https://")===0&&name)out.push({name:name,url:L});
+        name="";
+      }
+    }
+    return out;
+  }
+  window.__ghostParseM3U=parseM3U;
+  function render(){
+    var q=($("iptvSearch").value||"").trim().toLowerCase();
+    var list=q?all.filter(function(c){return c.name.toLowerCase().indexOf(q)>=0}):all;
+    var grid=$("iptvGrid");grid.innerHTML="";
+    list.slice(0,shown).forEach(function(c){
+      var b=document.createElement("button");b.className="song-card";b.type="button";
+      b.textContent="▶️ "+c.name;b.title=c.name;
+      b.addEventListener("click",function(){play(c)});
+      grid.appendChild(b);
+    });
+    $("iptvMore").style.display=list.length>shown?"inline-block":"none";
+    if(loaded)msg("عدد القنوات: "+list.length+(q?" (نتيجة البحث)":"")+" — بعض القنوات قد لا تشتغل بسبب الحجب الجغرافي أو CORS، جرّب غيرها.");
+  }
+  function ensureHls(cb){
+    if(window.Hls){cb();return}
+    var sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+    sc.onload=cb;sc.onerror=function(){msg("تعذّر تحميل مشغّل HLS، تأكد من النت وجرّب مرة ثانية.")};
+    document.head.appendChild(sc);
+  }
+  function fail(name){msg("⚠️ قناة «"+name+"» ما اشتغلت هسه، يمكن محجوبة ببلدك أو ما تدعم التشغيل بالمتصفح (CORS). جرّب قناة ثانية.")}
+  function play(c){
+    var v=$("iptvPlayer");$("iptvNow").textContent="📡 "+c.name;msg("جاري تشغيل «"+c.name+"»…");
+    if(hls){try{hls.destroy()}catch(e){}hls=null}
+    v.onerror=function(){fail(c.name)};
+    if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=c.url;v.play().catch(function(){fail(c.name)});return}
+    ensureHls(function(){
+      if(!window.Hls||!Hls.isSupported()){v.src=c.url;v.play().catch(function(){fail(c.name)});return}
+      hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
+      hls.on(Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});
+      hls.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal)fail(c.name)});
+    });
+    v.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function load(){
+    if(loaded){render();return}
+    msg("جاري تحميل قائمة القنوات العربية من iptv-org…");
+    fetch("https://iptv-org.github.io/iptv/languages/ara.m3u")
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})
+      .catch(function(){return fetch("https://iptv-org.github.io/iptv/countries/iq.m3u").then(function(r){return r.text()})})
+      .then(function(t){all=parseM3U(t);loaded=true;shown=100;render()})
+      .catch(function(){msg("تعذّر تحميل القنوات، تأكد من النت واضغط «تحميل القنوات» مرة ثانية.")});
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    var b=$("iptvLoad");if(b)b.addEventListener("click",load);
+    var s=$("iptvSearch");if(s)s.addEventListener("input",function(){shown=100;render()});
+    var m=$("iptvMore");if(m)m.addEventListener("click",function(){shown+=100;render()});
+  });
 })();
 </script>
 </body>
