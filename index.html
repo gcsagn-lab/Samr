@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https: https://generativelanguage.googleapis.com https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https: https://generativelanguage.googleapis.com https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; worker-src blob:; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
@@ -342,6 +342,43 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
 @media(max-width:640px){.sugg{grid-template-columns:1fr 1fr;gap:10px}.sugg button{padding:14px}#empty{padding-top:4vh}}
 .composer textarea,.composer textarea:focus{outline:none!important;border:none!important;box-shadow:none!important;background:transparent!important}</style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<style id="ghostProUpgrade">
+:root{--grad:linear-gradient(135deg,#D92B2B,#FF5A3C 55%,#FF8A3C)}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),transparent 60%),radial-gradient(700px 420px at 0% 110%,rgba(217,43,43,.10),transparent 60%),var(--bg)}
+#sidebar{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--sidebar) 88%,transparent)}
+.side-brand{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.nav-item{border-radius:13px;transition:transform .18s,background .18s,box-shadow .18s}
+.nav-item:hover{transform:translateX(-3px)}
+.nav-item.active{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(217,43,43,.35)}
+.side-label{letter-spacing:.4px;opacity:.75;margin-top:14px}
+.panel.on{animation:ghostIn .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes ghostIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.panel h2{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px auto 6px;max-width:860px;text-align:right}
+.home-card{border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(10px);border-radius:20px;padding:16px;cursor:pointer;text-align:right;box-shadow:0 10px 26px rgba(0,0,0,.07);transition:transform .2s,box-shadow .2s;animation:ghostIn .5s both}
+.home-card:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 18px 36px rgba(217,43,43,.20)}
+.home-card .hc-ic{font-size:26px;display:block;margin-bottom:8px}
+.home-card b{display:block;font-size:15.5px;margin-bottom:3px}
+.home-card small{color:var(--muted);line-height:1.5}
+#ghostVisitors{background:var(--grad);color:#fff!important;border-radius:999px;font-weight:800;box-shadow:0 8px 20px rgba(217,43,43,.32);margin:8px 2px}
+.composer{box-shadow:0 18px 44px rgba(0,0,0,.13);border:1px solid var(--border)}
+.tpl-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 auto 8px;max-width:860px}
+.tpl-chip{border:1px solid var(--border2);background:var(--surface);border-radius:999px;padding:6px 13px;cursor:pointer;font-size:13px;transition:.18s}
+.tpl-chip:hover{background:var(--grad);color:#fff;border-color:transparent}
+#wordCount{font-size:12px;color:var(--muted);text-align:left;padding:2px 10px 0}
+#quickSearchBtn{border:1px solid var(--border2);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700}
+#qsOverlay{position:fixed;inset:0;background:rgba(10,8,8,.55);backdrop-filter:blur(6px);display:none;z-index:999;align-items:flex-start;justify-content:center;padding:9vh 16px 16px}
+#qsOverlay.on{display:flex}
+.qs-box{background:var(--surface);color:var(--ink);width:min(560px,100%);border-radius:22px;padding:16px;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:ghostIn .3s both}
+.qs-box input{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--border2);background:var(--bg);color:inherit;font-size:16px}
+.qs-item{display:flex;gap:10px;width:100%;text-align:right;padding:12px;border:none;background:none;border-radius:13px;cursor:pointer;font-size:15px}
+.qs-item:hover{background:var(--accent-soft)}
+.news-item{border:1px solid var(--border);background:var(--surface);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 22px rgba(0,0,0,.06)}
+.news-item b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.regen-btn{margin-inline-start:8px}
+@media(max-width:640px){.home-cards{grid-template-columns:repeat(2,1fr)}.home-card{padding:13px}#quickSearchBtn{padding:6px 10px;font-size:13px}}
+</style>
+
 </head>
 <body>
 
@@ -397,17 +434,19 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
     <div class="side-label">المحادثات</div>
     <div id="convList"></div>
 
-    <div class="side-label">الأدوات</div>
+    <div class="side-label">🧠 الذكاء والمحتوى</div>
     <button class="nav-item" data-view="library" type="button">
       <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
       مكتبة البرومبتات
     </button>
+    <div class="side-label">🎬 الترفيه</div>
     <button class="nav-item" data-view="songs" type="button">
       <svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       أغاني عراقية
     </button>
     <button class="nav-item" data-view="channels" type="button">📺 قنوات مباشرة</button>
     <button class="nav-item" data-view="iptv" type="button">📡 IPTV</button>
+    <div class="side-label">🛠️ الأدوات</div>
     <button class="nav-item" data-view="tools" type="button">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="m16 7 3 3"/></svg>
       أدوات Ghost
@@ -420,11 +459,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
       <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></svg>
       إنشاء مواقع 🌐
     </button>
+    <div class="side-label">👑 المجتمع والخطط</div>
     <button class="nav-item" data-view="suggest" type="button">
       <svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>
       اقتراحاتكم 💡
     </button>
     <button class="nav-item" data-view="plans" type="button">👑 الخطط والاشتراكات</button>
+    <button class="nav-item" data-view="whatsnew" type="button">✨ جديد في Ghost</button>
     <button class="nav-item" id="themeBtn" type="button">🌙 الوضع الليلي / النهاري</button>
     <button class="nav-item" id="exportBtn" type="button">⬇️ تنزيل المحادثة</button>
     <button class="nav-item" data-view="settings" type="button">
@@ -513,7 +554,17 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
               </button>
             </div>
           </div>
-          <div id="messages" aria-live="polite"></div>
+          <div class="home-cards" id="homeCards">
+<button class="home-card" type="button" data-go="chat"><span class="hc-ic">💬</span><b>محادثة ذكية</b><small>اسأل Ghost أي شي بالعراقي</small></button>
+<button class="home-card" type="button" data-go="songs"><span class="hc-ic">🎵</span><b>أغاني عراقية</b><small>حسين الغزال وماجد المهندس وأكثر</small></button>
+<button class="home-card" type="button" data-go="iptv"><span class="hc-ic">📡</span><b>IPTV</b><small>قنوات مجانية وقارئ M3U</small></button>
+<button class="home-card" type="button" data-go="channels"><span class="hc-ic">📺</span><b>قنوات مباشرة</b><small>روابط رسمية للمباريات والأخبار</small></button>
+<button class="home-card" type="button" data-go="tools"><span class="hc-ic">🛠️</span><b>أدوات Ghost</b><small>صور وQR وكلمات سر وتلخيص</small></button>
+<button class="home-card" type="button" data-go="builder"><span class="hc-ic">🌐</span><b>إنشاء مواقع</b><small>ابنِ موقعك ومعاينة وتنزيل</small></button>
+<button class="home-card" type="button" data-go="plans"><span class="hc-ic">👑</span><b>الخطط</b><small>عادي ومحترف وأسطوري</small></button>
+<button class="home-card" type="button" data-go="suggest"><span class="hc-ic">💡</span><b>اقتراحاتكم</b><small>قيّم واقترح ميزات جديدة</small></button>
+</div>
+<div id="messages" aria-live="polite"></div>
         </section>
 
         <!-- مكتبة البرومبتات -->
@@ -768,7 +819,17 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
         </section>
 
         <!-- الإعدادات والذكاء الحقيقي -->
-        <section class="panel" id="settingsView" aria-label="الإعدادات والذكاء الحقيقي">
+        <section class="panel" id="whatsnewView" aria-label="جديد في Ghost">
+<h2>✨ جديد في Ghost</h2>
+<p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
+<div class="news-item"><b>🎨 واجهة احترافية جديدة</b><p>هوية حمراء متدرجة، بطاقات أقسام بالشاشة الرئيسية، شريط جانبي مرتب بمجموعات، وحركات سلسة.</p></div>
+<div class="news-item"><b>🔎 بحث سريع واختصارات</b><p>اضغط زر «بحث سريع» أو Ctrl+K للوصول لأي قسم فوراً، وCtrl+Shift+N لمحادثة جديدة.</p></div>
+<div class="news-item"><b>📡 IPTV وقارئ M3U</b><p>قنوات عربية مجانية قانونية، وقارئ ملفات M3U يشتغل من جهازك بدون رفع.</p></div>
+<div class="news-item"><b>👥 عداد الزوار</b><p>شارة جميلة بالشريط الجانبي تبين زوار Ghost بالمجموع واليوم.</p></div>
+<div class="news-item"><b>✍️ كتابة أذكى</b><p>عدّاد كلمات وحروف، حفظ مسودة رسالتك تلقائياً، قوالب جاهزة سريعة، وزر إعادة إرسال آخر سؤال.</p></div>
+<div class="news-item"><b>👑 خطط شهرية</b><p>محترف وأسطوري بأكواد تفعيل شهرية وميزات مقفولة للمشتركين.</p></div>
+</section>
+<section class="panel" id="settingsView" aria-label="الإعدادات والذكاء الحقيقي">
           <h2>الإعدادات والذكاء الحقيقي</h2>
           <p class="lede">فعّل ذكاءً حقيقياً يرد على أي سؤال: الصق مفتاح Gemini API الخاص بيك، وGhost يرسل محادثتك لنموذج Gemini مباشرة من جهازك. الذكاء المجاني شغال بدون أي مفتاح، والمفتاح اختياري إذا تريد نموذج Gemini الأقوى.</p>
 
@@ -1042,6 +1103,7 @@ function showView(v){
   $("suggestView").classList.toggle("on",v==="suggest");
   $("builderView").classList.toggle("on",v==="builder");
   $("plansView").classList.toggle("on",v==="plans");
+  $("whatsnewView").classList.toggle("on",v==="whatsnew");
   $("composerZone").style.display=v==="chat"?"block":"none";
   var items=document.querySelectorAll(".nav-item[data-view]");
   items.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
@@ -2291,7 +2353,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
       var L=lines[i].trim();
       if(L.indexOf("#EXTINF")===0){var c=L.lastIndexOf(",");name=c>=0?L.slice(c+1).trim():"قناة"}
       else if(L&&L.charAt(0)!=="#"){
-        if(L.indexOf("https://")===0&&name)out.push({name:name,url:L});
+        if(L.indexOf("https://")===0&&name&&L.length<=2048&&out.length<5000)out.push({name:name.slice(0,120),url:L});
         name="";
       }
     }
@@ -2299,7 +2361,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
   }
   window.__ghostParseM3U=parseM3U;
   function useList(text,src){
-    all=parseM3U(text);loaded=true;shown=100;render();
+    if(text.length>5000000){msg("القائمة كبيرة أكثر من 5MB، اختر ملفاً أصغر.");return}all=parseM3U(text);loaded=true;shown=100;render();
     if(!all.length)msg("ما لكينا قنوات https بهذه القائمة ("+src+"). القنوات http ما تشتغل بالمتصفح لأسباب أمان.");
     else msg("انقرأت قائمتك ("+src+"): "+all.length+" قناة https. الملف باقي على جهازك فقط.");
   }
@@ -2351,7 +2413,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
     var s=$("iptvSearch");if(s)s.addEventListener("input",function(){shown=100;render()});
     var m=$("iptvMore");if(m)m.addEventListener("click",function(){shown+=100;render()});
     var f=$("iptvFile");if(f)f.addEventListener("change",function(){
-      var file=f.files&&f.files[0];if(!file)return;
+      var file=f.files&&f.files[0];if(!file)return;if(file.size>5000000){msg("الملف أكبر من 5MB، اختر ملف M3U أصغر.");return}
       msg("جاري قراءة ملفك محلياً…");
       file.text().then(function(t){useList(t,file.name)}).catch(function(){msg("تعذّرت قراءة الملف، جرّب ملف .m3u ثاني.")});
     });
@@ -2364,6 +2426,63 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
         .catch(function(){msg("تعذّرت قراءة الرابط، يمكن الموقع ما يدعم CORS. نزّل الملف واختره من جهازك.")});
     });
   });
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+var views=[["chat","💬 محادثة ذكية"],["library","📚 مكتبة البرومبتات"],["songs","🎵 أغاني عراقية"],["channels","📺 قنوات مباشرة"],["iptv","📡 IPTV وقارئ M3U"],["tools","🛠️ أدوات Ghost"],["custom","✏️ برومبت مخصص"],["builder","🌐 إنشاء مواقع"],["suggest","💡 اقتراحاتكم والتقييم"],["plans","👑 الخطط والاشتراكات"],["whatsnew","✨ جديد في Ghost"],["settings","⚙️ الإعدادات والذكاء الحقيقي"]];
+function go(v){var b=document.querySelector('.nav-item[data-view="'+v+'"]');if(b){b.click()}else if(v==="chat"){var m=$("modelPill");if(m)m.click()}}
+document.querySelectorAll(".home-card").forEach(function(c){c.addEventListener("click",function(){go(c.getAttribute("data-go"))})});
+/* بحث سريع */
+var ov=document.createElement("div");ov.id="qsOverlay";
+ov.innerHTML='<div class="qs-box"><input id="qsInput" type="search" placeholder="🔎 ابحث عن قسم أو أداة…"><div id="qsList"></div></div>';
+document.body.appendChild(ov);
+function qsRender(q){var list=$("qsList");list.innerHTML="";views.filter(function(v){return !q||v[1].indexOf(q)>-1}).forEach(function(v){var b=document.createElement("button");b.type="button";b.className="qs-item";b.textContent=v[1];b.addEventListener("click",function(){ov.classList.remove("on");go(v[0])});list.appendChild(b)})}
+function qsOpen(){ov.classList.add("on");qsRender("");var i=$("qsInput");i.value="";setTimeout(function(){i.focus()},50)}
+ov.addEventListener("click",function(e){if(e.target===ov)ov.classList.remove("on")});
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="qsInput")qsRender(e.target.value.trim())});
+var top=document.querySelector(".topbar");
+if(top){var qb=document.createElement("button");qb.id="quickSearchBtn";qb.type="button";qb.textContent="🔎 بحث سريع";qb.addEventListener("click",qsOpen);top.appendChild(qb)}
+document.addEventListener("keydown",function(e){
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();qsOpen()}
+ if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="n"){e.preventDefault();var n=$("newChatBtn");if(n)n.click()}
+ if(e.key==="Escape")ov.classList.remove("on");
+});
+/* عدّاد كلمات + مسودة + قوالب */
+var input=$("composerInput");
+if(input){
+ var wc=document.createElement("div");wc.id="wordCount";wc.textContent="0 كلمة · 0 حرف";
+ var zone=$("composerZone");if(zone)zone.appendChild(wc);
+ try{var draft=localStorage.getItem("ghostDraft");if(draft&&!input.value){input.value=draft;input.dispatchEvent(new Event("input"))}}catch(e){}
+ function upd(){var t=input.value;var words=t.trim()?t.trim().split(/\s+/).length:0;wc.textContent=words+" كلمة · "+t.length+" حرف";try{if(t)localStorage.setItem("ghostDraft",t);else localStorage.removeItem("ghostDraft")}catch(e){}}
+ input.addEventListener("input",upd);upd();
+ var inner=document.querySelector(".composer-inner");
+ if(inner){var row=document.createElement("div");row.className="tpl-row";
+  [["✍️ اكتب منشور","اكتب لي منشوراً عراقياً قصيراً عن "],["💡 فكرة فيديو","اعطني فكرة فيديو تيك توك تجيب مشاهدات عن "],["💻 اشرح كود","اشرح لي هذا الكود ببساطة: "],["🌍 ترجم","ترجم لي للإنجليزية: "],["📋 لخّص","لخّص لي هذا النص: "]].forEach(function(t){
+   var c=document.createElement("button");c.type="button";c.className="tpl-chip";c.textContent=t[0];
+   c.addEventListener("click",function(){input.value=t[1];input.dispatchEvent(new Event("input"));input.focus()});
+   row.appendChild(c)});
+  inner.insertBefore(row,inner.firstChild);}
+}
+/* إعادة إرسال آخر سؤال */
+var msgs=$("messages");
+if(msgs&&input){
+ var mo=new MutationObserver(function(){
+  var actions=msgs.querySelectorAll(".msg-ai .msg-actions");
+  if(!actions.length)return;
+  var last=actions[actions.length-1];
+  if(last.querySelector(".regen-btn"))return;
+  var users=msgs.querySelectorAll(".msg-user .bubble");
+  if(!users.length)return;
+  var b=document.createElement("button");b.type="button";b.className="copy-msg regen-btn";b.textContent="↻ إعادة إرسال آخر سؤال";
+  b.addEventListener("click",function(){var u=msgs.querySelectorAll(".msg-user .bubble");input.value=u[u.length-1].textContent;input.dispatchEvent(new Event("input"));var s=$("sendBtn");if(s)s.click()});
+  last.appendChild(b);
+ });
+ mo.observe(msgs,{childList:true,subtree:true});
+}
 })();
 </script>
 </body>
