@@ -626,6 +626,7 @@ function showView(v){
   state.view=v;
   $("chatView").style.display=v==="chat"?"block":"none";
   $("libraryView").classList.toggle("on",v==="library");
+  $("songsView").classList.toggle("on",v==="songs");
   $("customView").classList.toggle("on",v==="custom");
   $("settingsView").classList.toggle("on",v==="settings");
   $("composerZone").style.display=v==="chat"?"block":"none";
