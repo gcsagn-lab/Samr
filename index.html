@@ -896,6 +896,7 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),tran
             <button class="icon-btn" id="cyberBtn" type="button" aria-label="وضع الأمن السيبراني الدفاعي" title="وضع الأمن السيبراني الدفاعي">
               <svg class="ic" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></svg>
             </button>
+            <button class="icon-btn" id="callBtn" type="button" aria-label="مكالمة صوتية" title="مكالمة صوتية مع Ghost">📞</button>
             <button class="icon-btn" id="micBtn" type="button" aria-label="إدخال صوتي" title="احچي وGhost يكتب">🎤</button>
             <button class="send-btn" id="sendBtn" type="button" aria-label="إرسال" disabled>
               <svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
@@ -2546,6 +2547,87 @@ if(msgs&&input){
     var ub=document.getElementById("ghostUpdateBtn");
     if(ub)ub.addEventListener("click",function(){location.reload();});
   }
+})();
+</script>
+<div id="ghostCall" style="display:none;position:fixed;inset:0;z-index:10000;background:linear-gradient(160deg,#1A0E12,#7A1420 60%,#D92B2B);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px">
+<div id="ghostCallFace" style="font-size:110px;animation:ghostFloat 1.8s ease-in-out infinite;filter:drop-shadow(0 0 34px rgba(255,90,60,.8))">👻</div>
+<div style="font-size:28px;font-weight:900">Ghost</div>
+<div id="ghostCallStatus" style="font-size:18px;opacity:.95">جاهز للمكالمة</div>
+<div id="ghostCallText" style="max-width:560px;min-height:54px;opacity:.9;line-height:1.7"></div>
+<div style="display:flex;gap:16px">
+<button id="ghostCallMute" type="button" style="border:0;border-radius:999px;padding:14px 22px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;cursor:pointer">🔇 كتم</button>
+<button id="ghostCallEnd" type="button" style="border:0;border-radius:999px;padding:14px 26px;background:#fff;color:#D92B2B;font-weight:900;cursor:pointer">📴 إنهاء المكالمة</button>
+</div></div>
+<script>
+(function(){
+  var btn=document.getElementById("callBtn"),ui=document.getElementById("ghostCall"),
+      status=document.getElementById("ghostCallStatus"),txt=document.getElementById("ghostCallText"),
+      endBtn=document.getElementById("ghostCallEnd"),muteBtn=document.getElementById("ghostCallMute");
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var rec=null,active=false,muted=false,speaking=false,baseline=0,poll=null;
+  function setStatus(t){if(status)status.textContent=t;}
+  function aiCount(){return document.querySelectorAll("#messages .msg-ai .body").length;}
+  function lastAi(){var n=document.querySelectorAll("#messages .msg-ai .body");return n.length?n[n.length-1].textContent.trim():"";}
+  function speak(text){
+    speaking=true;setStatus("🔊 Ghost يتكلم…");if(txt)txt.textContent=text;
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text.replace(/[*#`_>]/g,""));
+      u.lang="ar-IQ";u.rate=1;
+      var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf("ar")===0;});
+      if(vs.length)u.voice=vs[0];
+      u.onend=u.onerror=function(){speaking=false;if(active&&!muted)listen();};
+      speechSynthesis.speak(u);
+    }catch(e){speaking=false;if(active&&!muted)listen();}
+  }
+  function ask(text){
+    setStatus("🤔 Ghost يفكر…");if(txt)txt.textContent="أنت: "+text;
+    baseline=aiCount();
+    var input=document.getElementById("composerInput"),send=document.getElementById("sendBtn");
+    input.value=text;input.dispatchEvent(new Event("input",{bubbles:true}));
+    if(send)send.click();
+    var tries=0;
+    clearInterval(poll);
+    poll=setInterval(function(){
+      tries++;
+      if(aiCount()>baseline){var r=lastAi();if(r&&r.length>1){clearInterval(poll);if(active)speak(r);}}
+      if(tries>120){clearInterval(poll);if(active&&!muted)listen();}
+    },500);
+  }
+  function listen(){
+    if(!active||muted||speaking)return;
+    try{
+      rec=new SR();rec.lang="ar-IQ";rec.interimResults=false;rec.maxAlternatives=1;
+      rec.onstart=function(){setStatus("🎧 أسمعك… احچي");};
+      rec.onresult=function(e){var t=e.results[0][0].transcript.trim();if(t)ask(t);};
+      rec.onerror=function(e){
+        if(e.error==="not-allowed"||e.error==="service-not-allowed"){setStatus("🚫 المايك مرفوض، فعّله من إعدادات المتصفح");active=false;}
+        else if(active&&!muted&&!speaking)setTimeout(listen,600);
+      };
+      rec.onend=function(){};
+      rec.start();
+    }catch(e){setStatus("⚠️ ما گدرت أشغّل المايك"); }
+  }
+  function stopAll(){
+    active=false;clearInterval(poll);
+    try{if(rec)rec.abort();}catch(e){}
+    try{speechSynthesis.cancel();}catch(e){}
+    if(ui)ui.style.display="none";
+  }
+  if(btn)btn.addEventListener("click",function(){
+    if(!SR){alert("المكالمة الصوتية تحتاج متصفحاً يدعم التعرف على الصوت مثل كروم على أندرويد. على آيفون جرّب سفاري الأحدث، وإذا ما اشتغلت استخدم زر المايك 🎤.");return;}
+    active=true;muted=false;if(muteBtn)muteBtn.textContent="🔇 كتم";
+    if(ui)ui.style.display="flex";
+    setStatus("📞 جاري الاتصال بـGhost…");
+    if(navigator.vibrate)navigator.vibrate(30);
+    setTimeout(function(){if(active)speak("هلا بيك، أني Ghost، الذكاء الاصطناعي مال صالح. اسألني أي شي.");},400);
+  });
+  if(endBtn)endBtn.addEventListener("click",stopAll);
+  if(muteBtn)muteBtn.addEventListener("click",function(){
+    muted=!muted;muteBtn.textContent=muted?"🔊 إلغاء الكتم":"🔇 كتم";
+    if(muted){try{if(rec)rec.abort();}catch(e){}setStatus("🔇 أنت مكتوم");}
+    else if(active&&!speaking)listen();
+  });
 })();
 </script>
 </body>
