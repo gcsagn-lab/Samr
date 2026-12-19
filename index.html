@@ -3137,5 +3137,39 @@ function finish(){
 }
 })();
 </script>
+
+<style>
+/* الواجهة النظيفة: كل شي موجود، بس ما يظهر إلا بضغطة */
+#homeCards,.ghost-stats{display:none!important}
+#empty{padding-top:9vh!important}
+.clean-sub{text-align:center;color:var(--muted);font-size:18px;margin:10px 0 4px}
+#toolsFab{position:fixed;bottom:118px;inset-inline-start:18px;z-index:60;border:1px solid var(--border2);background:var(--surface);color:inherit;font:inherit;font-weight:800;padding:12px 20px;border-radius:999px;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+#toolsSheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
+#toolsSheet.on{display:flex}
+.tools-panel{background:var(--surface);color:inherit;width:min(680px,100%);max-height:82vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px;animation:luxRise .35s both}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+.tools-grid button{border:1px solid var(--border);background:var(--surface);color:inherit;font:inherit;border-radius:20px;padding:18px 12px;cursor:pointer;text-align:center;font-weight:800}
+.tools-grid button span{display:block;font-size:28px;margin-bottom:8px}
+.tools-grid button small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+</style>
+<script>
+(function(){
+if(document.getElementById("toolsFab"))return;
+var g=document.getElementById("greeting");
+if(g&&!document.querySelector(".clean-sub")){var sub=document.createElement("p");sub.className="clean-sub";sub.textContent="وش تريد نسوي اليوم؟ اكتبها بكلامك وجوست يفهمك ويسويها 👻";g.after(sub)}
+var inp=document.getElementById("composerInput");
+if(inp)inp.placeholder="اسأل جوست أي شي، أو اكتب شنو تريد يسويه…";
+var fab=document.createElement("button");fab.id="toolsFab";fab.type="button";fab.textContent="✦ الأدوات";document.body.appendChild(fab);
+var sheet=document.createElement("div");sheet.id="toolsSheet";
+var items=[["💬","محادثة ذكية","اسأل أي شي","chat"],["🌐","إنشاء مواقع","الوضع السلس","builder"],["🎵","أغاني عراقية","اسمع وروّق","songs"],["📺","قنوات مباشرة","رسمية","channels"],["📡","IPTV","قنوات وقارئ M3U","iptv"],["🛠️","أدوات جوست","صور وQR وأكثر","tools"],["📚","البرومبتات","مكتبة جاهزة","library"],["🧠","النماذج","7 نماذج مجانية","models"],["👑","الخطط","محترف وأسطوري","plans"],["💡","اقتراحاتكم","قيّم واقترح","suggest"],["✨","جديد في جوست","آخر التحديثات","whatsnew"],["⚙️","الإعدادات","تحكم كامل","settings"]];
+sheet.innerHTML='<div class="tools-panel"><h3 style="margin:0">✦ أدوات جوست</h3><p style="color:var(--muted)">كل شي موجود هنا، بضغطة وحدة وبشكل أنظف.</p><div class="tools-grid">'
++items.map(function(x){return '<button type="button" data-go="'+x[3]+'"><span>'+x[0]+'</span>'+x[1]+'<small>'+x[2]+'</small></button>'}).join("")
++'</div><button class="primary-btn" id="toolsClose" type="button" style="margin-top:16px">إغلاق</button></div>';
+document.body.appendChild(sheet);
+fab.onclick=function(){sheet.classList.add("on")};
+sheet.addEventListener("click",function(e){if(e.target===sheet||e.target.id==="toolsClose")sheet.classList.remove("on")});
+sheet.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){sheet.classList.remove("on");if(window.showView)showView(b.getAttribute("data-go"))}});
+})();
+</script>
 </body>
 </html>
