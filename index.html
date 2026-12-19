@@ -4,11 +4,18 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https: https://generativelanguage.googleapis.com https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; worker-src blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https: https://generativelanguage.googleapis.com https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
-<link rel="icon" href="data:," />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#D92B2B" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Ghost" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <title>Ghost</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -496,6 +503,8 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),tran
           <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
         </button>
       </div>
+      <button id="ghostInstallBtn" type="button" style="display:block;width:calc(100% - 4px);margin:8px 2px;padding:10px;border:0;border-radius:999px;background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;font-weight:800;cursor:pointer">📲 ثبّت Ghost كتطبيق</button>
+      <button id="ghostShareBtn" type="button" style="display:block;width:calc(100% - 4px);margin:8px 2px;padding:10px;border:2px solid #D92B2B;border-radius:999px;background:transparent;color:#D92B2B;font-weight:800;cursor:pointer">🔗 شارك Ghost ويا أصدقائك</button>
       <div id="ghostVisitors" style="text-align:center;font-size:13px;opacity:.85;padding:6px 4px">👥 زوار Ghost: … | اليوم: …</div>
       <div class="credit">تم صنع هذا من خلال مطوّر صالح</div>
     </div>
@@ -2483,6 +2492,60 @@ if(msgs&&input){
  });
  mo.observe(msgs,{childList:true,subtree:true});
 }
+})();
+</script>
+<script>
+(function(){
+  if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+  var deferred=null,btn=document.getElementById("ghostInstallBtn");
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;});
+  window.addEventListener("appinstalled",function(){deferred=null;if(btn){btn.textContent="✅ Ghost مثبّت كتطبيق";btn.disabled=true;}});
+  if(btn)btn.addEventListener("click",function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;});}
+    else{alert("لتثبيت Ghost كتطبيق:\n• أندرويد (كروم): ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n• آيفون (سفاري): زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».");}
+  });
+})();
+</script>
+<div id="ghostSplash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#1A0E12,#D92B2B);color:#fff;font-family:inherit;transition:opacity .5s"><div style="font-size:84px;animation:ghostFloat 1.6s ease-in-out infinite">👻</div><div style="font-size:34px;font-weight:900">Ghost</div><div style="opacity:.9">الذكاء الاصطناعي مال صالح</div></div>
+<style>@keyframes ghostFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}</style>
+<div id="ghostOffline" style="display:none;position:fixed;top:12px;inset-inline:12px;z-index:9998;background:#1A0E12;color:#fff;border:2px solid #D92B2B;border-radius:14px;padding:12px;text-align:center;font-weight:700">📴 انقطع النت، Ghost يشتغل هسه بوضع عدم الاتصال</div>
+<div id="ghostUpdate" style="display:none;position:fixed;bottom:16px;inset-inline:16px;z-index:9998;background:#1A0E12;color:#fff;border:2px solid #D92B2B;border-radius:14px;padding:12px;text-align:center;font-weight:700">✨ أكو نسخة جديدة من Ghost <button id="ghostUpdateBtn" type="button" style="margin-inline-start:8px;border:0;border-radius:999px;padding:8px 16px;background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;font-weight:800;cursor:pointer">حدّث هسه</button></div>
+<script>
+(function(){
+  var splash=document.getElementById("ghostSplash");
+  window.addEventListener("load",function(){setTimeout(function(){if(splash){splash.style.opacity="0";setTimeout(function(){splash.remove();},550);}},900);});
+  // shortcuts ?view=
+  try{var v=new URLSearchParams(location.search).get("view");if(v&&v!=="chat"){setTimeout(function(){var b=document.querySelector('[data-view="'+v+'"]');if(b)b.click();},1200);}}catch(e){}
+  // offline banner
+  var off=document.getElementById("ghostOffline");
+  function net(){if(off)off.style.display=navigator.onLine?"none":"block";}
+  window.addEventListener("online",net);window.addEventListener("offline",net);net();
+  // vibrate on send
+  var sb=document.getElementById("sendBtn");
+  if(sb)sb.addEventListener("click",function(){if(navigator.vibrate)navigator.vibrate(15);});
+  // share
+  var sh=document.getElementById("ghostShareBtn");
+  if(sh)sh.addEventListener("click",function(){
+    var data={title:"Ghost - الذكاء الاصطناعي مال صالح",text:"جرّب Ghost، ذكاء اصطناعي عربي من صالح 👻",url:"https://gcsagn-lab.github.io/Samr/"};
+    if(navigator.share){navigator.share(data).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){alert("انسخ رابط Ghost، شاركه ويا أصدقائك 👻");});}
+  });
+  // update notice
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      if(!reg)return;
+      reg.addEventListener("updatefound",function(){
+        var nw=reg.installing;if(!nw)return;
+        nw.addEventListener("statechange",function(){
+          if(nw.state==="installed"&&navigator.serviceWorker.controller){
+            var u=document.getElementById("ghostUpdate");if(u)u.style.display="block";
+          }
+        });
+      });
+    }).catch(function(){});
+    var ub=document.getElementById("ghostUpdateBtn");
+    if(ub)ub.addEventListener("click",function(){location.reload();});
+  }
 })();
 </script>
 </body>
