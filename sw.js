@@ -1,5 +1,5 @@
 // Ghost PWA service worker: app shell only, never API responses or secrets.
-const CACHE = "ghost-shell-v53";
+const CACHE = "ghost-shell-v54";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
