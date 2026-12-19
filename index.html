@@ -289,7 +289,7 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
       Ghost
     </div>
     <h1>أهلاً بيك في Ghost</h1>
-    <p class="sub">مساعدك الذكي بالعربي واللهجة العراقية. سجّل دخولك وابدأ المحادثة.</p>
+    <p class="sub">مساعدك الذكي بالعربي واللهجة العراقية. سجّل دخولك بحساب Google وابدأ المحادثة، وتسجيلك يبقى محفوظ.</p>
 
     <div id="googleBtnContainer" style="display:flex;justify-content:center;min-height:44px"></div>
     <button class="google-btn" id="googleBtn" type="button" style="display:none">
@@ -297,15 +297,16 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
       تسجيل الدخول بواسطة Google
     </button>
 
-    <div class="divider">أو</div>
+    <div class="divider" style="display:none">أو</div>
 
-    <form id="loginForm" novalidate>
+    <form id="loginForm" novalidate style="display:none">
       <div class="field">
         <label for="nameInput">اسمك</label>
         <input id="nameInput" type="text" placeholder="اكتب اسمك مثل ما تريد يرحّب بيك Ghost" autocomplete="name" maxlength="40">
       </div>
       <button class="primary-btn" type="submit">دخول إلى Ghost</button>
       <p class="login-hint" id="loginHint">الترحيب داخل الموقع يكون باسمك اللي تسجّل بيه هنا.</p>
+    <p class="login-hint">تسجيلك يبقى محفوظ على جهازك، ما تحتاج تسجّل كل مرة.</p>
     </form>
   </div>
 
@@ -730,6 +731,7 @@ function onGoogleCredential(resp){
   try{
     var payload=JSON.parse(decodeURIComponent(escape(atob(resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))));
     nameInput.value=payload.name||payload.email||"";
+    try{localStorage.setItem("ghostUser",JSON.stringify({name:payload.name||"",email:payload.email||""}))}catch(e){}
     hint.textContent="تم تسجيل الدخول بحساب Google: "+(payload.email||"");
     enterApp();
   }catch(e){hint.textContent="صار خطأ بتسجيل Google، جرّب مرة ثانية.";hint.classList.add("warn")}
@@ -740,10 +742,18 @@ function initGoogleButton(){
   google.accounts.id.renderButton($("googleBtnContainer"),{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"ar",width:320});
 }
 initGoogleButton();
+(function(){
+  try{
+    var u=JSON.parse(localStorage.getItem("ghostUser")||"null");
+    if(u&&(u.name||u.email)){nameInput.value=u.name||u.email;enterApp()}
+  }catch(e){}
+})();
 nameInput.addEventListener("input",function(){
   nameInput.classList.remove("err");hint.classList.remove("warn");
 });
 $("logoutBtn").addEventListener("click",function(){
+  try{localStorage.removeItem("ghostUser")}catch(e){}
+  if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();
   if(window.GhostBrain&&GhostBrain.reset)GhostBrain.reset();
   state.name="";state.customPrompt="";state.conversations=[];state.currentId=null;
   setCyber(false);refreshPromptBar();
