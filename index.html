@@ -3404,5 +3404,15 @@ sets.forEach(function(c,i){if(i>0)c.remove()});
 var sb=document.getElementById("sidebar");if(sb)sb.classList.remove("open");
 })();
 </script>
+
+<style>
+#toolsFab{display:none!important}
+</style>
+<script>
+(function(){
+var z=document.getElementById("composerZone");
+if(z&&z.parentNode!==document.body)document.body.appendChild(z);
+})();
+</script>
 </body>
 </html>
