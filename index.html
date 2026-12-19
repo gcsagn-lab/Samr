@@ -472,6 +472,7 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),tran
       اقتراحاتكم 💡
     </button>
     <button class="nav-item" data-view="plans" type="button">👑 الخطط والاشتراكات</button>
+    <button class="nav-item" data-view="models" type="button">🧠 مكتبة النماذج</button>
     <button class="nav-item" data-view="whatsnew" type="button">✨ جديد في جوست</button>
     <button class="nav-item" id="themeBtn" type="button">🌙 الوضع الليلي / النهاري</button>
     <button class="nav-item" id="exportBtn" type="button">⬇️ تنزيل المحادثة</button>
@@ -847,7 +848,8 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),tran
         </section>
 
         <!-- الإعدادات والذكاء الحقيقي -->
-        <section class="panel" id="whatsnewView" aria-label="جديد في جوست">
+        <section class="panel" id="modelsView" aria-label="مكتبة النماذج"><h2 class="panel-title">🧠 مكتبة النماذج</h2><p>نماذج معروفة ومتكاملة. المجانية تشتغل فوراً بدون مفتاح، والمدفوعة تحتاج مفتاحك الخاص (Kilo أو الشركة) وينحفظ بذاكرة الجلسة فقط وما ينخزن.</p><div id="modelsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px"></div><div id="modelsKeyBox" style="margin-top:16px"></div></section>
+<section class="panel" id="whatsnewView" aria-label="جديد في جوست">
 <h2>✨ جديد في جوست</h2>
 <p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
 <div class="news-item"><b>🎙️🖼️ جوست صوت وصور — مجاني</b><p>وضع مجاني جديد: احچي وياه بمكالمة صوتية أو اكتب ويرد عليك بصوته، وقل «ارسم…» حتى يولّد صورة داخل المحادثة وتگدر تنزّلها.</p></div>
@@ -1149,6 +1151,7 @@ function showView(v){
   $("builderView").classList.toggle("on",v==="builder");
   $("plansView").classList.toggle("on",v==="plans");
   $("whatsnewView").classList.toggle("on",v==="whatsnew");
+  var mv=$("modelsView");if(mv)mv.classList.toggle("on",v==="models");
   $("composerZone").style.display=v==="chat"?"block":"none";
   var items=document.querySelectorAll(".nav-item[data-view]");
   items.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
@@ -1275,6 +1278,8 @@ function sendMessage(){
     window.__ghostDrawInChat(text).then(function(){finish("هاي صورتك 🎨 تگدر تنزّلها من الزر جوّه الصورة. تريد صورة ثانية؟ قل: ارسم…")},function(){finish("⚠️ خدمة الصور المجانية وصلت حدّها مؤقتاً (صورة كل ٤٥ ثانية تقريباً) — انتظر شوية وقل: ارسم… مرة ثانية.")});
   }else if(window.__ghostAiMode==="gpt6"&&window.__ghostCallGPT6){
     window.__ghostCallGPT6(conv,systemPrompt()).then(finish,function(err){finish("⚠️ "+err.message)});
+  }else if(window.__ghostKeyModel&&window.__ghostCallKeyModel){
+    window.__ghostCallKeyModel(conv,systemPrompt()).then(finish,function(err){finish("⚠️ "+err.message)});
   }else if(state.apiKey){
     callGemini(conv).then(finish,function(err){
       var local=GhostBrain.reply(text,state);
@@ -1318,6 +1323,7 @@ function callFreeAI(conv){
       body:JSON.stringify(payload)
     });
   }
+  var sel=window.__ghostFreeModel;if(sel)return attempt(sel).then(function(r){return r.ok?r:attempt("kilo-auto/free")},function(){return attempt("kilo-auto/free")}).then(function(res){return res.json().catch(function(){return{}}).then(function(data){var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();if(!res.ok||!t)throw new Error("free-ai");return t})});
   return (pro?attempt("upstage/solar-mini-4-5-free").then(function(r){return r.ok?r:attempt("kilo-auto/free")},function(){return attempt("kilo-auto/free")}):attempt("kilo-auto/free")).then(function(res){
     return res.json().catch(function(){return{}}).then(function(data){
       var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
@@ -2975,6 +2981,65 @@ if(msgs&&input){
       }
       attempt();
     });
+  };
+})();
+</script>
+
+<style>.model-card{border:1.5px solid var(--border2,#ddd);border-radius:18px;padding:16px;background:var(--surface,#fff)}.model-card.on{border-color:#D92B2B;box-shadow:0 8px 22px rgba(217,43,43,.25)}.model-card h3{margin:0 0 4px}.model-card .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e8f7ee;color:#137333}.model-card .tag.key{background:#fff3e0;color:#b26a00}.model-card button{margin-top:10px;width:100%;padding:10px;border:0;border-radius:12px;background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;font-weight:700;cursor:pointer}</style>
+<script>
+/* ---------- مكتبة النماذج 🧠 ---------- */
+(function(){
+  var MODELS=[
+   {id:"auto",name:"Ghost Auto",co:"Kilo",free:"kilo-auto/free",desc:"تدوير تلقائي بين النماذج المجانية المتاحة."},
+   {id:"solar",name:"Solar Mini 4.5",co:"Upstage",free:"upstage/solar-mini-4-5-free",desc:"مجاني سريع وقوي، سياق طويل."},
+   {id:"nemotron",name:"Nemotron 3.5 Super",co:"NVIDIA",free:"nvidia/nemotron-3.5-super-vl:free",desc:"مجاني من NVIDIA، تفكير عميق."},
+   {id:"orfree",name:"OpenRouter Free",co:"OpenRouter",free:"openrouter/free",desc:"راوتر مجاني يختار نموذجاً متاحاً."},
+   {id:"gpt6",name:"GPT-6 Sol",co:"OpenAI",key:"openai/gpt-6-sol",desc:"الأقوى من OpenAI — بمفتاحك المدفوع."},
+   {id:"claude",name:"Claude Opus 5.5",co:"Anthropic",key:"anthropic/claude-opus-5.5",desc:"كلود الشهير — بمفتاح Kilo أو Anthropic."},
+   {id:"gemini",name:"Gemini",co:"Google",gemini:true,desc:"بمفتاح Gemini من الإعدادات (موجود أصلاً)."},
+   {id:"llama",name:"Llama 4 Maverick",co:"Meta",key:"meta-llama/llama-4-maverick",desc:"لاما مفتوح المصدر — بمفتاح Kilo."},
+   {id:"deepseek",name:"DeepSeek V4.1",co:"DeepSeek",key:"deepseek/deepseek-v4.1-flash",desc:"ديب سيك القوي بالبرمجة — بمفتاح Kilo."},
+   {id:"qwen",name:"Qwen4 Max",co:"Alibaba",key:"qwen/qwen4-max",desc:"كوين متعدد اللغات — بمفتاح Kilo."},
+   {id:"mistral",name:"Mistral Large 4",co:"Mistral AI",key:"mistralai/mistral-large-4-0",desc:"ميسترال الأوروبي — بمفتاح Kilo."}
+  ];
+  window.__ghostFreeModel="";window.__ghostKeyModel=null;window.__ghostModelKey="";
+  var grid=document.getElementById("modelsGrid");if(!grid)return;
+  function note(m){var t=document.getElementById("ghostModeToast");if(!t){t=document.createElement("div");t.id="ghostModeToast";t.style.cssText="position:fixed;bottom:18px;inset-inline:18px;z-index:9999;background:#1c1c1c;color:#fff;padding:13px 16px;border-radius:16px;text-align:center";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},4200)}
+  function paint(){grid.querySelectorAll(".model-card").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-id")===window.__ghostSelectedModel)})}
+  MODELS.forEach(function(m){
+    var card=document.createElement("div");card.className="model-card";card.setAttribute("data-id",m.id);
+    var h=document.createElement("h3");h.textContent=m.name;card.appendChild(h);
+    var co=document.createElement("div");co.textContent=m.co;card.appendChild(co);
+    var tag=document.createElement("span");tag.className="tag"+(m.free?"":" key");tag.textContent=m.free?"مجاني ✅":"بمفتاحك 🔑";card.appendChild(tag);
+    var d=document.createElement("p");d.textContent=m.desc;card.appendChild(d);
+    var b=document.createElement("button");b.type="button";b.textContent="تفعيل النموذج";
+    b.addEventListener("click",function(){
+      window.__ghostSelectedModel=m.id;
+      if(m.free){window.__ghostFreeModel=m.free==="kilo-auto/free"?"":m.free;window.__ghostKeyModel=null;note("تم تفعيل "+m.name+" المجاني ✅ احچي وياه هسه من المحادثة أو المكالمة 📞")}
+      else if(m.gemini){window.__ghostFreeModel="";window.__ghostKeyModel=null;var n=document.querySelector('.nav-item[data-view="settings"]');if(n)n.click();note("الصق مفتاح Gemini بالإعدادات حتى يشتغل")}
+      else{
+        window.__ghostFreeModel="";window.__ghostKeyModel=m;
+        var box=document.getElementById("modelsKeyBox");box.innerHTML="";
+        var inp=document.createElement("input");inp.type="password";inp.id="modelsKeyInput";inp.placeholder="الصق مفتاح Kilo هنا حتى يشتغل "+m.name+"…";inp.style.cssText="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ccc";
+        var save=document.createElement("button");save.type="button";save.textContent="تفعيل "+m.name+" لهذه الجلسة";save.style.cssText="margin-top:8px;width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;font-weight:700;cursor:pointer";
+        save.addEventListener("click",function(){var k=inp.value.trim();if(k.length<20){note("الصق مفتاحاً كاملاً أولاً");return}window.__ghostModelKey=k;inp.value="";inp.placeholder="المفتاح مفعّل لهذه الجلسة فقط ••••"+k.slice(-4);note("تم تفعيل "+m.name+" ✅ المفتاح ما ينحفظ")});
+        box.appendChild(inp);box.appendChild(save);inp.focus();
+        note(m.name+" يحتاج مفتاحك المدفوع — الصقه جوّه");
+      }
+      paint();
+      var pill=document.querySelector("#modelPill small");if(pill)pill.textContent=m.name;
+    });
+    card.appendChild(b);grid.appendChild(card);
+  });
+  window.__ghostCallKeyModel=function(conv,sys){
+    var m=window.__ghostKeyModel,key=window.__ghostModelKey;
+    if(!m||!key)return Promise.reject(new Error("هذا النموذج يحتاج مفتاحك — روح لمكتبة النماذج 🧠 والصق مفتاح Kilo، أو اختر نموذجاً مجانياً."));
+    var msgs=[{role:"system",content:sys}].concat(conv.messages.slice(-40).map(function(x){return{role:x.role==="user"?"user":"assistant",content:x.text}}));
+    return fetch("https://api.kilo.ai/api/gateway/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:m.key,messages:msgs,max_tokens:8192})})
+    .then(function(res){return res.json().catch(function(){return{}}).then(function(data){
+      var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();
+      if(!res.ok||!t)throw new Error((data.error&&data.error.message)||("خطأ "+res.status+" — تأكد من المفتاح والرصيد"));
+      return t;})},function(){throw new Error("تعذّر الوصول إلى Kilo — تأكد من النت")});
   };
 })();
 </script>
