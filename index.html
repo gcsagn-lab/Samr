@@ -3372,5 +3372,23 @@ if(chips){chips.innerHTML="";
 }
 })();
 </script>
+
+<style>
+/* إصلاح الواجهة نهائياً */
+#aiModeToggle,.tpl-row,#wordCount,#libChip,#cyberBtn{display:none!important}
+.composer{display:flex!important;align-items:center;gap:6px;border-radius:999px!important;padding:6px 8px!important;min-height:56px}
+#composerInput{flex:1;min-width:0;height:40px!important;max-height:40px;resize:none;background:transparent!important;border:none!important;outline:none;padding:10px 6px}
+.composer-row{display:flex!important;flex-wrap:nowrap!important;gap:4px;align-items:center}
+.composer-row button{flex:none;width:40px;height:40px;border-radius:50%}
+#plusBtn{order:-1}
+.bodka-chips{margin-bottom:12px}
+#empty{padding-top:16vh!important}
+</style>
+<script>
+(function(){
+document.querySelectorAll(".bodka-chips").forEach(function(c,i){if(i>0)c.remove()});
+var inp=document.getElementById("composerInput");if(inp)inp.placeholder="اسأل Ghost";
+})();
+</script>
 </body>
 </html>
