@@ -254,6 +254,16 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .player-box{margin-top:20px;background:#000;border-radius:20px;overflow:hidden;aspect-ratio:16/9;display:none}
 .player-box.on{display:block}.player-box iframe{width:100%;height:100%;border:0}
 .now-playing{margin-top:12px;font-weight:700}
+.pw-out{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.pw-out output{flex:1;min-width:220px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;word-break:break-all;background:var(--bg);border:1px solid var(--border2);border-radius:14px;padding:13px 16px}
+.pw-meter{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:14px 0 8px}
+.pw-meter i{display:block;height:100%;width:0;border-radius:999px;background:var(--ok);transition:width .25s}
+.pw-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.pw-opts label{display:flex;align-items:center;gap:9px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:11px 14px;font-size:14.5px;font-weight:600;cursor:pointer}
+.pw-opts input{width:18px;height:18px;accent-color:var(--accent)}
+.pw-len{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.pw-len input[type=range]{flex:1;min-width:180px;accent-color:var(--accent)}
+.pw-len b{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 14px;min-width:76px;text-align:center}
 </style>
 </head>
 <body>
@@ -314,6 +324,10 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
     <button class="nav-item" data-view="songs" type="button">
       <svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       أغاني عراقية
+    </button>
+    <button class="nav-item" data-view="tools" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="m16 7 3 3"/></svg>
+      أدوات Ghost
     </button>
     <button class="nav-item" data-view="custom" type="button">
       <svg class="ic" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
@@ -427,6 +441,34 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
           <div class="player-box" id="playerBox"></div>
           <div class="now-playing" id="nowPlaying"></div>
           <div class="song-grid" id="songGrid"></div>
+        </section>
+
+        <!-- أدوات Ghost -->
+        <section class="panel" id="toolsView" aria-label="أدوات Ghost">
+          <h2>🔐 أدوات Ghost</h2>
+          <p class="lede">أدوات مفيدة تشتغل على جهازك مباشرة، بدون ما تروح بياناتك لأي مكان.</p>
+          <div class="settings-box">
+            <h3>مولّد كلمات سر قوية</h3>
+            <p>سوِّ كلمة سر عشوائية قوية لحساباتك. التوليد يصير <b>محلياً بجهازك فقط</b> — كلمة السر ما تنحفظ وما تُرسل لأي سيرفر. انسخها وحطها بمدير كلمات سر، وسوِّ وحدة مختلفة لكل حساب.</p>
+            <div class="pw-out">
+              <output id="pwOut" dir="ltr" aria-label="كلمة السر المولّدة"></output>
+              <button class="btn-copy" id="pwCopy" type="button">نسخ</button>
+              <button class="btn-use" id="pwGen" type="button" style="flex:none;padding-inline:22px">🔄 توليد جديد</button>
+            </div>
+            <div class="pw-meter" aria-hidden="true"><i id="pwMeterFill"></i></div>
+            <p id="pwStrength" style="margin:0"></p>
+            <div class="pw-opts">
+              <label><input type="checkbox" id="pwLower" checked> أحرف صغيرة a-z</label>
+              <label><input type="checkbox" id="pwUpper" checked> أحرف كبيرة A-Z</label>
+              <label><input type="checkbox" id="pwDigits" checked> أرقام 0-9</label>
+              <label><input type="checkbox" id="pwSymbols" checked> رموز !@#$</label>
+            </div>
+            <div class="pw-len">
+              <span style="font-weight:600">طول كلمة السر:</span>
+              <input type="range" id="pwLen" min="8" max="64" value="16" aria-label="طول كلمة السر">
+              <b id="pwLenVal">16 حرف</b>
+            </div>
+          </div>
         </section>
 
         <!-- برومبت مخصص -->
@@ -627,6 +669,7 @@ function showView(v){
   $("chatView").style.display=v==="chat"?"block":"none";
   $("libraryView").classList.toggle("on",v==="library");
   $("songsView").classList.toggle("on",v==="songs");
+  $("toolsView").classList.toggle("on",v==="tools");
   $("customView").classList.toggle("on",v==="custom");
   $("settingsView").classList.toggle("on",v==="settings");
   $("composerZone").style.display=v==="chat"?"block":"none";
@@ -953,6 +996,40 @@ var SONGS=[
   card.appendChild(b);card.appendChild(sm);card.appendChild(document.createElement("br"));card.appendChild(btn);
   grid.appendChild(card);
  });
+})();
+
+/* ---------- أدوات Ghost: مولّد كلمات سر قوية (محلي فقط) ---------- */
+(function(){
+  var out=$("pwOut");if(!out)return;
+  var SETS={pwLower:"abcdefghijkmnpqrstuvwxyz",pwUpper:"ABCDEFGHJKLMNPQRSTUVWXYZ",pwDigits:"23456789",pwSymbols:"!@#$%^&*()-_=+[]{}<>?"};
+  function randInt(max){
+    var limit=Math.floor(4294967296/max)*max,buf=new Uint32Array(1),x;
+    do{crypto.getRandomValues(buf);x=buf[0]}while(x>=limit);
+    return x%max;
+  }
+  function generate(){
+    var chosen=Object.keys(SETS).filter(function(id){return $(id).checked});
+    if(!chosen.length){$("pwLower").checked=true;chosen=["pwLower"]}
+    var len=parseInt($("pwLen").value,10)||16;
+    $("pwLenVal").textContent=len+" حرف";
+    var pool=chosen.map(function(id){return SETS[id]}).join("");
+    var chars=chosen.map(function(id){var set=SETS[id];return set[randInt(set.length)]});
+    while(chars.length<len)chars.push(pool[randInt(pool.length)]);
+    for(var i=chars.length-1;i>0;i--){var j=randInt(i+1),tmp=chars[i];chars[i]=chars[j];chars[j]=tmp}
+    out.textContent=chars.join("");
+    var bits=Math.round(len*Math.log2(pool.length));
+    var label=bits<50?"ضعيفة — زيد الطول":bits<80?"متوسطة":bits<110?"قوية 💪":"قوية جداً 🔐";
+    $("pwStrength").innerHTML="قوة كلمة السر: <b>"+label+"</b> ("+bits+" بت من العشوائية)";
+    var fill=$("pwMeterFill");
+    fill.style.width=Math.min(100,Math.round(bits/1.4))+"%";
+    fill.style.background=bits<50?"#C0392B":bits<80?"#D9A441":"var(--ok)";
+  }
+  $("pwGen").addEventListener("click",generate);
+  $("pwCopy").addEventListener("click",function(){copyText(out.textContent,"تم نسخ كلمة السر — حطها بمدير كلمات سر")});
+  ["pwLower","pwUpper","pwDigits","pwSymbols","pwLen"].forEach(function(id){
+    $(id).addEventListener("input",generate);
+  });
+  generate();
 })();
 
 /* ---------- مكتبة البرومبتات ---------- */
