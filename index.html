@@ -678,6 +678,7 @@ function enterApp(){
 $("loginForm").addEventListener("submit",function(e){e.preventDefault();enterApp()});
 var GOOGLE_CLIENT_ID="948023812763-no0qqahh3lneousabgrotvoeh8ro231c.apps.googleusercontent.com";
 function onGoogleCredential(resp){
+  if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.cancel();
   try{
     var payload=JSON.parse(decodeURIComponent(escape(atob(resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))));
     nameInput.value=payload.name||payload.email||"";
