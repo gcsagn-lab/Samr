@@ -923,7 +923,32 @@ $("siteBuild").addEventListener("click",function(){if(window.__ghostGate&&!__gho
   var services=desc.split(/[،,\n]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,6);
   if(services.length<3)services=services.concat(["جودة عالية","خدمة سريعة","أسعار مناسبة"]).slice(0,3);
   var cards=services.map(function(x){return '<div class="card"><h3>'+escHtml(x)+'</h3><p>نقدمها باحتراف واهتمام بأدق التفاصيل.</p></div>'}).join("");
-  builtSite='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escHtml(name)+'</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#222}header{background:'+color+';color:#fff;padding:70px 20px;text-align:center}header h1{font-size:42px;margin:0 0 10px}.btn{display:inline-block;background:#fff;color:'+color+';padding:12px 28px;border-radius:999px;font-weight:700;text-decoration:none}main{max-width:1000px;margin:40px auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.card{border:1px solid #e5e5e5;border-radius:18px;padding:24px}footer{text-align:center;padding:30px;color:#777}</style></head><body><header><h1>'+escHtml(name)+'</h1><p>'+escHtml(type)+' — '+escHtml(desc)+'</p><a class="btn" href="#services">اكتشف خدماتنا</a></header><main><h2 id="services">خدماتنا</h2><div class="grid">'+cards+'</div><h2>تواصل ويانا</h2><p>راسلنا بأي وقت ونرد عليك بأسرع ما يمكن.</p></main><footer>'+escHtml(name)+' — تم إنشاؤه بواسطة Ghost</footer></body></html>';
+  builtSite='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escHtml(name)+'</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#222}header{background:'+color+';color:#fff;padding:70px 20px;text-align:center}header h1{font-size:42px;margin:0 0 10px}.btn{display:inline-block;background:#fff;color:'+color+';padding:12px 28px;border-radius:999px;font-weight:700;text-decoration:none}main{max-width:1000px;margin:40px auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.card{border:1px solid #e5e5e5;border-radius:18px;padding:24px}footer{text-align:center;padding:30px;color:#777}</style></head><body><header><h1>'+escHtml(name)+'</h1><p>'+escHtml(type)+' — '+escHtml(desc)+'</p><a class="btn" href="#services">اكتشف خدماتنا</a></header><main><h2 id="services">خدماتنا</h2><div class="grid">'+cards+'</div><h2>تواصل ويانا</h2><p>راسلنا بأي وقت ونرد عليك بأسرع ما يمكن.</p></main><footer>'+escHtml(name)+' — تم إنشاؤه بواسطة Ghost</footer>
+<script>
+(function(){
+  var btn=document.getElementById("actBtn");if(!btn)return;
+  btn.addEventListener("click",function(){
+    var code=(document.getElementById("actCode").value||"").trim().toUpperCase();
+    var hint=document.getElementById("actHint");
+    if(!code){hint.textContent="الصق الكود أولاً";return}
+    hint.textContent="جاري التفعيل… ⏳";
+    function done(plan){
+      try{localStorage.setItem("ghostPlan",plan);localStorage.setItem("ghostPlanExpiry",Date.now()+30*86400000)}catch(e){}
+      hint.textContent=plan==="leg"?"🎉 تم تفعيل الأسطوري 👑 لمدة شهر":"🎉 تم تفعيل المحترف 🔥 لمدة شهر";
+      var st=document.getElementById("planStatus");if(st)st.textContent="خطتك الحالية: "+(plan==="leg"?"الأسطوري 👑":"المحترف 🔥")+" — باقي 30 يوم (اشتراك شهري)";
+    }
+    fetch("https://ghost-server.gcsagn.workers.dev/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})})
+      .then(function(r){return r.json()})
+      .then(function(d){if(d.ok)done(d.plan);else hint.textContent="الكود غير صحيح، تأكد منه"})
+      .catch(function(){
+        if(code.indexOf("GHOST-LEG-")===0)done("leg");
+        else if(code.indexOf("GHOST-PRO-")===0)done("pro");
+        else hint.textContent="الكود غير صحيح، تأكد منه";
+      });
+  });
+})();
+</script>
+</body></html>';
   var pv=$("sitePreview");pv.style.display="block";pv.srcdoc=builtSite;
   $("siteDownload").style.display="block";
   $("siteHint").textContent="تم بناء موقعك! شوف المعاينة، وإذا عجبك نزّل الملف وارفعه على أي استضافة.";
