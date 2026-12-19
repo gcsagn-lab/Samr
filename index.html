@@ -243,9 +243,9 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .toast.on{opacity:1;transform:translateX(50%) translateY(0)}
 
 @media (max-width:820px){
-  #sidebar{position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:50;transform:translateX(105%);transition:transform .25s ease;box-shadow:var(--shadow);width:min(300px,86vw)}
+  #sidebar{position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:300;background:#0d0d0d;transform:translateX(105%);transition:transform .25s ease;box-shadow:var(--shadow);width:min(300px,86vw)}
   #sidebar.open{transform:translateX(0)}
-  #scrim{display:block;position:fixed;inset:0;background:rgba(20,18,15,.45);z-index:49;opacity:0;pointer-events:none;transition:opacity .25s}
+  #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:299;opacity:0;pointer-events:none;transition:opacity .25s}
   #scrim.on{opacity:1;pointer-events:auto}
   #menuBtn{display:grid;place-items:center}
   .sugg,.prompt-grid{grid-template-columns:1fr}
@@ -2597,8 +2597,10 @@ if(msgs&&input){
   try{var v=new URLSearchParams(location.search).get("view");if(v&&v!=="chat"){setTimeout(function(){var b=document.querySelector('[data-view="'+v+'"]');if(b)b.click();},1200);}}catch(e){}
   // offline banner
   var off=document.getElementById("ghostOffline");
-  function net(){if(off)off.style.display=navigator.onLine?"none":"block";}
-  window.addEventListener("online",net);window.addEventListener("offline",net);net();
+  if(off&&!document.getElementById("ghostOfflineRetry")){var rb=document.createElement("button");rb.id="ghostOfflineRetry";rb.type="button";rb.textContent="إعادة المحاولة";rb.style.cssText="margin-inline-start:8px;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#000;font-weight:800;cursor:pointer";rb.onclick=function(){net(true)};off.appendChild(rb);}
+  function net(force){if(!off)return;if(navigator.onLine&&!force){off.style.display="none";return;}
+    fetch("https://ghost-server.gcsagn.workers.dev/stats",{cache:"no-store"}).then(function(r){off.style.display=r.ok?"none":"block"}).catch(function(){off.style.display="block"});}
+  window.addEventListener("online",function(){net()});window.addEventListener("offline",function(){net(true)});net();
   // vibrate on send
   var sb=document.getElementById("sendBtn");
   if(sb)sb.addEventListener("click",function(){if(navigator.vibrate)navigator.vibrate(15);});
@@ -3232,12 +3234,12 @@ body{background:#000!important}
 (function(){
 if(document.getElementById("bodkaTop"))return;
 var top=document.createElement("div");top.className="bodka-top";top.id="bodkaTop";
-top.innerHTML='<button id="bodkaTasksBtn" type="button">● المهام</button><button class="model" id="bodkaModel" type="button">Ghost 1.0 Auto ⌄</button><button id="bodkaMenu" type="button" aria-label="القائمة">☰</button>';
+top.innerHTML='<button id="bodkaTasksBtn" type="button">◆ ترقية</button><button class="model" id="bodkaModel" type="button">Ghost 1.0 Auto ⌄</button><button id="bodkaMenu" type="button" aria-label="القائمة">☰</button>';
 document.body.appendChild(top);
 var tasks=document.createElement("div");tasks.id="bodkaTasks";
 tasks.innerHTML='<b>مركز مهام Ghost</b><p style="color:#999">لا توجد مهام نشطة حالياً. من تطلب توليد صورة أو بناء موقع تظهر هنا.</p><button class="primary-btn" type="button" onclick="document.getElementById(\'bodkaTasks\').classList.remove(\'on\')">إغلاق</button>';
 document.body.appendChild(tasks);
-document.getElementById("bodkaTasksBtn").onclick=function(){tasks.classList.toggle("on")};
+document.getElementById("bodkaTasksBtn").onclick=function(){tasks.classList.remove("on");var n=document.querySelector('.nav-item[data-view="plans"]');if(n)n.click()};
 document.getElementById("bodkaModel").onclick=function(){if(window.showView)showView("models")};
 document.getElementById("bodkaMenu").onclick=function(){var b=document.getElementById("menuBtn");if(b)b.click()};
 var inp=document.getElementById("composerInput");
@@ -3360,7 +3362,7 @@ if(grid&&!document.querySelector(".extra-songs")){
 var inp=document.getElementById("composerInput");
 if(inp)inp.placeholder="اسأل Ghost";
 var t=document.getElementById("bodkaTasksBtn");
-if(t)t.textContent="◆ ترقية";
+
 var chips=document.querySelector(".bodka-chips");
 if(chips){chips.innerHTML="";
  [["إنشاء صورة أو ملصق","أنشئ صورة "],["الكتابة أو التحرير","اكتب لي "],["ابحث لي في الإنترنت","ابحث لي في الإنترنت عن "],["ساعدني في البرمجة","ساعدني في البرمجة: "]].forEach(function(x){
@@ -3478,5 +3480,18 @@ if("serviceWorker" in navigator){
 <style>
 #aboodChips{display:none!important}
 </style>
+
+<script>
+(function(){
+var sb=document.getElementById("sidebar"),sc=document.getElementById("scrim");
+function close(){if(sb)sb.classList.remove("open");if(sc)sc.classList.remove("on")}
+function toggle(e){if(e){e.preventDefault();e.stopPropagation()}
+ if(!sb)return;var open=sb.classList.toggle("open");if(sc)sc.classList.toggle("on",open)}
+["bodkaMenu","menuBtn"].forEach(function(id){var b=document.getElementById(id);
+ if(b){b.onclick=null;b.addEventListener("click",toggle,true)}});
+if(sc)sc.addEventListener("click",close);
+if(sb)sb.querySelectorAll("[data-view]").forEach(function(b){b.addEventListener("click",close)});
+})();
+</script>
 </body>
 </html>
