@@ -3067,5 +3067,75 @@ if(window.IntersectionObserver){
 })();
 </script>
 
+
+<script>
+/* الوضع السلس: جوست يفهم الفكرة ويسأل ويقترح ثم يبني */
+(function(){
+var bv=document.getElementById("builderView"); if(!bv||document.getElementById("smoothBox"))return;
+var box=document.createElement("div"); box.className="settings-box"; box.id="smoothBox";
+box.innerHTML='<h3>✨ الوضع السلس</h3><p>ما تحتاج قوائم هواية. اكتب فكرتك بكلامك العادي، وجوست يفهمك ويسألك وينطيك اقتراحات ذكية، وبعدين يبني موقعك.</p>'
++'<div class="field"><label for="smoothIdea">شنو تريد؟</label><textarea id="smoothIdea" rows="3" maxlength="300" placeholder="مثال: سوي لي موقع رهيب عن متجر بيع العاب" style="width:100%;border:1px solid var(--border2);border-radius:14px;padding:12px;background:var(--surface);color:inherit;font:inherit"></textarea></div>'
++'<button class="primary-btn" id="smoothStart" type="button">يلا جوست، افهمني وسوّيه 🚀</button>'
++'<div id="smoothSteps" style="margin-top:16px"></div>';
+var lede=bv.querySelector(".lede"); lede.after(box);
+var old=bv.querySelectorAll(".settings-box")[1];
+if(old){var d=document.createElement("details");d.innerHTML="<summary style='cursor:pointer;font-weight:800;padding:10px'>⚙️ الإعدادات اليدوية (اختياري)</summary>";old.before(d);d.appendChild(old);}
+var st={idea:"",type:"",features:[],color:"#c0392b",name:""};
+function chips(list,multi,cb){
+ var w=document.createElement("div");w.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0";
+ list.forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x;b.style.cssText="padding:10px 16px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);color:inherit;font:inherit;cursor:pointer";
+ b.onclick=function(){if(multi){var i=st.features.indexOf(x);if(i>=0){st.features.splice(i,1);b.style.background="var(--surface)"}else{st.features.push(x);b.style.background="linear-gradient(90deg,#ff2d55,#ff7a18)";b.style.color="#fff"}}else cb(x)};w.appendChild(b)});
+ return w;
+}
+function ask(html,node,nextLabel,next){
+ var s=document.getElementById("smoothSteps");s.innerHTML="";
+ var q=document.createElement("div");q.innerHTML=html;s.appendChild(q);if(node)s.appendChild(node);
+ if(next){var b=document.createElement("button");b.className="primary-btn";b.type="button";b.textContent=nextLabel;b.onclick=next;s.appendChild(b)}
+ q.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function infer(idea){
+ if(/لعب|العاب|ألعاب|قيمنق|gaming/i.test(idea))return{type:"متجر إلكتروني",name:"متجر الألعاب",sug:["شحن فوري للألعاب","بطاقات هدايا","عروض أسبوعية","دعم فني AI من جوست 👻"]};
+ if(/مطعم|كافيه|اكل|قهوة/i.test(idea))return{type:"مطعم / كافيه",name:"مطعمنا",sug:["قائمة طعام بالصور","طلب توصيل","حجز طاولة","دعم فني AI من جوست 👻"]};
+ if(/قناة|يوتيوب|محتوى|تيك/i.test(idea))return{type:"قناة محتوى",name:"قناتي",sug:["أحدث الفيديوهات","روابط التواصل","اشتراك بالقناة","دعم فني AI من جوست 👻"]};
+ if(/شركة|خدمات|صيانة|تصميم/i.test(idea))return{type:"شركة / خدمات",name:"شركتنا",sug:["طلب خدمة سريع","أسعار واضحة","آراء الزبائن","دعم فني AI من جوست 👻"]};
+ return{type:"معرض أعمال شخصي",name:"موقعي",sug:["معرض أعمال","تواصل سريع","أسئلة شائعة","دعم فني AI من جوست 👻"]};
+}
+document.getElementById("smoothStart").onclick=function(){
+ st.idea=document.getElementById("smoothIdea").value.trim();st.features=[];
+ if(st.idea.length<5){document.getElementById("smoothIdea").focus();return}
+ var inf=infer(st.idea);st.type=inf.type;st.name=inf.name;
+ ask("<b>👻 فهمتك!</b> تريد <b>"+inf.type+"</b>. صح لو تريد تغيّره؟",
+  chips(["متجر إلكتروني","مطعم / كافيه","شركة / خدمات","معرض أعمال شخصي","قناة محتوى"],false,function(t){st.type=t;step2(inf)}),
+  "صح، كمّل ✅",function(){step2(inf)});
+};
+function step2(inf){
+ ask("<b>شنو تحب تضيف بموقعك؟</b> اختار اللي يعجبك، وجوست يقترح عليك هذني على فكرتك:",
+  chips(inf.sug.concat(["بحث سريع","تقييمات الزوار","وضع ليلي"]),true),
+  "تمام، اللي بعده ➡️",step3);
+}
+function step3(){
+ ask("<b>آخر شي: شنو لون موقعك؟</b>",
+  chips(["🔴 أحمر ناري","🔵 أزرق","🟣 بنفسجي","🟢 أخضر","🟠 برتقالي"],false,function(c){
+   st.color={"🔴 أحمر ناري":"#c0392b","🔵 أزرق":"#2471a3","🟣 بنفسجي":"#7d3c98","🟢 أخضر":"#1e8449","🟠 برتقالي":"#e67e22"}[c];finish();}));
+}
+function finish(){
+ if(!st.features.length)st.features=["دعم فني AI من جوست 👻"];
+ ask("<b>🎉 جاهز!</b><br>النوع: "+st.type+"<br>الإضافات: "+st.features.join("، ")+"<br>جوست راح يبنيه هسه.",
+  null,"ابنِ موقعي هسه ✨",function(){
+   document.getElementById("siteName").value=st.name;
+   document.getElementById("siteType").value=st.type;
+   document.getElementById("siteDesc").value=st.idea+"، "+st.features.join("، ");
+   document.getElementById("siteColor").value=st.color;
+   document.getElementById("siteBuild").click();
+   if(window.builtSite&&st.features.join().indexOf("دعم فني")>=0){
+     var sup='<div style="position:fixed;bottom:18px;left:18px;background:#111;color:#fff;padding:14px 18px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-weight:700">👻 دعم جوست AI<br><small style="font-weight:400">عندك سؤال؟ احچي ويانا</small></div>';
+     window.builtSite=window.builtSite.replace("</body>",sup+"</body>");
+     document.getElementById("sitePreview").srcdoc=window.builtSite;
+   }
+   document.getElementById("sitePreview").scrollIntoView({behavior:"smooth"});
+  });
+}
+})();
+</script>
 </body>
 </html>
