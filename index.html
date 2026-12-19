@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://generativelanguage.googleapis.com https://api.kilo.ai https://accounts.google.com; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+
 <link rel="icon" href="data:," />
 <title>Ghost</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -272,6 +276,34 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .uc-out{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:14px}
 .uc-out output{flex:1;min-width:220px;font-size:18px;font-weight:700;background:var(--accent-soft);border:1px solid var(--border2);border-radius:14px;padding:13px 16px;word-break:break-word}
 @media (max-width:560px){.uc-grid{grid-template-columns:1fr}.uc-swap{width:100%;height:42px}}
+html[data-theme="dark"]{--bg:#1a1a18;--sidebar:#141412;--surface:#262624;--surface2:#20201e;--ink:#F5F4EF;--muted:#B9B6AB;--faint:#8E8B81;--border:#3E3E3A;--border2:#4A4A45;--accent:#E08A6B;--accent2:#E8A184;--accent-soft:#3D2E28;--bubble:#2e2e2b;--ok:#7FC795;--ok-soft:#26352B}
+html[data-theme="light"]{--bg:#FAF9F5;--sidebar:#F0EEE6;--surface:#FFFFFF;--surface2:#F5F3EC;--ink:#1F1E1D;--muted:#6F6D64;--faint:#9A978C;--border:#E3DED2;--border2:#D8D2C2;--accent:#C15F3C;--accent2:#D97757;--accent-soft:#F7E8E0;--bubble:#EFECE2;--ok:#2F7D4F;--ok-soft:#E4F0E6}
+
+/* Ghost Ultra upgrade */
+:root{--accent:#D92B2B;--accent2:#FF5A3C;--accent-soft:#FDE8E4}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),transparent 60%),radial-gradient(700px 450px at 0% 110%,rgba(217,43,43,.10),transparent 60%),var(--bg)}
+#sidebar{backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(0,0,0,.06)}
+.primary-btn{background:linear-gradient(135deg,#D92B2B,#FF5A3C);box-shadow:0 8px 22px rgba(217,43,43,.35);transition:transform .15s,box-shadow .15s}
+.primary-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(217,43,43,.45)}
+.primary-btn:active{transform:scale(.98)}
+.settings-box,.custom-box{border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.07);transition:transform .2s,box-shadow .2s}
+.settings-box:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(0,0,0,.11)}
+.msg-user .bubble{background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;box-shadow:0 6px 18px rgba(217,43,43,.30)}
+.msg-user,.msg-ai{animation:ghostIn .35s ease both}
+@keyframes ghostIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel.on{animation:ghostIn .3s ease both}
+.sugg button{transition:transform .15s,border-color .15s,box-shadow .15s}
+.sugg button:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.10)}
+.avatar{background:linear-gradient(135deg,#D92B2B,#FF5A3C);box-shadow:0 6px 16px rgba(217,43,43,.4)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:linear-gradient(#D92B2B,#FF5A3C);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+button{cursor:pointer}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);outline-offset:1px}
+#empty .spark-big{animation:ghostFloat 3s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(217,43,43,.45))}
+@keyframes ghostFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media(max-width:640px){.settings-box{border-radius:18px}.msg-user .bubble{max-width:92%}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -285,22 +317,26 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
       Ghost
     </div>
     <h1>أهلاً بيك في Ghost</h1>
-    <p class="sub">مساعدك الذكي بالعربي واللهجة العراقية. سجّل دخولك وابدأ المحادثة.</p>
+    <p class="sub">مساعدك الذكي بالعربي واللهجة العراقية. سجّل دخولك بحساب Google وابدأ المحادثة، وتسجيلك يبقى محفوظ.</p>
 
-    <button class="google-btn" id="googleBtn" type="button">
+    <div id="googleBtnContainer" style="display:flex;justify-content:center;min-height:44px"></div>
+    <button class="google-btn" id="googleBtn" type="button" style="display:none">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9Z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44Z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9Z"/></svg>
       تسجيل الدخول بواسطة Google
     </button>
 
-    <div class="divider">أو</div>
+    <div class="divider" style="display:none">أو</div>
 
-    <form id="loginForm" novalidate>
+    <form id="loginForm" novalidate style="display:none">
       <div class="field">
         <label for="nameInput">اسمك</label>
         <input id="nameInput" type="text" placeholder="اكتب اسمك مثل ما تريد يرحّب بيك Ghost" autocomplete="name" maxlength="40">
       </div>
       <button class="primary-btn" type="submit">دخول إلى Ghost</button>
       <p class="login-hint" id="loginHint">الترحيب داخل الموقع يكون باسمك اللي تسجّل بيه هنا.</p>
+    <p class="login-hint">تسجيلك يبقى محفوظ على جهازك، ما تحتاج تسجّل كل مرة.</p>
+    <p class="login-hint warn" id="googleLoadHint" style="display:none">زر Google ما تحمّل، تأكد من النت واضغط تحديث الصفحة.</p>
+    <button class="primary-btn" id="googleReload" type="button" style="display:none;margin-top:8px" onclick="location.reload()">تحديث الصفحة 🔄</button>
     </form>
   </div>
 
@@ -342,6 +378,16 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
       <svg class="ic" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
       برومبت مخصص
     </button>
+    <button class="nav-item" data-view="builder" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></svg>
+      إنشاء مواقع 🌐
+    </button>
+    <button class="nav-item" data-view="suggest" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>
+      اقتراحاتكم 💡
+    </button>
+    <button class="nav-item" id="themeBtn" type="button">🌙 الوضع الليلي / النهاري</button>
+    <button class="nav-item" id="exportBtn" type="button">⬇️ تنزيل المحادثة</button>
     <button class="nav-item" data-view="settings" type="button">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></svg>
       الإعدادات والذكاء الحقيقي
@@ -449,6 +495,8 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
           <p class="lede">اختار أغنية واضغط تشغيل، وتشتغل هنا داخل Ghost مباشرة.</p>
           <div class="player-box" id="playerBox"></div>
           <div class="now-playing" id="nowPlaying"></div>
+          <div class="field"><input id="songSearch" type="text" placeholder="ابحث عن أغنية أو فنان..."></div>
+          <button class="primary-btn" id="songShuffle" type="button" style="margin-bottom:6px">🎲 شغّل أغنية عشوائية</button>
           <div class="song-grid" id="songGrid"></div>
         </section>
 
@@ -502,6 +550,34 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
               <button class="btn-copy" id="ucCopy" type="button">نسخ النتيجة</button>
             </div>
           </div>
+                  <div class="settings-box">
+            <h3>🎨 توليد صور بالذكاء الاصطناعي</h3>
+            <p>اكتب وصف الصورة (يفضّل بالإنجليزي لنتيجة أحلى) واضغط توليد، وتطلع لك صورة جاهزة تنزّلها. التوليد ياخذ ثواني.</p>
+            <input id="imgPrompt" type="text" placeholder="مثال: a cute ghost over Baghdad at night, neon red" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
+            <button class="primary-btn" id="imgGen" type="button">ولّد الصورة ✨</button>
+            <p id="imgStatus" style="margin:10px 0 0"></p>
+            <img id="imgOut" alt="الصورة المولدة" style="display:none;width:100%;border-radius:16px;margin-top:12px">
+            <a id="imgDl" class="btn-copy" style="display:none;margin-top:10px;text-align:center" download="ghost-image.jpg" target="_blank" rel="noopener">تنزيل الصورة ⬇️</a>
+          </div>
+
+          <div class="settings-box">
+            <h3>📱 مولّد QR</h3>
+            <p>حوّل أي رابط أو نص أو رقم واتساب إلى رمز QR جاهز للطباعة والمشاركة.</p>
+            <input id="qrText" type="text" placeholder="مثال: https://t.me/Cresllmoh" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
+            <button class="primary-btn" id="qrGen" type="button">اصنع QR</button>
+            <div style="text-align:center"><img id="qrOut" alt="رمز QR" style="display:none;width:220px;height:220px;border-radius:16px;margin-top:12px;background:#fff;padding:8px"></div>
+          </div>
+
+          <div class="settings-box">
+            <h3>🧠 تلخيص وترجمة بالذكاء</h3>
+            <p>الصق أي نص طويل وGhost يلخّصه لك بنقاط، أو يترجمه بين العربية والإنجليزية.</p>
+            <textarea id="sumText" rows="4" placeholder="الصق النص هنا…" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="primary-btn" id="sumBtn" type="button">لخّص 📝</button>
+              <button class="btn-copy" id="trBtn" type="button">ترجم 🌍</button>
+            </div>
+            <div id="sumOut" style="white-space:pre-wrap;margin-top:12px;line-height:1.9"></div>
+          </div>
         </section>
 
         <!-- برومبت مخصص -->
@@ -529,6 +605,41 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
                 <p id="customConfirmText"></p>
               </div>
             </div>
+          </div>
+        </section>
+
+        <!-- إنشاء مواقع -->
+        <section class="panel" id="builderView" aria-label="إنشاء مواقع">
+          <h2>🌐 إنشاء موقع احترافي بالذكاء</h2>
+          <p class="lede">اكتب اسم موقعك ونوعه ووصفه، وGhost يبني لك موقعاً عربياً جاهزاً: معاينة مباشرة وتنزيل ملف الموقع.</p>
+          <div class="settings-box">
+            <div class="field"><label for="siteName">اسم الموقع</label>
+            <input id="siteName" type="text" maxlength="60" placeholder="مثال: متجر النور"></div>
+            <div class="field"><label for="siteType">نوع الموقع</label>
+            <select id="siteType"><option>متجر إلكتروني</option><option>مطعم / كافيه</option><option>شركة / خدمات</option><option>معرض أعمال شخصي</option><option>قناة محتوى</option></select></div>
+            <div class="field"><label for="siteDesc">وصف الموقع وخدماته</label>
+            <textarea id="siteDesc" rows="3" maxlength="500" placeholder="شنو يقدم موقعك؟ اكتب الخدمات أو المنتجات..." style="width:100%;border:1px solid var(--border2);border-radius:14px;padding:12px;background:var(--surface);color:inherit;font:inherit"></textarea></div>
+            <div class="field"><label for="siteColor">لون الموقع</label>
+            <input id="siteColor" type="color" value="#c0392b" style="width:70px;height:42px;border:none;background:none"></div>
+            <button class="primary-btn" id="siteBuild" type="button">ابنِ موقعي ✨</button>
+            <button class="primary-btn" id="siteDownload" type="button" style="margin-top:10px;display:none">تنزيل ملف الموقع ⬇️</button>
+            <p class="login-hint" id="siteHint"></p>
+            <iframe id="sitePreview" title="معاينة الموقع" sandbox="" style="width:100%;height:480px;border:1px solid var(--border2);border-radius:18px;margin-top:14px;display:none;background:#fff"></iframe>
+          </div>
+        </section>
+
+        <!-- اقتراحات الناس -->
+        <section class="panel" id="suggestView" aria-label="اقتراحاتكم">
+          <h2>💡 اقتراحاتكم لتطوير Ghost</h2>
+          <p class="lede">عندك فكرة أو نصيحة؟ اكتبها هنا واضغط إرسال، وتوصل لفريق Ghost. نراجع الاقتراحات كل يوم، والفكرة الزينة نضيفها للموقع.</p>
+          <div class="settings-box">
+            <div class="field">
+              <label for="suggestText">اقتراحك</label>
+              <textarea id="suggestText" rows="5" maxlength="1000" placeholder="مثال: ضيفوا قسم ألعاب، أو أغاني أكثر، أو وضع ليلي..." style="width:100%;border:1px solid var(--border2);border-radius:14px;padding:12px;background:var(--surface);color:inherit;font:inherit"></textarea>
+            </div>
+            <button class="primary-btn" id="suggestSend" type="button">إرسال عبر GitHub 🚀</button>
+            <button class="primary-btn" id="suggestTelegram" type="button" style="margin-top:10px;background:#229ED9">إرسال عبر تيليجرام ✈️</button>
+            <p class="login-hint" id="suggestHint">تيليجرام أسهل: يفتح حساب المطوّر @s_a_v_h واقتراحك منسوخ، الصقه وارسله. GitHub يحتاج حساب GitHub.</p>
           </div>
         </section>
 
@@ -591,6 +702,7 @@ svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-wid
             <button class="icon-btn" id="cyberBtn" type="button" aria-label="وضع الأمن السيبراني الدفاعي" title="وضع الأمن السيبراني الدفاعي">
               <svg class="ic" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></svg>
             </button>
+            <button class="icon-btn" id="micBtn" type="button" aria-label="إدخال صوتي" title="احچي وGhost يكتب">🎤</button>
             <button class="send-btn" id="sendBtn" type="button" aria-label="إرسال" disabled>
               <svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
             </button>
@@ -676,30 +788,38 @@ function enterApp(){
   setTimeout(function(){autoGrow();$("composerInput").focus()},60);
 }
 $("loginForm").addEventListener("submit",function(e){e.preventDefault();enterApp()});
-var GOOGLE_CLIENT_ID="";
+var GOOGLE_CLIENT_ID="948023812763-no0qqahh3lneousabgrotvoeh8ro231c.apps.googleusercontent.com";
 function onGoogleCredential(resp){
+  if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.cancel();
   try{
     var payload=JSON.parse(decodeURIComponent(escape(atob(resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))));
     nameInput.value=payload.name||payload.email||"";
+    try{localStorage.setItem("ghostUser",JSON.stringify({name:payload.name||"",email:payload.email||""}))}catch(e){}
     hint.textContent="تم تسجيل الدخول بحساب Google: "+(payload.email||"");
     enterApp();
   }catch(e){hint.textContent="صار خطأ بتسجيل Google، جرّب مرة ثانية.";hint.classList.add("warn")}
 }
-$("googleBtn").addEventListener("click",function(){
-  if(!GOOGLE_CLIENT_ID){
-    hint.textContent="تسجيل Google الحقيقي دا يتجهّز هسه، استخدم اسمك مؤقتاً.";
-    hint.classList.remove("warn");nameInput.focus();return;
-  }
+var googleTries=0;
+function initGoogleButton(){
   if(!(window.google&&google.accounts&&google.accounts.id)){
-    hint.textContent="خدمة Google دا تحمل، انتظر ثواني وجرّب مرة ثانية.";return;
-  }
-  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential});
-  google.accounts.id.prompt();
-});
+    if(++googleTries>25){$("googleLoadHint").style.display="block";$("googleReload").style.display="block";return}
+    setTimeout(initGoogleButton,300);return}
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false});
+  google.accounts.id.renderButton($("googleBtnContainer"),{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"ar",width:320});
+}
+initGoogleButton();
+(function(){
+  try{
+    var u=JSON.parse(localStorage.getItem("ghostUser")||"null");
+    if(u&&(u.name||u.email)){nameInput.value=u.name||u.email;enterApp()}
+  }catch(e){}
+})();
 nameInput.addEventListener("input",function(){
   nameInput.classList.remove("err");hint.classList.remove("warn");
 });
 $("logoutBtn").addEventListener("click",function(){
+  try{localStorage.removeItem("ghostUser")}catch(e){}
+  if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();
   if(window.GhostBrain&&GhostBrain.reset)GhostBrain.reset();
   state.name="";state.customPrompt="";state.conversations=[];state.currentId=null;
   setCyber(false);refreshPromptBar();
@@ -710,6 +830,80 @@ $("logoutBtn").addEventListener("click",function(){
   closeSidebar();
 });
 
+
+
+/* ---------- إنشاء مواقع ---------- */
+var builtSite="";
+function escHtml(t){return t.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+$("siteBuild").addEventListener("click",function(){
+  var name=$("siteName").value.trim(),type=$("siteType").value,desc=$("siteDesc").value.trim(),color=$("siteColor").value;
+  if(name.length<2){$("siteHint").textContent="اكتب اسم الموقع أولاً.";$("siteName").focus();return}
+  if(desc.length<5)desc="خدمات احترافية بجودة عالية وأسعار مناسبة، تواصل ويانا اليوم.";
+  var services=desc.split(/[،,\n]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,6);
+  if(services.length<3)services=services.concat(["جودة عالية","خدمة سريعة","أسعار مناسبة"]).slice(0,3);
+  var cards=services.map(function(x){return '<div class="card"><h3>'+escHtml(x)+'</h3><p>نقدمها باحتراف واهتمام بأدق التفاصيل.</p></div>'}).join("");
+  builtSite='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escHtml(name)+'</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#222}header{background:'+color+';color:#fff;padding:70px 20px;text-align:center}header h1{font-size:42px;margin:0 0 10px}.btn{display:inline-block;background:#fff;color:'+color+';padding:12px 28px;border-radius:999px;font-weight:700;text-decoration:none}main{max-width:1000px;margin:40px auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.card{border:1px solid #e5e5e5;border-radius:18px;padding:24px}footer{text-align:center;padding:30px;color:#777}</style></head><body><header><h1>'+escHtml(name)+'</h1><p>'+escHtml(type)+' — '+escHtml(desc)+'</p><a class="btn" href="#services">اكتشف خدماتنا</a></header><main><h2 id="services">خدماتنا</h2><div class="grid">'+cards+'</div><h2>تواصل ويانا</h2><p>راسلنا بأي وقت ونرد عليك بأسرع ما يمكن.</p></main><footer>'+escHtml(name)+' — تم إنشاؤه بواسطة Ghost</footer></body></html>';
+  var pv=$("sitePreview");pv.style.display="block";pv.srcdoc=builtSite;
+  $("siteDownload").style.display="block";
+  $("siteHint").textContent="تم بناء موقعك! شوف المعاينة، وإذا عجبك نزّل الملف وارفعه على أي استضافة.";
+});
+$("siteDownload").addEventListener("click",function(){
+  if(!builtSite)return;
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([builtSite],{type:"text/html"}));
+  a.download="index.html";a.click();URL.revokeObjectURL(a.href);
+});
+
+/* ---------- اقتراحات الناس ---------- */
+$("suggestTelegram").addEventListener("click",function(){
+  var t=$("suggestText").value.trim();
+  if(t.length<5){$("suggestHint").textContent="اكتب اقتراحك أولاً (5 حروف على الأقل).";$("suggestText").focus();return}
+  copyText("اقتراح لتطوير Ghost:\n"+t,"تم نسخ اقتراحك — الصقه بتيليجرام وارسله");
+  window.open("https://t.me/s_a_v_h","_blank");
+});
+$("suggestSend").addEventListener("click",function(){
+  var t=$("suggestText").value.trim();
+  if(t.length<5){$("suggestHint").textContent="اكتب اقتراحك أولاً (5 حروف على الأقل).";$("suggestText").focus();return}
+  var title=encodeURIComponent("اقتراح من زائر Ghost: "+t.slice(0,60));
+  var body=encodeURIComponent("اقتراح من موقع Ghost:\n\n"+t+"\n\nالاسم: "+(state.name||"زائر"));
+  window.open("https://github.com/gcsagn-lab/Samr/issues/new?title="+title+"&body="+body,"_blank");
+  $("suggestHint").textContent="شكراً! كمّل الإرسال بصفحة التأكيد، واقتراحك يوصلنا ونراجعه.";
+});
+
+
+/* ---------- ميزات إضافية: ثيم، تصدير، صوت ---------- */
+(function(){
+  try{var th=localStorage.getItem("ghostTheme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}
+  $("themeBtn").addEventListener("click",function(){
+    var cur=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+    document.documentElement.setAttribute("data-theme",cur);
+    try{localStorage.setItem("ghostTheme",cur)}catch(e){}
+    toast(cur==="dark"?"تم تفعيل الوضع الليلي 🌙":"تم تفعيل الوضع النهاري ☀️");
+  });
+  $("exportBtn").addEventListener("click",function(){
+    var conv=currentConv();
+    if(!conv||!conv.messages.length){toast("ماكو محادثة بعد حتى تنزّلها");return}
+    var txt=conv.messages.map(function(m){return (m.role==="user"?(state.name||"أنت"):"Ghost")+": "+m.text}).join("\n\n");
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
+    a.download="ghost-chat.txt";a.click();URL.revokeObjectURL(a.href);
+    toast("تم تنزيل المحادثة ⬇️");
+  });
+  $("micBtn").addEventListener("click",function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){toast("الإدخال الصوتي ما يدعمه متصفحك، جرّب Chrome");return}
+    var r=new SR();r.lang="ar-IQ";r.interimResults=false;
+    toast("دا أسمعك... احچي 🎤");
+    r.onresult=function(e){
+      var t=e.results[0][0].transcript;
+      var inp=$("composerInput");inp.value=(inp.value?inp.value+" ":"")+t;
+      inp.dispatchEvent(new Event("input"));inp.focus();
+    };
+    r.onerror=function(){toast("ما سمعتك زين، جرّب مرة ثانية")};
+    r.start();
+  });
+})();
+
 /* ---------- التنقل بين العروض ---------- */
 function showView(v){
   state.view=v;
@@ -719,6 +913,8 @@ function showView(v){
   $("toolsView").classList.toggle("on",v==="tools");
   $("customView").classList.toggle("on",v==="custom");
   $("settingsView").classList.toggle("on",v==="settings");
+  $("suggestView").classList.toggle("on",v==="suggest");
+  $("builderView").classList.toggle("on",v==="builder");
   $("composerZone").style.display=v==="chat"?"block":"none";
   var items=document.querySelectorAll(".nav-item[data-view]");
   items.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
@@ -1022,7 +1218,13 @@ var SONGS=[
  {t:"أسجل روحي",a:"محمد عبد الجبار",id:"uDwHaJiwRwk"},
  {t:"مشتاگه روحي",a:"محمد عبد الجبار وضياء الدين",id:"Mv1HlGmnuv8"},
  {t:"أحبك موت",a:"محمد عبد الجبار وإبراهيم عبد الجبار",id:"-6blgkSlgME"},
- {t:"أنا وليلى",a:"كاظم الساهر",id:"c8bNI-U3x4s"}
+ {t:"أنا وليلى",a:"كاظم الساهر",id:"c8bNI-U3x4s"},
+ {t:"تناديك",a:"ماجد المهندس",id:"HMHnPZta3CQ"},
+ {t:"أخ قلبي",a:"ماجد المهندس",id:"qltzUeoDTrA"},
+ {t:"والله واحشني موت",a:"ماجد المهندس",id:"ENRd5enAD6Q"},
+ {t:"أنا حنيت",a:"ماجد المهندس",id:"sh1SNguN8q4"},
+ {t:"الفاتنة",a:"ماجد المهندس",id:"-Ylbg-gd_Kc"},
+ {t:"محلا اللقى",a:"ماجد المهندس",id:"TOO2ERsoZhA"}
 ];
 (function(){
  var grid=$("songGrid"); if(!grid)return;
@@ -1041,7 +1243,16 @@ var SONGS=[
    box.scrollIntoView({behavior:"smooth",block:"center"});
   });
   card.appendChild(b);card.appendChild(sm);card.appendChild(document.createElement("br"));card.appendChild(btn);
+  card.dataset.search=(song.t+" "+song.a);
   grid.appendChild(card);
+ });
+ $("songSearch").addEventListener("input",function(){
+   var q=this.value.trim();
+   grid.querySelectorAll(".song-card").forEach(function(c){c.style.display=c.dataset.search.indexOf(q)>-1?"":"none"});
+ });
+ $("songShuffle").addEventListener("click",function(){
+   var btns=grid.querySelectorAll(".song-card button");
+   btns[Math.floor(Math.random()*btns.length)].click();
  });
 })();
 
@@ -1788,6 +1999,31 @@ return{
   reset:function(){mem=freshMem()}
 };
 })();
+
+$("imgGen").addEventListener("click",()=>{
+  const q=$("imgPrompt").value.trim(); if(!q){$("imgStatus").textContent="اكتب وصف الصورة أولاً";return}
+  const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(q)+"?width=1024&height=1024&nologo=true&seed="+Math.floor(Math.random()*99999);
+  $("imgStatus").textContent="جاري التوليد… انتظر ثواني ⏳";$("imgOut").style.display="none";$("imgDl").style.display="none";
+  const im=new Image();
+  im.onload=()=>{$("imgOut").src=url;$("imgOut").style.display="block";$("imgDl").href=url;$("imgDl").style.display="block";$("imgStatus").textContent="تم ✅ إذا ما عجبتك اضغط توليد مرة ثانية تطلع نسخة جديدة"};
+  im.onerror=()=>{$("imgStatus").textContent="الخدمة مشغولة هسه، جرّب بعد دقيقة"};
+  im.src=url;
+});
+$("qrGen").addEventListener("click",()=>{
+  const t=$("qrText").value.trim(); if(!t)return;
+  $("qrOut").src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&data="+encodeURIComponent(t);
+  $("qrOut").style.display="inline-block";
+});
+async function aiTool(prompt){
+  const t=$("sumText").value.trim(); if(!t){$("sumOut").textContent="الصق النص أولاً";return}
+  $("sumOut").textContent="Ghost يفكّر… ⏳";
+  try{const r=await callFreeAI([{role:"user",content:prompt+"\n\n"+t}]);$("sumOut").textContent=r||"ما وصل رد، جرّب مرة ثانية"}
+  catch(e){$("sumOut").textContent="صار خطأ، جرّب مرة ثانية"}
+}
+$("sumBtn").addEventListener("click",()=>aiTool("لخّص النص التالي بالعربية بنقاط واضحة ومختصرة:"));
+$("trBtn").addEventListener("click",()=>aiTool("ترجم النص التالي: إذا كان عربياً ترجمه للإنجليزية، وإذا كان إنجليزياً ترجمه للعربية. اعطِ الترجمة فقط:"));
+
+window.addEventListener("error",function(e){try{var t=document.getElementById("ghostToast");if(!t){t=document.createElement("div");t.id="ghostToast";t.style.cssText="position:fixed;bottom:18px;inset-inline:18px;z-index:9999;background:#1c1c1c;color:#fff;padding:13px 16px;border-radius:16px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)";document.body.appendChild(t)}t.textContent="صار خلل بسيط، حدّث الصفحة إذا ما اشتغل شي 🔄";t.style.display="block";setTimeout(function(){t.style.display="none"},4500)}catch(_){}});
 </script>
 </body>
 </html>
