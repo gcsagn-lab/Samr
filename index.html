@@ -565,6 +565,17 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,90,60,.55);ou
             <button class="btn-use" id="iptvLoad" type="button">📡 تحميل القنوات</button>
             <input id="iptvSearch" type="search" placeholder="🔍 ابحث عن قناة…" style="flex:1;min-width:180px;padding:10px;border-radius:12px" aria-label="بحث القنوات">
           </div>
+          <div class="settings-box" style="margin:12px 0">
+            <h3>📂 قائمة قنواتك الخاصة (M3U)</h3>
+            <p>اختر ملف <b>.m3u</b> أو <b>.m3u8</b> من جهازك أو الصق رابط قائمة، وتنعرض قنواتها هنا وتشتغل بالمشغّل نفسه. <b>الملف يبقى على جهازك فقط</b> — ما ينرفع وما ينحفظ وما ينتشر بالموقع.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+              <input id="iptvFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" aria-label="اختر ملف M3U">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="iptvUrl" type="url" dir="ltr" placeholder="https://…/playlist.m3u" style="flex:1;min-width:200px;padding:10px;border-radius:12px" aria-label="رابط قائمة M3U">
+              <button class="btn-use" id="iptvUrlLoad" type="button">قراءة الرابط</button>
+            </div>
+          </div>
           <div class="song-grid" id="iptvGrid"></div>
           <button class="btn-use" id="iptvMore" type="button" style="display:none;margin-top:12px">عرض المزيد</button>
         </section>
@@ -2287,6 +2298,11 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
     return out;
   }
   window.__ghostParseM3U=parseM3U;
+  function useList(text,src){
+    all=parseM3U(text);loaded=true;shown=100;render();
+    if(!all.length)msg("ما لكينا قنوات https بهذه القائمة ("+src+"). القنوات http ما تشتغل بالمتصفح لأسباب أمان.");
+    else msg("انقرأت قائمتك ("+src+"): "+all.length+" قناة https. الملف باقي على جهازك فقط.");
+  }
   function render(){
     var q=($("iptvSearch").value||"").trim().toLowerCase();
     var list=q?all.filter(function(c){return c.name.toLowerCase().indexOf(q)>=0}):all;
@@ -2334,6 +2350,19 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
     var b=$("iptvLoad");if(b)b.addEventListener("click",load);
     var s=$("iptvSearch");if(s)s.addEventListener("input",function(){shown=100;render()});
     var m=$("iptvMore");if(m)m.addEventListener("click",function(){shown+=100;render()});
+    var f=$("iptvFile");if(f)f.addEventListener("change",function(){
+      var file=f.files&&f.files[0];if(!file)return;
+      msg("جاري قراءة ملفك محلياً…");
+      file.text().then(function(t){useList(t,file.name)}).catch(function(){msg("تعذّرت قراءة الملف، جرّب ملف .m3u ثاني.")});
+    });
+    var u=$("iptvUrlLoad");if(u)u.addEventListener("click",function(){
+      var url=($("iptvUrl").value||"").trim();
+      if(url.indexOf("https://")!==0){msg("الصق رابط قائمة يبدأ بـhttps:// حتى يشتغل بالمتصفح.");return}
+      msg("جاري قراءة القائمة من الرابط…");
+      fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})
+        .then(function(t){useList(t,"رابط")})
+        .catch(function(){msg("تعذّرت قراءة الرابط، يمكن الموقع ما يدعم CORS. نزّل الملف واختره من جهازك.")});
+    });
   });
 })();
 </script>
