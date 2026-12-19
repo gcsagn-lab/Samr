@@ -848,12 +848,12 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),tran
         </section>
 
         <!-- الإعدادات والذكاء الحقيقي -->
-        <section class="panel" id="modelsView" aria-label="مكتبة النماذج"><h2 class="panel-title">🧠 مكتبة النماذج</h2><p>نماذج معروفة ومتكاملة. المجانية تشتغل فوراً بدون مفتاح، والمدفوعة تحتاج مفتاحك الخاص (Kilo أو الشركة) وينحفظ بذاكرة الجلسة فقط وما ينخزن.</p><div id="modelsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px"></div><div id="modelsKeyBox" style="margin-top:16px"></div></section>
+        <section class="panel" id="modelsView" aria-label="مكتبة النماذج"><h2 class="panel-title">🧠 مكتبة النماذج</h2><p>كل النماذج هنا <b>جاهزة وتشتغل فوراً بدون أي مفتاح</b> ✅ اختر نموذجاً واضغط تفعيل، واحچي وياه من المحادثة أو المكالمة الصوتية 📞 وإذا وصل نموذج حدّه المجاني، يرجع جوست تلقائياً لنموذج جاهز ثاني.</p><div id="modelsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px"></div></section>
 <section class="panel" id="whatsnewView" aria-label="جديد في جوست">
 <h2>✨ جديد في جوست</h2>
 <p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
 <div class="news-item"><b>🎙️🖼️ جوست صوت وصور — مجاني</b><p>وضع مجاني جديد: احچي وياه بمكالمة صوتية أو اكتب ويرد عليك بصوته، وقل «ارسم…» حتى يولّد صورة داخل المحادثة وتگدر تنزّلها.</p></div>
-<div class="news-item"><b>🚀 GPT-6 — نموذج ثالث</b><p>اختر «GPT-6» يم صندوق الكتابة. يحتاج مفتاح OpenAI أو Kilo مدفوعاً تلصقه بنفسك بالإعدادات، وما ينحفظ إلا لهذه الجلسة.</p></div>
+<div class="news-item"><b>🧠 كل النماذج جاهزة بدون مفتاح</b><p>مكتبة النماذج صارت كلها مجانية وجاهزة فوراً: Ghost Auto وSolar Mini وNemotron وLiquid وGlyph وOpenRouter Free، بدون أي مفتاح.</p></div>
 <div class="news-item"><b>👑 جوست برو — ذكاء ثانٍ أقوى</b><p>بدّل يم صندوق الكتابة بين «جوست» المجاني و«جوست برو» الأقوى بسياق أطول وإجابات أعمق، للمشتركين محترف وأسطوري، ويشتغل بالمكالمة الصوتية أيضاً.</p></div>
 <div class="news-item"><b>⏱️ مؤقّت تركيز Ghost — بومودورو</b><p>جلسات تركيز ٥ إلى ٤٥ دقيقة بشريط تقدّم وتنبيه صوتي، تلگاها بقسم «أدوات جوست».</p></div>
 <div class="news-item"><b>🎨 واجهة احترافية جديدة</b><p>هوية حمراء متدرجة، بطاقات أقسام بالشاشة الرئيسية، شريط جانبي مرتب بمجموعات، وحركات سلسة.</p></div>
@@ -865,48 +865,11 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),tran
 </section>
 <section class="panel" id="settingsView" aria-label="الإعدادات والذكاء الحقيقي">
           <h2>الإعدادات والذكاء الحقيقي</h2>
-          <p class="lede">فعّل ذكاءً حقيقياً يرد على أي سؤال: الصق مفتاح Gemini API الخاص بيك، وGhost يرسل محادثتك لنموذج Gemini مباشرة من جهازك. الذكاء المجاني شغال بدون أي مفتاح، والمفتاح اختياري إذا تريد نموذج Gemini الأقوى.</p>
-
-          <div class="settings-box">
-            <h3>شلون تحصل على مفتاح مجاني؟</h3>
-            <ol class="steps">
-              <li>افتح <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener"><b>Google AI Studio</b></a> وسجّل بحساب Google مالك.</li>
-              <li>اضغط <b>Create API key</b> واختر المشروع الافتراضي.</li>
-              <li>انسخ المفتاح اللي يطلع لك والصقه بالحقل جوّه، واضغط <b>تفعيل الذكاء الحقيقي لهذه الجلسة</b>.</li>
-            </ol>
-            <p>المفتاح مجاني ضمن حدود الاستخدام المجاني من Google، وما يحتاج بطاقة دفع للبدء.</p>
-          </div>
-
-          <div class="settings-box">
-            <h3>مفتاح Gemini API</h3>
-            <p style="background:var(--accent-soft);border:1px solid var(--border2);border-radius:14px;padding:12px 14px">⚠️ <b>تنبيه مهم:</b> المفتاح <b>ما ينحفظ نهائياً</b> — يبقى بذاكرة الصفحة <b>لهذه الجلسة فقط</b>، ومن تسد الموقع أو تحدّث الصفحة ينمسح، فلازم <b>تلصقه من جديد كل مرة تفتح الموقع</b>. ولا يُرسل لأي مكان غير واجهة Google عند إرسال رسالة. لا تشاركه ويا أي أحد، وعامله مثل كلمة السر.</p>
-            <div class="key-row">
-              <input id="apiKeyInput" type="password" placeholder="الصق مفتاح Gemini هنا…" autocomplete="off" spellcheck="false" aria-label="مفتاح Gemini API">
-              <select id="modelSelect" aria-label="نموذج Gemini">
-                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (الأسرع والمجاني)</option>
-                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-                <option value="gemini-3.6-flash">gemini-3.6-flash</option>
-                <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
-              </select>
-            </div>
-            <div class="apply-row" style="margin-top:14px">
-              <button class="primary-btn" id="saveKeyBtn" type="button">تفعيل الذكاء الحقيقي لهذه الجلسة</button>
-              <button class="btn-clear" id="testKeyBtn" type="button">اختبار الاتصال</button>
-              <button class="btn-clear" id="removeKeyBtn" type="button">حذف المفتاح</button>
-            </div>
-            <div class="ai-status" id="aiStatus" role="status"></div>
-          </div>
-          <div class="settings-box">
-            <h3>🚀 مفتاح GPT-6 (OpenAI أو Kilo)</h3>
-            <p>وضع <b>GPT-6 🚀</b> يستخدم نموذج <b dir="ltr">gpt-6-sol</b>، وهو نموذج <b>مدفوع</b> يحتاج مفتاحاً برصيد من OpenAI أو Kilo، فلا يشتغل مجاناً. الصق مفتاحك هنا بنفسك: مفتاح OpenAI يبدأ بـ <b dir="ltr">sk-</b> فيُرسل إلى OpenAI مباشرة، وأي مفتاح آخر يُرسل إلى Kilo Gateway. المفتاح <b>ما ينحفظ نهائياً</b>، يبقى بذاكرة الصفحة لهذه الجلسة فقط وينمسح عند التحديث، ولا تشاركه ويا أي أحد.</p>
-            <div class="key-row">
-              <input id="gpt6KeyInput" type="password" placeholder="الصق مفتاح OpenAI أو Kilo هنا…" autocomplete="off" spellcheck="false" aria-label="مفتاح GPT-6">
-            </div>
-            <div class="apply-row" style="margin-top:14px">
-              <button class="primary-btn" id="gpt6SaveBtn" type="button">تفعيل GPT-6 لهذه الجلسة 🚀</button>
-              <button class="btn-clear" id="gpt6RemoveBtn" type="button">حذف المفتاح</button>
-            </div>
-            <div class="ai-status" id="gpt6Status" role="status">GPT-6 غير مفعّل بعد — الصق مفتاحاً مدفوعاً حتى يشتغل.</div>
+          <p class="lede">كل نماذج جوست <b>جاهزة وتشتغل فوراً بدون أي مفتاح</b> ✅ ما تحتاج تلصق شي ولا تسجّل بأي خدمة. اختر نموذجك من «مكتبة النماذج 🧠» واحچي وياه مباشرة من المحادثة أو المكالمة الصوتية 📞</p>
+          <div class="settings-box" style="text-align:center">
+            <h3>🧠 النماذج الجاهزة</h3>
+            <p>Ghost Auto • Solar Mini 4.5 • Nemotron 3.5 Super • Nemotron Lightning • Liquid LFM • Glyph • OpenRouter Free</p>
+            <button class="primary-btn" type="button" onclick="document.querySelector('.nav-item[data-view=&quot;models&quot;]').click()">افتح مكتبة النماذج 🧠</button>
           </div>
         </section>
 
@@ -1276,15 +1239,6 @@ function sendMessage(){
   state.busy=true;sendBtn.disabled=true;
   if(window.__ghostAiMode==="voiceimg"&&window.__ghostDrawInChat&&/(ارسم|صوّر|صور|أنشئ صورة|انشئ صورة|اصنع صورة|ولّد صورة|ولد صورة)/.test(text)){
     window.__ghostDrawInChat(text).then(function(){finish("هاي صورتك 🎨 تگدر تنزّلها من الزر جوّه الصورة. تريد صورة ثانية؟ قل: ارسم…")},function(){finish("⚠️ خدمة الصور المجانية وصلت حدّها مؤقتاً (صورة كل ٤٥ ثانية تقريباً) — انتظر شوية وقل: ارسم… مرة ثانية.")});
-  }else if(window.__ghostAiMode==="gpt6"&&window.__ghostCallGPT6){
-    window.__ghostCallGPT6(conv,systemPrompt()).then(finish,function(err){finish("⚠️ "+err.message)});
-  }else if(window.__ghostKeyModel&&window.__ghostCallKeyModel){
-    window.__ghostCallKeyModel(conv,systemPrompt()).then(finish,function(err){finish("⚠️ "+err.message)});
-  }else if(state.apiKey){
-    callGemini(conv).then(finish,function(err){
-      var local=GhostBrain.reply(text,state);
-      finish("⚠️ ما گدرت أوصل لنموذج Gemini ("+err.message+"). هذا ردي الداخلي مؤقتاً:\n\n"+local);
-    });
   }else{
     callFreeAI(conv).then(finish,function(){
       var reply=GhostBrain.reply(text,state);
@@ -1304,7 +1258,6 @@ function systemPrompt(){
   if(state.cyber)p+=" وضع الأمن السيبراني الدفاعي مفعّل حالياً: ركّز على الحماية والدفاع.";
   if(window.__ghostAiMode==="pro")p+=" أنت الآن بوضع جوست برو 👑، النسخة الأقوى: فكّر خطوة بخطوة داخلياً قبل الجواب دون عرض تفكيرك، تحقق من الحسابات والحقائق، واعطِ إجابات أدق وأعمق وأطول عند الحاجة مع أمثلة عملية وخطوات واضحة، واربط جوابك بسياق المحادثة كله. بالبرمجة اكتب كوداً كاملاً شغالاً مع شرح مختصر. لا تطل بلا فائدة بالأسئلة البسيطة.";
   if(window.__ghostAiMode==="voiceimg")p+=" أنت الآن بوضع جوست صوت وصور المجاني: جاوب بجمل قصيرة واضحة تناسب السماع بصوت، وذكّر المستخدم عند المناسبة أنه يگدر يقول «ارسم…» حتى تولّد له صورة.";
-  if(window.__ghostAiMode==="gpt6")p+=" أنت الآن بوضع GPT-6 🚀: فكّر بعمق داخلياً، تحقق من الحقائق والحسابات، واعطِ إجابات دقيقة وكاملة مع كود شغال عند الحاجة.";
   if(state.customPrompt)p+=" تعليمات خاصة من المستخدم يجب الالتزام بها: "+state.customPrompt;
   return p;
 }
@@ -1316,22 +1269,18 @@ function callFreeAI(conv){
   }));
   function attempt(model){
     var payload={model:model,messages:msgs};
-    if(pro)payload.max_tokens=4096;
+    payload.max_tokens=pro?4096:3000;
     return fetch("https://ghost-server.gcsagn.workers.dev/chat",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify(payload)
     });
   }
-  var sel=window.__ghostFreeModel;if(sel)return attempt(sel).then(function(r){return r.ok?r:attempt("kilo-auto/free")},function(){return attempt("kilo-auto/free")}).then(function(res){return res.json().catch(function(){return{}}).then(function(data){var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();if(!res.ok||!t)throw new Error("free-ai");return t})});
-  return (pro?attempt("upstage/solar-mini-4-5-free").then(function(r){return r.ok?r:attempt("kilo-auto/free")},function(){return attempt("kilo-auto/free")}):attempt("kilo-auto/free")).then(function(res){
-    return res.json().catch(function(){return{}}).then(function(data){
-      var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
-      t=(t||"").trim();
-      if(!res.ok||!t)throw new Error("free-ai");
-      return t;
-    });
-  });
+  function parse(res){return res.json().catch(function(){return{}}).then(function(data){var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();if(!res.ok||!t)throw new Error("free-ai");return t})}
+  function chain(models){if(!models.length)return Promise.reject(new Error("free-ai"));return attempt(models[0]).then(parse).catch(function(){return chain(models.slice(1))})}
+  var sel=window.__ghostFreeModel;
+  var order=[];[sel,pro?"upstage/solar-mini-4-5-free":"", "kilo-auto/free","openrouter/free"].forEach(function(m){if(m&&order.indexOf(m)<0)order.push(m)});
+  return chain(order);
 }
 function callGemini(conv){
   var pro=window.__ghostAiMode==="pro";
@@ -1368,55 +1317,12 @@ function callGemini(conv){
   });
 }
 function aiStatus(msg,isErr){
-  var box=$("aiStatus");
+  var box=$("aiStatus");if(!box)return;
   box.textContent=msg;
   box.className="ai-status "+(isErr?"err":"on");
 }
-function refreshAiStatus(){
-  $("aiBadge").classList.toggle("on",!!state.apiKey);
-  $("modelSelect").value=state.model;
-  if(!$("modelSelect").value){state.model="gemini-3.5-flash-lite";$("modelSelect").value=state.model}
-  if(state.apiKey){
-    $("apiKeyInput").placeholder="المفتاح مفعّل لهذه الجلسة فقط ••••"+state.apiKey.slice(-4)+" — الصق مفتاحاً جديداً لاستبداله";
-    aiStatus("✦ الذكاء الحقيقي مفعّل بنموذج "+state.model+" لهذه الجلسة فقط. ردود Ghost تجيك من Gemini مباشرة، والمفتاح ما ينحفظ — راح تحتاج تلصقه من جديد من تفتح الموقع مرة ثانية.",false);
-  }else{
-    $("apiKeyInput").placeholder="الصق مفتاح Gemini هنا…";
-    aiStatus("الذكاء المجاني شغّال بدون مفتاح، فالناس تگدر تجرب Ghost مباشرة. وإذا عندك مفتاح Gemini الصقه هنا حتى يرد عليك نموذج Gemini الأقوى. تذكّر: المفتاح ما ينحفظ، فلازم تلصقه من جديد كل مرة تفتح الموقع.",false);
-  }
-}
-$("aiBadge").addEventListener("click",function(){showView("settings")});
-$("saveKeyBtn").addEventListener("click",function(){
-  var key=$("apiKeyInput").value.trim();
-  if(key){
-    if(key.length<20){aiStatus("هذا المفتاح يبدو قصيراً وغير مكتمل. انسخ المفتاح كاملاً من Google AI Studio والصقه هنا.",true);return}
-    state.apiKey=key;
-    $("apiKeyInput").value="";
-  }
-  if(!state.apiKey){aiStatus("الصق مفتاح Gemini أولاً، وبعدها اضغط تفعيل الذكاء الحقيقي لهذه الجلسة.",true);$("apiKeyInput").focus();return}
-  state.model=$("modelSelect").value;
-  refreshAiStatus();
-  toast("تم تفعيل الذكاء الحقيقي ✦");
-});
-$("removeKeyBtn").addEventListener("click",function(){
-  state.apiKey="";
-  $("apiKeyInput").value="";
-  refreshAiStatus();
-  toast("انشال المفتاح من هذه الجلسة");
-});
-$("testKeyBtn").addEventListener("click",function(){
-  var key=$("apiKeyInput").value.trim()||state.apiKey;
-  if(!key){aiStatus("الصق المفتاح أولاً حتى أختبر الاتصال.",true);return}
-  var prevKey=state.apiKey,prevModel=state.model;
-  state.apiKey=key;state.model=$("modelSelect").value;
-  aiStatus("جاري اختبار الاتصال بنموذج "+state.model+"…",false);
-  callGemini({messages:[{role:"user",text:"قل كلمة واحدة فقط: تمام"}]}).then(function(){
-    aiStatus("✅ الاتصال ناجح! المفتاح شغّال. اضغط «تفعيل الذكاء الحقيقي لهذه الجلسة» حتى يشتغل بهذه الجلسة فقط.",false);
-    state.apiKey=prevKey;state.model=prevModel;
-  },function(err){
-    aiStatus("❌ فشل الاتصال: "+err.message,true);
-    state.apiKey=prevKey;state.model=prevModel;
-  });
-});
+function refreshAiStatus(){var b=$("aiBadge");if(b)b.classList.add("on")}
+$("aiBadge").addEventListener("click",function(){showView("models")});
 refreshAiStatus();
 
 /* ---------- وضع الأمن السيبراني الدفاعي ---------- */
@@ -2875,20 +2781,20 @@ if(msgs&&input){
 (function(){
   function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp)return "free";return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
   var saved="normal";
-  try{saved=["pro","gpt6","voiceimg"].indexOf(localStorage.getItem("ghostAiMode"))>=0?localStorage.getItem("ghostAiMode"):"normal"}catch(e){}
+  try{saved=["pro","voiceimg"].indexOf(localStorage.getItem("ghostAiMode"))>=0?localStorage.getItem("ghostAiMode"):"normal"}catch(e){}
   if(saved==="pro"&&plan()==="free")saved="normal";
   window.__ghostAiMode=saved;
   var zone=document.querySelector(".composer-inner"),composer=document.querySelector(".composer");
   if(!zone||!composer)return;
   var bar=document.createElement("div");bar.id="aiModeToggle";
-  bar.innerHTML='<button type="button" data-mode="normal">👻 جوست<small>المجاني السريع</small></button><button type="button" data-mode="pro">👑 جوست برو<small>الأقوى والأذكى</small></button><button type="button" data-mode="gpt6">🚀 GPT-6<small>بمفتاحك المدفوع</small></button><button type="button" data-mode="voiceimg">🎙️🖼️ صوت وصور<small>مجاني — احچي وارسم</small></button>';
+  bar.innerHTML='<button type="button" data-mode="normal">👻 جوست<small>المجاني السريع</small></button><button type="button" data-mode="pro">👑 جوست برو<small>الأقوى والأذكى</small></button><button type="button" data-mode="voiceimg">🎙️🖼️ صوت وصور<small>مجاني — احچي وارسم</small></button>';
   zone.insertBefore(bar,composer);
   function paint(){
     bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-mode")===window.__ghostAiMode)});
     var pill=document.querySelector("#modelPill small");
-    if(pill)pill.textContent=window.__ghostAiMode==="pro"?"جوست برو 👑":window.__ghostAiMode==="gpt6"?"GPT-6 🚀":window.__ghostAiMode==="voiceimg"?"جوست صوت وصور 🎙️🖼️":"المساعد الذكي";
+    if(pill)pill.textContent=window.__ghostAiMode==="pro"?"جوست برو 👑":window.__ghostAiMode==="voiceimg"?"جوست صوت وصور 🎙️🖼️":"المساعد الذكي";
     var inp=document.getElementById("composerInput");
-    if(inp)inp.placeholder=window.__ghostAiMode==="pro"?"اسأل جوست برو 👑 أي شي صعب…":window.__ghostAiMode==="gpt6"?"اسأل GPT-6 🚀 أي شي…":window.__ghostAiMode==="voiceimg"?"احچي وياي، أو قل: ارسم… 🎨":"اسأل Ghost أي شي…";
+    if(inp)inp.placeholder=window.__ghostAiMode==="pro"?"اسأل جوست برو 👑 أي شي صعب…":window.__ghostAiMode==="voiceimg"?"احچي وياي، أو قل: ارسم… 🎨":"اسأل Ghost أي شي…";
   }
   function note(msg){
     var t=document.getElementById("ghostModeToast");
@@ -2906,51 +2812,10 @@ if(msgs&&input){
       window.__ghostAiMode=mode;
       try{localStorage.setItem("ghostAiMode",mode)}catch(e){}
       paint();
-      if(mode==="gpt6"&&!window.__ghostGpt6Key){
-        note("GPT-6 🚀 يحتاج مفتاح OpenAI أو Kilo مدفوعاً — الصقه بالإعدادات حتى يشتغل");
-        var snav=document.querySelector('.nav-item[data-view="settings"]');if(snav)snav.click();
-        var gi=document.getElementById("gpt6KeyInput");if(gi)setTimeout(function(){gi.focus()},350);
-      }else note(mode==="pro"?"تم تفعيل جوست برو 👑 ذكاء أقوى وسياق أطول":mode==="gpt6"?"تم تفعيل GPT-6 🚀":mode==="voiceimg"?"جوست صوت وصور 🎙️🖼️ مجاني: اضغط 📞 للمكالمة، أو قل ارسم… للصور":"رجعت لوضع جوست العادي 👻");
+      note(mode==="pro"?"تم تفعيل جوست برو 👑 ذكاء أقوى وسياق أطول":mode==="voiceimg"?"جوست صوت وصور 🎙️🖼️ مجاني: اضغط 📞 للمكالمة، أو قل ارسم… للصور":"رجعت لوضع جوست العادي 👻");
     });
   });
   paint();
-})();
-</script>
-<script>
-/* ---------- GPT-6 🚀 بمفتاح الزائر (جلسة فقط) ---------- */
-(function(){
-  window.__ghostGpt6Key="";
-  var inp=document.getElementById("gpt6KeyInput"),st=document.getElementById("gpt6Status");
-  function status(m,err){if(st){st.textContent=m;st.className="ai-status "+(err?"err":"on")}}
-  var save=document.getElementById("gpt6SaveBtn"),rem=document.getElementById("gpt6RemoveBtn");
-  if(save)save.addEventListener("click",function(){
-    var k=inp?inp.value.trim():"";
-    if(k.length<20){status("الصق مفتاح OpenAI أو Kilo كاملاً أولاً — GPT-6 يحتاج مفتاحاً مدفوعاً برصيد.",true);if(inp)inp.focus();return}
-    window.__ghostGpt6Key=k;if(inp){inp.value="";inp.placeholder="المفتاح مفعّل لهذه الجلسة فقط ••••"+k.slice(-4)}
-    status("✅ GPT-6 🚀 مفعّل لهذه الجلسة فقط عبر "+(k.indexOf("sk-")===0?"OpenAI (gpt-6-sol)":"Kilo (openai/gpt-6-sol)")+". المفتاح ما ينحفظ وينمسح عند تحديث الصفحة.",false);
-  });
-  if(rem)rem.addEventListener("click",function(){window.__ghostGpt6Key="";if(inp){inp.value="";inp.placeholder="الصق مفتاح OpenAI أو Kilo هنا…"}status("انشال مفتاح GPT-6 من هذه الجلسة.",false)});
-  window.__ghostCallGPT6=function(conv,sys){
-    var key=window.__ghostGpt6Key;
-    if(!key)return Promise.reject(new Error("GPT-6 🚀 يحتاج مفتاح OpenAI أو Kilo مدفوعاً. روح لقسم «الإعدادات والذكاء الحقيقي» والصق مفتاحك بنفسك، أو ارجع لوضع جوست المجاني."));
-    var openai=key.indexOf("sk-")===0;
-    var msgs=[{role:"system",content:sys}].concat(conv.messages.slice(-40).map(function(m){return{role:m.role==="user"?"user":"assistant",content:m.text}}));
-    var payload={model:openai?"gpt-6-sol":"openai/gpt-6-sol",messages:msgs};
-    if(openai)payload.max_completion_tokens=8192;else payload.max_tokens=8192;
-    return fetch(openai?"https://api.openai.com/v1/chat/completions":"https://api.kilo.ai/api/gateway/chat/completions",{
-      method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify(payload)
-    }).then(function(res){return res.json().catch(function(){return{}}).then(function(data){
-      var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
-      t=(t||"").trim();
-      if(!res.ok||!t){
-        var m=(data.error&&data.error.message)||("خطأ "+res.status);
-        if(res.status===401||res.status===403)m="المفتاح مرفوض ("+res.status+") — تأكد أنه مفتاح "+(openai?"OpenAI":"Kilo")+" صحيح وبيه رصيد، لأن GPT-6 مدفوع.";
-        else if(res.status===402||res.status===429)m="ما كو رصيد كافٍ أو انتهت حدود المفتاح ("+res.status+") — GPT-6 يحتاج مفتاحاً مدفوعاً برصيد.";
-        throw new Error(m);
-      }
-      return t;
-    })},function(){throw new Error("تعذّر الوصول إلى "+(openai?"OpenAI":"Kilo")+" — تأكد من النت وجرّب مرة ثانية.")});
-  };
 })();
 </script>
 <script>
@@ -2987,60 +2852,40 @@ if(msgs&&input){
 
 <style>.model-card{border:1.5px solid var(--border2,#ddd);border-radius:18px;padding:16px;background:var(--surface,#fff)}.model-card.on{border-color:#D92B2B;box-shadow:0 8px 22px rgba(217,43,43,.25)}.model-card h3{margin:0 0 4px}.model-card .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e8f7ee;color:#137333}.model-card .tag.key{background:#fff3e0;color:#b26a00}.model-card button{margin-top:10px;width:100%;padding:10px;border:0;border-radius:12px;background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;font-weight:700;cursor:pointer}</style>
 <script>
-/* ---------- مكتبة النماذج 🧠 ---------- */
+/* ---------- مكتبة النماذج 🧠 كلها جاهزة بدون مفتاح ---------- */
 (function(){
   var MODELS=[
-   {id:"auto",name:"Ghost Auto",co:"Kilo",free:"kilo-auto/free",desc:"تدوير تلقائي بين النماذج المجانية المتاحة."},
-   {id:"solar",name:"Solar Mini 4.5",co:"Upstage",free:"upstage/solar-mini-4-5-free",desc:"مجاني سريع وقوي، سياق طويل."},
-   {id:"nemotron",name:"Nemotron 3.5 Super",co:"NVIDIA",free:"nvidia/nemotron-3.5-super-vl:free",desc:"مجاني من NVIDIA، تفكير عميق."},
-   {id:"orfree",name:"OpenRouter Free",co:"OpenRouter",free:"openrouter/free",desc:"راوتر مجاني يختار نموذجاً متاحاً."},
-   {id:"gpt6",name:"GPT-6 Sol",co:"OpenAI",key:"openai/gpt-6-sol",desc:"الأقوى من OpenAI — بمفتاحك المدفوع."},
-   {id:"claude",name:"Claude Opus 5.5",co:"Anthropic",key:"anthropic/claude-opus-5.5",desc:"كلود الشهير — بمفتاح Kilo أو Anthropic."},
-   {id:"gemini",name:"Gemini",co:"Google",gemini:true,desc:"بمفتاح Gemini من الإعدادات (موجود أصلاً)."},
-   {id:"llama",name:"Llama 4 Maverick",co:"Meta",key:"meta-llama/llama-4-maverick",desc:"لاما مفتوح المصدر — بمفتاح Kilo."},
-   {id:"deepseek",name:"DeepSeek V4.1",co:"DeepSeek",key:"deepseek/deepseek-v4.1-flash",desc:"ديب سيك القوي بالبرمجة — بمفتاح Kilo."},
-   {id:"qwen",name:"Qwen4 Max",co:"Alibaba",key:"qwen/qwen4-max",desc:"كوين متعدد اللغات — بمفتاح Kilo."},
-   {id:"mistral",name:"Mistral Large 4",co:"Mistral AI",key:"mistralai/mistral-large-4-0",desc:"ميسترال الأوروبي — بمفتاح Kilo."}
+   {id:"auto",name:"Ghost Auto",co:"Kilo",free:"kilo-auto/free",desc:"تدوير تلقائي بين النماذج المجانية المتاحة — جاهز فوراً."},
+   {id:"solar",name:"Solar Mini 4.5",co:"Upstage",free:"upstage/solar-mini-4-5-free",desc:"سريع وقوي بسياق طويل — جاهز فوراً."},
+   {id:"nemotron",name:"Nemotron 3.5 Super",co:"NVIDIA",free:"nvidia/nemotron-3.5-super-vl:free",desc:"تفكير عميق من NVIDIA — جاهز فوراً."},
+   {id:"lightning",name:"Nemotron Lightning",co:"NVIDIA",free:"nvidia/nemotron-3.5-lightning:free",desc:"ردود سريعة خفيفة — جاهز فوراً."},
+   {id:"liquid",name:"Liquid LFM 3",co:"Liquid AI",free:"liquid/lfm-3-1.7b:free",desc:"نموذج خفيف وسريع — جاهز فوراً."},
+   {id:"glyph",name:"Glyph",co:"Stealth",free:"stealth/glyph-cluster",desc:"نموذج ذكي للأسئلة العامة — جاهز فوراً."},
+   {id:"orfree",name:"OpenRouter Free",co:"OpenRouter",free:"openrouter/free",desc:"راوتر مجاني يختار نموذجاً متاحاً — جاهز فوراً."}
   ];
-  window.__ghostFreeModel="";window.__ghostKeyModel=null;window.__ghostModelKey="";
+  window.__ghostFreeModel="";window.__ghostSelectedModel="auto";
+  try{var sv=localStorage.getItem("ghostFreeModelId");var found=MODELS.filter(function(m){return m.id===sv})[0];if(found){window.__ghostSelectedModel=found.id;window.__ghostFreeModel=found.free==="kilo-auto/free"?"":found.free}}catch(e){}
   var grid=document.getElementById("modelsGrid");if(!grid)return;
   function note(m){var t=document.getElementById("ghostModeToast");if(!t){t=document.createElement("div");t.id="ghostModeToast";t.style.cssText="position:fixed;bottom:18px;inset-inline:18px;z-index:9999;background:#1c1c1c;color:#fff;padding:13px 16px;border-radius:16px;text-align:center";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},4200)}
-  function paint(){grid.querySelectorAll(".model-card").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-id")===window.__ghostSelectedModel)})}
+  function paint(){grid.querySelectorAll(".model-card").forEach(function(c){var on=c.getAttribute("data-id")===window.__ghostSelectedModel;c.classList.toggle("on",on);var b=c.querySelector("button");if(b)b.textContent=on?"✅ النموذج المفعّل":"تفعيل النموذج — جاهز"})}
   MODELS.forEach(function(m){
     var card=document.createElement("div");card.className="model-card";card.setAttribute("data-id",m.id);
     var h=document.createElement("h3");h.textContent=m.name;card.appendChild(h);
     var co=document.createElement("div");co.textContent=m.co;card.appendChild(co);
-    var tag=document.createElement("span");tag.className="tag"+(m.free?"":" key");tag.textContent=m.free?"مجاني ✅":"بمفتاحك 🔑";card.appendChild(tag);
+    var tag=document.createElement("span");tag.className="tag";tag.textContent="جاهز بدون مفتاح ✅";card.appendChild(tag);
     var d=document.createElement("p");d.textContent=m.desc;card.appendChild(d);
-    var b=document.createElement("button");b.type="button";b.textContent="تفعيل النموذج";
+    var b=document.createElement("button");b.type="button";
     b.addEventListener("click",function(){
       window.__ghostSelectedModel=m.id;
-      if(m.free){window.__ghostFreeModel=m.free==="kilo-auto/free"?"":m.free;window.__ghostKeyModel=null;note("تم تفعيل "+m.name+" المجاني ✅ احچي وياه هسه من المحادثة أو المكالمة 📞")}
-      else if(m.gemini){window.__ghostFreeModel="";window.__ghostKeyModel=null;var n=document.querySelector('.nav-item[data-view="settings"]');if(n)n.click();note("الصق مفتاح Gemini بالإعدادات حتى يشتغل")}
-      else{
-        window.__ghostFreeModel="";window.__ghostKeyModel=m;
-        var box=document.getElementById("modelsKeyBox");box.innerHTML="";
-        var inp=document.createElement("input");inp.type="password";inp.id="modelsKeyInput";inp.placeholder="الصق مفتاح Kilo هنا حتى يشتغل "+m.name+"…";inp.style.cssText="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ccc";
-        var save=document.createElement("button");save.type="button";save.textContent="تفعيل "+m.name+" لهذه الجلسة";save.style.cssText="margin-top:8px;width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;font-weight:700;cursor:pointer";
-        save.addEventListener("click",function(){var k=inp.value.trim();if(k.length<20){note("الصق مفتاحاً كاملاً أولاً");return}window.__ghostModelKey=k;inp.value="";inp.placeholder="المفتاح مفعّل لهذه الجلسة فقط ••••"+k.slice(-4);note("تم تفعيل "+m.name+" ✅ المفتاح ما ينحفظ")});
-        box.appendChild(inp);box.appendChild(save);inp.focus();
-        note(m.name+" يحتاج مفتاحك المدفوع — الصقه جوّه");
-      }
+      window.__ghostFreeModel=m.free==="kilo-auto/free"?"":m.free;
+      try{localStorage.setItem("ghostFreeModelId",m.id)}catch(e){}
       paint();
       var pill=document.querySelector("#modelPill small");if(pill)pill.textContent=m.name;
+      note("تم تفعيل "+m.name+" ✅ جاهز بدون مفتاح — احچي وياه هسه من المحادثة أو المكالمة 📞");
     });
     card.appendChild(b);grid.appendChild(card);
   });
-  window.__ghostCallKeyModel=function(conv,sys){
-    var m=window.__ghostKeyModel,key=window.__ghostModelKey;
-    if(!m||!key)return Promise.reject(new Error("هذا النموذج يحتاج مفتاحك — روح لمكتبة النماذج 🧠 والصق مفتاح Kilo، أو اختر نموذجاً مجانياً."));
-    var msgs=[{role:"system",content:sys}].concat(conv.messages.slice(-40).map(function(x){return{role:x.role==="user"?"user":"assistant",content:x.text}}));
-    return fetch("https://api.kilo.ai/api/gateway/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:m.key,messages:msgs,max_tokens:8192})})
-    .then(function(res){return res.json().catch(function(){return{}}).then(function(data){
-      var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();
-      if(!res.ok||!t)throw new Error((data.error&&data.error.message)||("خطأ "+res.status+" — تأكد من المفتاح والرصيد"));
-      return t;})},function(){throw new Error("تعذّر الوصول إلى Kilo — تأكد من النت")});
-  };
+  paint();
 })();
 </script>
 </body>
