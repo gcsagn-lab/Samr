@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://generativelanguage.googleapis.com https://api.kilo.ai https://accounts.google.com; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://generativelanguage.googleapis.com https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
@@ -1148,7 +1148,7 @@ function callFreeAI(conv){
   var msgs=[{role:"system",content:systemPrompt()}].concat(conv.messages.slice(-10).map(function(m){
     return {role:m.role==="user"?"user":"assistant",content:m.text};
   }));
-  return fetch("https://api.kilo.ai/api/gateway/chat/completions",{
+  return fetch("https://ghost-server.gcsagn.workers.dev/chat",{
     method:"POST",
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify({model:"kilo-auto/free",messages:msgs})
@@ -2144,6 +2144,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
   async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
   $("actBtn").addEventListener("click",async function(){
     var code=$("actCode").value.trim().toUpperCase();if(!code)return;
+    try{var sr=await fetch("https://ghost-server.gcsagn.workers.dev/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})});var sd=await sr.json();if(sd.ok){localStorage.setItem("ghostPlan",sd.plan);$("actHint").textContent=sd.plan==="leg"?"🎉 تم تفعيل الأسطوري 👑 من السيرفر":"🎉 تم تفعيل المحترف 🔥 من السيرفر";paint();toast("تم تفعيل اشتراكك 🎉");return}}catch(e){}
     var h=await sha(code);
     if(HASHES.leg.includes(h)){localStorage.setItem("ghostPlan","leg");$("actHint").textContent="🎉 تم تفعيل الأسطوري 👑 استمتع بكل المميزات"}
     else if(HASHES.pro.includes(h)){if(plan()!=="leg")localStorage.setItem("ghostPlan","pro");$("actHint").textContent="🎉 تم تفعيل المحترف 🔥"}
