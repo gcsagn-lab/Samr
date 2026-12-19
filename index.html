@@ -524,6 +524,34 @@ html[data-theme="light"]{--bg:#FAF9F5;--sidebar:#F0EEE6;--surface:#FFFFFF;--surf
               <button class="btn-copy" id="ucCopy" type="button">نسخ النتيجة</button>
             </div>
           </div>
+                  <div class="settings-box">
+            <h3>🎨 توليد صور بالذكاء الاصطناعي</h3>
+            <p>اكتب وصف الصورة (يفضّل بالإنجليزي لنتيجة أحلى) واضغط توليد، وتطلع لك صورة جاهزة تنزّلها. التوليد ياخذ ثواني.</p>
+            <input id="imgPrompt" type="text" placeholder="مثال: a cute ghost over Baghdad at night, neon red" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
+            <button class="primary-btn" id="imgGen" type="button">ولّد الصورة ✨</button>
+            <p id="imgStatus" style="margin:10px 0 0"></p>
+            <img id="imgOut" alt="الصورة المولدة" style="display:none;width:100%;border-radius:16px;margin-top:12px">
+            <a id="imgDl" class="btn-copy" style="display:none;margin-top:10px;text-align:center" download="ghost-image.jpg" target="_blank" rel="noopener">تنزيل الصورة ⬇️</a>
+          </div>
+
+          <div class="settings-box">
+            <h3>📱 مولّد QR</h3>
+            <p>حوّل أي رابط أو نص أو رقم واتساب إلى رمز QR جاهز للطباعة والمشاركة.</p>
+            <input id="qrText" type="text" placeholder="مثال: https://t.me/Cresllmoh" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
+            <button class="primary-btn" id="qrGen" type="button">اصنع QR</button>
+            <div style="text-align:center"><img id="qrOut" alt="رمز QR" style="display:none;width:220px;height:220px;border-radius:16px;margin-top:12px;background:#fff;padding:8px"></div>
+          </div>
+
+          <div class="settings-box">
+            <h3>🧠 تلخيص وترجمة بالذكاء</h3>
+            <p>الصق أي نص طويل وGhost يلخّصه لك بنقاط، أو يترجمه بين العربية والإنجليزية.</p>
+            <textarea id="sumText" rows="4" placeholder="الصق النص هنا…" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="primary-btn" id="sumBtn" type="button">لخّص 📝</button>
+              <button class="btn-copy" id="trBtn" type="button">ترجم 🌍</button>
+            </div>
+            <div id="sumOut" style="white-space:pre-wrap;margin-top:12px;line-height:1.9"></div>
+          </div>
         </section>
 
         <!-- برومبت مخصص -->
@@ -1945,6 +1973,29 @@ return{
   reset:function(){mem=freshMem()}
 };
 })();
+
+$("imgGen").addEventListener("click",()=>{
+  const q=$("imgPrompt").value.trim(); if(!q){$("imgStatus").textContent="اكتب وصف الصورة أولاً";return}
+  const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(q)+"?width=1024&height=1024&nologo=true&seed="+Math.floor(Math.random()*99999);
+  $("imgStatus").textContent="جاري التوليد… انتظر ثواني ⏳";$("imgOut").style.display="none";$("imgDl").style.display="none";
+  const im=new Image();
+  im.onload=()=>{$("imgOut").src=url;$("imgOut").style.display="block";$("imgDl").href=url;$("imgDl").style.display="block";$("imgStatus").textContent="تم ✅ إذا ما عجبتك اضغط توليد مرة ثانية تطلع نسخة جديدة"};
+  im.onerror=()=>{$("imgStatus").textContent="الخدمة مشغولة هسه، جرّب بعد دقيقة"};
+  im.src=url;
+});
+$("qrGen").addEventListener("click",()=>{
+  const t=$("qrText").value.trim(); if(!t)return;
+  $("qrOut").src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&data="+encodeURIComponent(t);
+  $("qrOut").style.display="inline-block";
+});
+async function aiTool(prompt){
+  const t=$("sumText").value.trim(); if(!t){$("sumOut").textContent="الصق النص أولاً";return}
+  $("sumOut").textContent="Ghost يفكّر… ⏳";
+  try{const r=await callFreeAI([{role:"user",content:prompt+"\n\n"+t}]);$("sumOut").textContent=r||"ما وصل رد، جرّب مرة ثانية"}
+  catch(e){$("sumOut").textContent="صار خطأ، جرّب مرة ثانية"}
+}
+$("sumBtn").addEventListener("click",()=>aiTool("لخّص النص التالي بالعربية بنقاط واضحة ومختصرة:"));
+$("trBtn").addEventListener("click",()=>aiTool("ترجم النص التالي: إذا كان عربياً ترجمه للإنجليزية، وإذا كان إنجليزياً ترجمه للعربية. اعطِ الترجمة فقط:"));
 </script>
 </body>
 </html>
