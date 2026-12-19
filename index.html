@@ -718,6 +718,25 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),tran
             </div>
             <div id="sumOut" style="white-space:pre-wrap;margin-top:12px;line-height:1.9"></div>
           </div>
+          <div class="settings-box" id="focusTimerBox">
+            <h3>⏱️ مؤقّت تركيز Ghost — بومودورو</h3>
+            <p>ركّز على شغلك أو دراستك بجلسات قصيرة: اختر المدة واضغط ابدأ، ومن تخلص الجلسة يرنّ تنبيه ويهتز جهازك. المؤقّت يشتغل <b>محلياً بجهازك فقط</b>.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" role="group" aria-label="مدة جلسة التركيز">
+              <button class="btn-copy focus-preset" type="button" data-min="5">٥ دقائق</button>
+              <button class="btn-copy focus-preset" type="button" data-min="15">١٥ دقيقة</button>
+              <button class="btn-copy focus-preset" type="button" data-min="25">٢٥ دقيقة</button>
+              <button class="btn-copy focus-preset" type="button" data-min="45">٤٥ دقيقة</button>
+            </div>
+            <div id="focusClock" dir="ltr" aria-live="polite" style="font-size:52px;font-weight:900;text-align:center;letter-spacing:2px;line-height:1.2">25:00</div>
+            <div style="height:10px;border-radius:999px;background:var(--border);overflow:hidden;margin:12px 0"><i id="focusBar" style="display:block;height:100%;width:0%;background:linear-gradient(135deg,#D92B2B,#FF5A3C);transition:width .5s linear"></i></div>
+            <p id="focusStatus" style="text-align:center;margin:0 0 12px">جاهز؟ اختر المدة واضغط ابدأ التركيز 🎯</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+              <button class="primary-btn" id="focusStart" type="button" style="flex:none;padding-inline:26px">▶️ ابدأ التركيز</button>
+              <button class="btn-copy" id="focusPause" type="button">⏸️ إيقاف مؤقت</button>
+              <button class="btn-copy" id="focusReset" type="button">🔄 تصفير</button>
+            </div>
+            <p id="focusDone" style="text-align:center;margin:12px 0 0;font-weight:700"></p>
+          </div>
         </section>
 
         <!-- برومبت مخصص -->
@@ -831,6 +850,8 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,90,60,.14),tran
         <section class="panel" id="whatsnewView" aria-label="جديد في جوست">
 <h2>✨ جديد في جوست</h2>
 <p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
+<div class="news-item"><b>👑 جوست برو — ذكاء ثانٍ أقوى</b><p>بدّل يم صندوق الكتابة بين «جوست» المجاني و«جوست برو» الأقوى بسياق أطول وإجابات أعمق، للمشتركين محترف وأسطوري، ويشتغل بالمكالمة الصوتية أيضاً.</p></div>
+<div class="news-item"><b>⏱️ مؤقّت تركيز Ghost — بومودورو</b><p>جلسات تركيز ٥ إلى ٤٥ دقيقة بشريط تقدّم وتنبيه صوتي، تلگاها بقسم «أدوات جوست».</p></div>
 <div class="news-item"><b>🎨 واجهة احترافية جديدة</b><p>هوية حمراء متدرجة، بطاقات أقسام بالشاشة الرئيسية، شريط جانبي مرتب بمجموعات، وحركات سلسة.</p></div>
 <div class="news-item"><b>🔎 بحث سريع واختصارات</b><p>اضغط زر «بحث سريع» أو Ctrl+K للوصول لأي قسم فوراً، وCtrl+Shift+N لمحادثة جديدة.</p></div>
 <div class="news-item"><b>📡 IPTV وقارئ M3U</b><p>قنوات عربية مجانية قانونية، وقارئ ملفات M3U يشتغل من جهازك بدون رفع.</p></div>
@@ -1257,19 +1278,26 @@ function systemPrompt(){
     "استخدم تنسيق ماركداون خفيف عند الحاجة (عناوين عريضة ونقاط وكود). "+
     "بمواضيع الأمن السيبراني: ساعد دفاعياً فقط (تأمين الحسابات وكشف التصيد والاسترداد)، وارفض أي طلب لاختراق حسابات الآخرين أو سرقة بياناتهم.";
   if(state.cyber)p+=" وضع الأمن السيبراني الدفاعي مفعّل حالياً: ركّز على الحماية والدفاع.";
+  if(window.__ghostAiMode==="pro")p+=" أنت الآن بوضع جوست برو 👑، النسخة الأقوى: فكّر خطوة بخطوة داخلياً قبل الجواب دون عرض تفكيرك، تحقق من الحسابات والحقائق، واعطِ إجابات أدق وأعمق وأطول عند الحاجة مع أمثلة عملية وخطوات واضحة، واربط جوابك بسياق المحادثة كله. بالبرمجة اكتب كوداً كاملاً شغالاً مع شرح مختصر. لا تطل بلا فائدة بالأسئلة البسيطة.";
   if(state.customPrompt)p+=" تعليمات خاصة من المستخدم يجب الالتزام بها: "+state.customPrompt;
   return p;
 }
 
 function callFreeAI(conv){
-  var msgs=[{role:"system",content:systemPrompt()}].concat(conv.messages.slice(-10).map(function(m){
+  var pro=window.__ghostAiMode==="pro";
+  var msgs=[{role:"system",content:systemPrompt()}].concat(conv.messages.slice(pro?-30:-10).map(function(m){
     return {role:m.role==="user"?"user":"assistant",content:m.text};
   }));
-  return fetch("https://ghost-server.gcsagn.workers.dev/chat",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({model:"kilo-auto/free",messages:msgs})
-  }).then(function(res){
+  function attempt(model){
+    var payload={model:model,messages:msgs};
+    if(pro)payload.max_tokens=4096;
+    return fetch("https://ghost-server.gcsagn.workers.dev/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+  }
+  return (pro?attempt("upstage/solar-mini-4-5-free").then(function(r){return r.ok?r:attempt("kilo-auto/free")},function(){return attempt("kilo-auto/free")}):attempt("kilo-auto/free")).then(function(res){
     return res.json().catch(function(){return{}}).then(function(data){
       var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
       t=(t||"").trim();
@@ -1279,19 +1307,23 @@ function callFreeAI(conv){
   });
 }
 function callGemini(conv){
-  var history=conv.messages.slice(-20).map(function(m){
+  var pro=window.__ghostAiMode==="pro";
+  var history=conv.messages.slice(pro?-40:-20).map(function(m){
     return {role:m.role==="user"?"user":"model",parts:[{text:m.text}]};
   });
-  return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
-      encodeURIComponent(state.model)+":generateContent",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","x-goog-api-key":state.apiKey},
-    body:JSON.stringify({
-      systemInstruction:{parts:[{text:systemPrompt()}]},
-      contents:history,
-      generationConfig:{temperature:0.8,maxOutputTokens:2048}
-    })
-  }).then(function(res){
+  function attempt(model){
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
+        encodeURIComponent(model)+":generateContent",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":state.apiKey},
+      body:JSON.stringify({
+        systemInstruction:{parts:[{text:systemPrompt()}]},
+        contents:history,
+        generationConfig:{temperature:pro?0.7:0.8,maxOutputTokens:pro?8192:2048}
+      })
+    });
+  }
+  return (pro&&state.model!=="gemini-4-hydrogen"?attempt("gemini-4-hydrogen").then(function(r){return r.ok?r:attempt(state.model)},function(){return attempt(state.model)}):attempt(state.model)).then(function(res){
     return res.json().catch(function(){return{}}).then(function(data){
       if(!res.ok){
         var msg=(data.error&&data.error.message)||("خطأ "+res.status);
@@ -2769,6 +2801,88 @@ if(msgs&&input){
     if(muted){try{if(rec)rec.abort();}catch(e){}setWave(false);setStatus("🔇 أنت مكتوم");}
     else if(active&&!speaking)listen();
   });
+})();
+</script>
+<script>
+/* ---------- مؤقّت تركيز Ghost (بومودورو، محلي فقط) ---------- */
+(function(){
+  var clock=document.getElementById("focusClock"); if(!clock) return;
+  var bar=document.getElementById("focusBar"),status=document.getElementById("focusStatus"),done=document.getElementById("focusDone");
+  var total=25*60,left=total,timer=null,endAt=0,sessions=0;
+  function fmt(sec){sec=Math.max(0,Math.ceil(sec));return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
+  function draw(){clock.textContent=fmt(left);bar.style.width=(total?((total-left)/total*100):0)+"%";}
+  function beep(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ctx=new C();[0,0.35,0.7].forEach(function(t){var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(0.18,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.3);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.32);});}catch(e){}}
+  function finish(){clearInterval(timer);timer=null;left=0;draw();sessions++;beep();if(navigator.vibrate)navigator.vibrate([200,100,200]);
+    status.textContent="🎉 خلصت جلسة التركيز! خذ استراحة قصيرة وارجع أقوى.";
+    done.textContent="جلسات التركيز المكتملة بهذه الزيارة: "+sessions+" ✅";
+    document.getElementById("focusStart").textContent="▶️ ابدأ التركيز";}
+  function tick(){left=(endAt-Date.now())/1000;if(left<=0){finish();}else{draw();}}
+  document.querySelectorAll(".focus-preset").forEach(function(b){b.addEventListener("click",function(){
+    clearInterval(timer);timer=null;total=parseInt(b.getAttribute("data-min"),10)*60;left=total;draw();
+    status.textContent="جاهز؟ جلسة "+b.textContent.trim()+" — اضغط ابدأ التركيز 🎯";
+    document.getElementById("focusStart").textContent="▶️ ابدأ التركيز";});});
+  document.getElementById("focusStart").addEventListener("click",function(){
+    if(timer)return; if(left<=0)left=total;
+    endAt=Date.now()+left*1000;timer=setInterval(tick,250);tick();
+    status.textContent="🎯 جاري التركيز… خلّي الموبايل بعيد وركّز بشغلك.";
+    this.textContent="⏳ جاري التركيز…";});
+  document.getElementById("focusPause").addEventListener("click",function(){
+    if(!timer)return;left=Math.max(0,(endAt-Date.now())/1000);clearInterval(timer);timer=null;draw();
+    status.textContent="⏸️ متوقف مؤقتاً عند "+fmt(left)+" — اضغط ابدأ حتى تكمل.";
+    document.getElementById("focusStart").textContent="▶️ أكمل التركيز";});
+  document.getElementById("focusReset").addEventListener("click",function(){
+    clearInterval(timer);timer=null;left=total;draw();
+    status.textContent="جاهز؟ اختر المدة واضغط ابدأ التركيز 🎯";
+    document.getElementById("focusStart").textContent="▶️ ابدأ التركيز";});
+  draw();
+})();
+</script>
+<style>
+#aiModeToggle{display:flex;gap:8px;justify-content:center;margin:0 auto 10px;max-width:760px}
+#aiModeToggle button{flex:1;max-width:240px;border:1.5px solid var(--border2,#ddd);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s}
+#aiModeToggle button.on{background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(217,43,43,.30)}
+#aiModeToggle button small{display:block;font-size:11.5px;font-weight:500;opacity:.85}
+</style>
+<script>
+/* ---------- وضعا الذكاء: جوست / جوست برو 👑 ---------- */
+(function(){
+  function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp)return "free";return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
+  var saved="normal";
+  try{saved=localStorage.getItem("ghostAiMode")==="pro"?"pro":"normal"}catch(e){}
+  if(saved==="pro"&&plan()==="free")saved="normal";
+  window.__ghostAiMode=saved;
+  var zone=document.querySelector(".composer-inner"),composer=document.querySelector(".composer");
+  if(!zone||!composer)return;
+  var bar=document.createElement("div");bar.id="aiModeToggle";
+  bar.innerHTML='<button type="button" data-mode="normal">👻 جوست<small>المجاني السريع</small></button><button type="button" data-mode="pro">👑 جوست برو<small>الأقوى والأذكى</small></button>';
+  zone.insertBefore(bar,composer);
+  function paint(){
+    bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-mode")===window.__ghostAiMode)});
+    var pill=document.querySelector("#modelPill small");
+    if(pill)pill.textContent=window.__ghostAiMode==="pro"?"جوست برو 👑":"المساعد الذكي";
+    var inp=document.getElementById("composerInput");
+    if(inp)inp.placeholder=window.__ghostAiMode==="pro"?"اسأل جوست برو 👑 أي شي صعب…":"اسأل Ghost أي شي…";
+  }
+  function note(msg){
+    var t=document.getElementById("ghostModeToast");
+    if(!t){t=document.createElement("div");t.id="ghostModeToast";t.style.cssText="position:fixed;bottom:18px;inset-inline:18px;z-index:9999;background:#1c1c1c;color:#fff;padding:13px 16px;border-radius:16px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)";document.body.appendChild(t)}
+    t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},4200);
+  }
+  bar.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var mode=b.getAttribute("data-mode");
+      if(mode==="pro"&&plan()==="free"){
+        note("جوست برو 👑 للمشتركين محترف وأسطوري — اشترك من قسم الخطط 👑");
+        var nav=document.querySelector('.nav-item[data-view="plans"]');if(nav)nav.click();
+        return;
+      }
+      window.__ghostAiMode=mode;
+      try{localStorage.setItem("ghostAiMode",mode)}catch(e){}
+      paint();
+      note(mode==="pro"?"تم تفعيل جوست برو 👑 ذكاء أقوى وسياق أطول":"رجعت لوضع جوست العادي 👻");
+    });
+  });
+  paint();
 })();
 </script>
 </body>
