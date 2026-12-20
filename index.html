@@ -1494,6 +1494,7 @@ var SONGS=[
   var sm=document.createElement("small");sm.textContent=song.a;
   var btn=document.createElement("button");btn.type="button";btn.textContent="▶ تشغيل";
   btn.addEventListener("click",function(){
+   if(window.__ghostAppMode){$("nowPlaying").textContent="🎵 فتحنا يوتيوب الرسمي: "+song.t+" — "+song.a;location.href="https://www.youtube.com/watch?v="+song.id;return}
    var box=$("playerBox");box.className="player-box on";box.innerHTML="";
    var f=document.createElement("iframe");
    f.src="https://www.youtube-nocookie.com/embed/"+song.id+"?autoplay=1&rel=0";
@@ -3283,6 +3284,7 @@ if(grid&&!document.querySelector(".extra-songs")){
  [["قافل","نور الزين"],["قلب ثاني","سيف نبيل"],["دعوة أمي","علي صابر"],["عوضني بيك","علي صابر"],["احلى الهوانم","حسام الرسام"],["كيمر عرب","حسام الرسام"],["طاير","سيف نبيل"],["حبني بجنون","سيف نبيل"],["نظر عيني","نور الزين وإسراء الأصيل"],["سهران","ماجد المهندس وعلي صابر"],["يا مهيوب","سيف نبيل"],["أول مرة","حمزة المحمداوي"]].forEach(function(x){
   var a=document.createElement("a");a.target="_blank";a.rel="noopener";
   a.href="https://www.youtube.com/results?search_query="+encodeURIComponent(x[0]+" "+x[1]);
+  if(window.__ghostAppMode){a.removeAttribute("target");a.addEventListener("click",function(e){e.preventDefault();location.href=a.href})}
   a.innerHTML="🎵 "+x[0]+"<small>"+x[1]+"</small>";extra.appendChild(a)});
  grid.after(extra);
 }
@@ -3575,7 +3577,7 @@ setInterval(syncAuth,800);
     var h=$("googleLoadHint");
     if(msg&&h){h.textContent=msg;h.style.display="block"}
     var r=$("googleReload");if(r)r.style.display="none";
-    var gb=$("googleBtn");if(gb)gb.style.display="none";
+    var gb=$("googleBtn");if(gb&&!window.__ghostAppMode)gb.style.display="none";
   }
   window.__ghostShowNameLogin=showForm;
   if(!$("nameLoginToggle")){
@@ -3586,7 +3588,7 @@ setInterval(syncAuth,800);
   }
   setTimeout(function(){
     var box=$("googleBtnContainer");
-    if(!authed()&&box&&!box.querySelector("iframe,div[role=button]"))
+    if(!window.__ghostAppMode&&!authed()&&box&&!box.querySelector("iframe,div[role=button]"))
       showForm("زر Google ما تحمّل. تگدر تدخل باسمك من هنا مباشرة، أو تأكد من النت وحدّث الصفحة.");
   },5000);
 })();
@@ -4034,6 +4036,7 @@ paintModes();
   if(window.__ghostAppMode){
     var box=document.getElementById("googleBtnContainer");
     if(box)box.style.display="none";
+    if(window.__ghostShowNameLogin)window.__ghostShowNameLogin("");
     var gb=document.getElementById("googleBtn");
     if(gb){
       gb.style.display="flex";
@@ -4044,7 +4047,6 @@ paintModes();
         location.href=url; /* الويب فيو يفتح الروابط الخارجية بالمتصفح الافتراضي */
       });
     }
-    if(window.__ghostShowNameLogin)window.__ghostShowNameLogin("");
     return;
   }
   if(q.get("app_login")==="1"){
