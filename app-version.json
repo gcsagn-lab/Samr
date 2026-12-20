@@ -1,7 +1,1 @@
-{
-  "versionCode": 6,
-  "versionName": "1.5",
-  "apkUrl": "https://www.mediafire.com/file/fnmnzsng5w6hgki/GhostAI-1.5.apk/file",
-  "downloadUrl": "https://www.mediafire.com/file/fnmnzsng5w6hgki/GhostAI-1.5.apk/file",
-  "notes": "تحديث 1.5 👻 إصلاح تراكب زر الميزات مع عناوين الصفحات، ونماذج أقوى جديدة، وضبط شامل بعد فحص كامل."
-}
+{"apkUrl":"https://www.mediafire.com/file/3az98bssems3nxm/GhostAI-1.6.apk/file","downloadUrl":"https://www.mediafire.com/file/3az98bssems3nxm/GhostAI-1.6.apk/file","notes":"تحديث 1.6 👻 النماذج الجديدة: FLUX للصور وLTX وWan وHunyuan وQwen-Image بوضع واحد، وفحص شامل وإصلاح أخطاء.","versionCode":7,"versionName":"1.6"}
