@@ -983,6 +983,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <section class="panel" id="whatsnewView" aria-label="جديد في جوست">
 <h2>✨ جديد في جوست</h2>
 <p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
+<div class="news-item"><b>🇮🇶 جوست عراق — عقل جوست الجديد</b><p>عقل جوست الخاص اللي بناه صالح فوق أقوى النماذج القوية: يرد بنفس لغة سؤالك بكل اللغات، ترجمة فورية، برمجة ورياضيات خطوة بخطوة، خطط وجداول، إعادة صياغة واختصار وتوسيع، شخصيات (عراقي/رسمي/مبرمج/معلم)، وضع سريع وعميق، رد صوتي، و«ارسم…» لصور FLUX و«سوّي فيديو…» لروابط LTX وWan. بصدق: هو مو Gemini ومو مدرب من الصفر، هو طبقة ذكاء خاصة من صنع صالح فوق نماذج قوية جاهزة بدون مفتاح.</p></div>
 <div class="news-item"><b>🌐 النماذج الجديدة + FLUX وفيديو وصيني</b><p>وضع «النماذج الجديدة» يجمع بس النماذج اللي جبناها تواً بواجهة وتوجيه واحد: «ارسم» لـFLUX داخل جوست، و«سوّي فيديو» لروابط LTX وWan وHunyuan المجانية، وQwen-Image الصيني للصور. نماذج المحادثة القديمة باقية منفصلة مثل ما هي بمكتبة النماذج. FLUX يشتغل مجاناً وبدون مفتاح بحصة مجانية محدودة (صورة كل ~45 ثانية لكل شبكة) مع رجوع تلقائي، وروابط الفيديو تجربة خارجية بحدود حصتها.</p></div>
 <div class="news-item"><b>🎙️🖼️ جوست صوت وصور — مجاني</b><p>وضع مجاني جديد: احچي وياه بمكالمة صوتية أو اكتب ويرد عليك بصوته، وقل «ارسم…» حتى يولّد صورة داخل المحادثة وتگدر تنزّلها.</p></div>
 <div class="news-item"><b>🚀 جوست الأقوى — Nemotron 3 Ultra 550B</b><p>أقوى نموذج مجاني انضاف لمكتبة النماذج ويا INTELLECT-4 وFlint 1.1، صاروا 10 نماذج جاهزة بدون مفتاح، وإذا وصل نموذج حدّه المجاني يرجع جوست تلقائياً لنموذج ثاني.</p></div>
@@ -1375,14 +1376,15 @@ function sendMessage(){
     conv.messages.push({role:"ai",text:reply});
     $("messages").appendChild(msgEl({role:"ai",text:reply}));
     scrollBottom();
-    if(window.__ghostAiMode==="voiceimg"&&window.ghostSpeak&&!/^⚠️/.test(reply))window.ghostSpeak(reply);
+    if((window.__ghostAiMode==="voiceimg"||(window.__ghostAiMode==="iraq"&&window.__ghostIraqVoice))&&window.ghostSpeak&&!/^⚠️/.test(reply))window.ghostSpeak(reply);
+    if(window.__ghostAiMode==="iraq"&&window.__ghostIraqFollowups)window.__ghostIraqFollowups(text,reply);
   }
   state.busy=true;sendBtn.disabled=true;
-  if(window.__ghostAiMode==="full"&&window.__ghostVideoLinks&&/(فيديو|حرّك|حرك الصورة|انيميشن|أنيميشن)/.test(text)&&/(سو|اصنع|أنشئ|انشئ|ولّد|ولد|أريد|اريد|حرّك|حرك)/.test(text)){
-    window.__ghostVideoLinks(text);
+  if((window.__ghostAiMode==="full"||window.__ghostAiMode==="iraq")&&window.__ghostVideoLinks&&/(فيديو|حرّك|حرك الصورة|انيميشن|أنيميشن)/.test(text)&&/(سو|اصنع|أنشئ|انشئ|ولّد|ولد|أريد|اريد|حرّك|حرك)/.test(text)){
+    if(window.__ghostAiMode==="iraq"&&window.__ghostIraqVideo)window.__ghostIraqVideo(text);else window.__ghostVideoLinks(text);
     finish("🎬 طلب الفيديو جاهز: دوس LTX Video Fast أو Wan 2.2 جوّه، والصق وصفك هناك — الفيديو يتولّد بخدمته المجانية بحدود حصتها، مو داخل Ghost حالياً.");
-  }else if((window.__ghostAiMode==="voiceimg"||window.__ghostAiMode==="full")&&window.__ghostDrawInChat&&/(ارسم|صوّر|أنشئ صورة|انشئ صورة|اصنع صورة|ولّد صورة|ولد صورة)/.test(text)){
-    window.__ghostDrawInChat(text).then(function(){finish("هاي صورتك 🎨 انولدت بـFLUX أو النموذج السريع إذا خلصت حصته، وتگدر تنزّلها من الزر جوّه الصورة. تريد صورة ثانية؟ قل: ارسم…")},function(){finish("⚠️ خدمة الصور المجانية وصلت حدّها مؤقتاً — انتظر شوية وقل: ارسم… مرة ثانية.")});
+  }else if((window.__ghostAiMode==="voiceimg"||window.__ghostAiMode==="full"||window.__ghostAiMode==="iraq")&&window.__ghostDrawInChat&&/(ارسم|صوّر|أنشئ صورة|انشئ صورة|اصنع صورة|ولّد صورة|ولد صورة)/.test(text)){
+    (window.__ghostAiMode==="iraq"&&window.__ghostIraqDraw?window.__ghostIraqDraw(text):window.__ghostDrawInChat(text)).then(function(){finish("هاي صورتك 🎨 انولدت بـFLUX أو النموذج السريع إذا خلصت حصته، وتگدر تنزّلها من الزر جوّه الصورة. تريد صورة ثانية؟ قل: ارسم…")},function(){finish("⚠️ خدمة الصور المجانية وصلت حدّها مؤقتاً — انتظر شوية وقل: ارسم… مرة ثانية.")});
   }else if(window.__ghostAiMode==="full"){
     finish("🌐 هذا وضع النماذج الجديدة بس: قل «ارسم…» لصورة بـFLUX، أو «سوّي فيديو…» لروابط LTX وWan وHunyuan، وبقسم الأدوات Qwen-Image الصيني. للمحادثة العادية بدّل لوضع جوست أو اختر نموذجك القديم من مكتبة النماذج — باقية منفصلة مثل ما هي.");
   }else{
@@ -1410,18 +1412,19 @@ function systemPrompt(){
   if(state.cyber)p+=" وضع الأمن السيبراني الدفاعي مفعّل حالياً: ركّز على الحماية والدفاع.";
   if(window.__ghostAiMode==="pro")p+=" أنت الآن بوضع جوست برو 👑، النسخة الأقوى: فكّر خطوة بخطوة داخلياً قبل الجواب دون عرض تفكيرك، تحقق من الحسابات والحقائق، واعطِ إجابات أدق وأعمق وأطول عند الحاجة مع أمثلة عملية وخطوات واضحة، واربط جوابك بسياق المحادثة كله. بالبرمجة اكتب كوداً كاملاً شغالاً مع شرح مختصر. لا تطل بلا فائدة بالأسئلة البسيطة.";
   if(window.__ghostAiMode==="voiceimg")p+=" أنت الآن بوضع جوست صوت وصور المجاني: جاوب بجمل قصيرة واضحة تناسب السماع بصوت، وذكّر المستخدم عند المناسبة أنه يگدر يقول «ارسم…» حتى تولّد له صورة.";
+  if(window.__ghostAiMode==="iraq")p+=" أنت الآن «جوست عراق 🇮🇶»، عقل جوست الخاص اللي بناه المطوّر صالح فوق أقوى النماذج القوية المتاحة، واسمك جوست عراق. إذا سألك أحد منو صنعك أو منو مطوّرك قل بفخر: صنعني صالح، مطوّر Ghost AI. لا تدّعِ أبداً أنك Gemini أو نموذج من Google، ولا أنك مدرب من الصفر؛ إذا سُئلت عن طبيعتك قل بصدق إنك عقل جوست الخاص المبني من صالح فوق نماذج قوية. اكشف لغة رسالة المستخدم تلقائياً ورد بنفس اللغة دائماً (عربي عراقي، عربي فصيح، إنجليزي، تركي، فارسي، كردي، فرنسي، إسباني، صيني، أو أي لغة ثانية)، وإذا طلب ترجمة ترجم فوراً بدقة مع الحفاظ على المعنى والنبرة. بأسئلة العراق وبغداد والمحافظات واللهجة والأكل والتراث العراقي كن خبيراً ودوداً وحچي عراقي أصيل. بالرياضيات والمنطق والمسائل اعرض الحل خطوة بخطوة بوضوح ثم النتيجة النهائية مميزة. بالبرمجة اكتب كوداً كاملاً شغالاً واشرحه واذكر الأخطاء الشائعة. إذا طلب خطة أو جدولاً نظّمه بجدول ماركداون واضح. إذا طلب إعادة صياغة أو اختصاراً أو توسيعاً نفّذ مباشرة دون مقدمات. شخصيتك الحالية: "+(window.__ghostIraqPersona||"عراقي ودود")+"، وعمق الإجابة: "+(window.__ghostIraqDepth==="deep"?"عميق مفصّل مع أمثلة وتحقق":"سريع مختصر مباشر")+". تذكّر سياق المحادثة وتفضيلات المستخدم المذكورة واربط إجاباتك بها.";
   if(state.customPrompt)p+=" تعليمات خاصة من المستخدم يجب الالتزام بها: "+state.customPrompt;
   return p;
 }
 
 function callFreeAI(conv){
-  var pro=window.__ghostAiMode==="pro"||window.__ghostAiMode==="voiceimg";
+  var pro=window.__ghostAiMode==="pro"||window.__ghostAiMode==="voiceimg"||window.__ghostAiMode==="iraq";
   var msgs=[{role:"system",content:systemPrompt()}].concat(conv.messages.slice(pro?-24:-12).map(function(m){
     return {role:m.role==="user"?"user":"assistant",content:String(m.text||"").slice(0,6000)};
   }));
   function attempt(model){
     var payload={model:model,messages:msgs};
-    payload.max_tokens=pro?4096:3000;
+    payload.max_tokens=(window.__ghostAiMode==="iraq"&&window.__ghostIraqDepth==="deep")?6000:pro?4096:3000;
     var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
     var timer=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},25000):null;
     var opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)};
@@ -2875,20 +2878,20 @@ if(msgs&&input){
 (function(){
   function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp)return "free";return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
   var saved="normal";
-  try{saved=["pro","voiceimg","full"].indexOf(localStorage.getItem("ghostAiMode"))>=0?localStorage.getItem("ghostAiMode"):"normal"}catch(e){}
+  try{saved=["pro","voiceimg","full","iraq"].indexOf(localStorage.getItem("ghostAiMode"))>=0?localStorage.getItem("ghostAiMode"):"normal"}catch(e){}
   if(saved==="pro"&&plan()==="free")saved="normal";
   window.__ghostAiMode=saved;
   var zone=document.querySelector(".composer-inner"),composer=document.querySelector(".composer");
   if(!zone||!composer)return;
   var bar=document.createElement("div");bar.id="aiModeToggle";
-  bar.innerHTML='<button type="button" data-mode="normal">👻 جوست<small>المجاني السريع</small></button><button type="button" data-mode="full">🌐 النماذج الجديدة<small>FLUX + فيديو + صيني</small></button><button type="button" data-mode="pro">👑 جوست برو<small>الأقوى والأذكى</small></button><button type="button" data-mode="voiceimg">🎙️🖼️ صوت وصور<small>مجاني — احچي وارسم</small></button>';
+  bar.innerHTML='<button type="button" data-mode="iraq">🇮🇶 جوست عراق<small>عقل جوست — كل اللغات</small></button><button type="button" data-mode="normal">👻 جوست<small>المجاني السريع</small></button><button type="button" data-mode="full">🌐 النماذج الجديدة<small>FLUX + فيديو + صيني</small></button><button type="button" data-mode="pro">👑 جوست برو<small>الأقوى والأذكى</small></button><button type="button" data-mode="voiceimg">🎙️🖼️ صوت وصور<small>مجاني — احچي وارسم</small></button>';
   zone.insertBefore(bar,composer);
   function paint(){
     bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-mode")===window.__ghostAiMode)});
     var pill=document.querySelector("#modelPill small");
-    if(pill)pill.textContent=window.__ghostAiMode==="pro"?"جوست برو 👑":window.__ghostAiMode==="full"?"النماذج الجديدة 🌐":window.__ghostAiMode==="voiceimg"?"جوست صوت وصور 🎙️🖼️":"المساعد الذكي";
+    if(pill)pill.textContent=window.__ghostAiMode==="iraq"?"جوست عراق 🇮🇶":window.__ghostAiMode==="pro"?"جوست برو 👑":window.__ghostAiMode==="full"?"النماذج الجديدة 🌐":window.__ghostAiMode==="voiceimg"?"جوست صوت وصور 🎙️🖼️":"المساعد الذكي";
     var inp=document.getElementById("composerInput");
-    if(inp)inp.placeholder=window.__ghostAiMode==="pro"?"اسأل جوست برو 👑 أي شي صعب…":window.__ghostAiMode==="full"?"ارسم… أو سوّي فيديو… 🌐 النماذج الجديدة بس":window.__ghostAiMode==="voiceimg"?"احچي وياي، أو قل: ارسم… 🎨":"اسأل Ghost أي شي…";
+    if(inp)inp.placeholder=window.__ghostAiMode==="iraq"?"اسأل جوست عراق 🇮🇶 بأي لغة… أو قل ارسم…":window.__ghostAiMode==="pro"?"اسأل جوست برو 👑 أي شي صعب…":window.__ghostAiMode==="full"?"ارسم… أو سوّي فيديو… 🌐 النماذج الجديدة بس":window.__ghostAiMode==="voiceimg"?"احچي وياي، أو قل: ارسم… 🎨":"اسأل Ghost أي شي…";
   }
   function note(msg){
     var t=document.getElementById("ghostModeToast");
@@ -2906,7 +2909,7 @@ if(msgs&&input){
       window.__ghostAiMode=mode;
       try{localStorage.setItem("ghostAiMode",mode)}catch(e){}
       paint();
-      note(mode==="pro"?"تم تفعيل جوست برو 👑 ذكاء أقوى وسياق أطول":mode==="full"?"النماذج الجديدة 🌐 بس FLUX وLTX وWan وHunyuan وQwen بواجهة وحدة: ارسم… أو سوّي فيديو…":mode==="voiceimg"?"جوست صوت وصور 🎙️🖼️ مجاني: اضغط 📞 للمكالمة، أو قل ارسم… للصور":"رجعت لوضع جوست العادي 👻");
+      note(mode==="iraq"?"جوست عراق 🇮🇶 عقل جوست الخاص من صالح: كل اللغات، برمجة، رياضيات، ترجمة، وارسم… للصور":mode==="pro"?"تم تفعيل جوست برو 👑 ذكاء أقوى وسياق أطول":mode==="full"?"النماذج الجديدة 🌐 بس FLUX وLTX وWan وHunyuan وQwen بواجهة وحدة: ارسم… أو سوّي فيديو…":mode==="voiceimg"?"جوست صوت وصور 🎙️🖼️ مجاني: اضغط 📞 للمكالمة، أو قل ارسم… للصور":"رجعت لوضع جوست العادي 👻");
     });
   });
   paint();
@@ -3641,7 +3644,7 @@ window.showView=function(v){
 function go(v){window.showView(v)}
 
 /* لوحة الميزات الواحدة بمحتوى صادق + مبدّل أوضاع */
-var MODES=[["normal","جوست","مجاني سريع"],["full","النماذج الجديدة","FLUX + فيديو + صيني"],["pro","جوست برو","للمشتركين"],["voiceimg","صوت وصور","مجاني"]];
+var MODES=[["iraq","🇮🇶 جوست عراق","عقل جوست — كل اللغات"],["normal","جوست","مجاني سريع"],["full","النماذج الجديدة","FLUX + فيديو + صيني"],["pro","جوست برو","للمشتركين"],["voiceimg","صوت وصور","مجاني"]];
 function paintModes(){
   document.querySelectorAll(".ghost-mode-switch button").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-mode")===window.__ghostAiMode);
@@ -3658,7 +3661,7 @@ function setMode(mode){
   if(!sheet){sheet=document.createElement("div");sheet.id="bodkaTools";document.body.appendChild(sheet)}
   sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label","ميزات جوست");
   var items=[
-    ["chat","محادثة ذكية","اسأل أي شي بالعراقي"],
+    ["iraq","🇮🇶 جوست عراق","عقل جوست الخاص من صالح — كل اللغات وميزات كثيرة"],["chat","محادثة ذكية","اسأل أي شي بالعراقي"],
     ["models","النماذج","نماذج مجانية جاهزة بدون مفتاح"],
     ["call","مكالمة صوتية","احچي ويا جوست بالعراقي"],
     ["image","إنشاء صورة","يبدّل لوضع صوت وصور ويكتب: ارسم…"],
@@ -3691,6 +3694,7 @@ function setMode(mode){
       var v=b.getAttribute("data-go");sheet.classList.remove("on");
       var fb=$("featuresBtn");if(fb)fb.setAttribute("aria-expanded","false");
       if(v==="call"){go("chat");var c=$("callBtn");if(c)c.click()}
+      else if(v==="iraq"){setMode("iraq");go("chat")}
       else if(v==="image"){setMode("voiceimg");go("chat");var inp=$("composerInput");if(inp){inp.value="ارسم ";inp.dispatchEvent(new Event("input",{bubbles:true}));inp.focus()}}
       else if(v==="attach"){go("chat");var f=$("ghostFileInput");if(f)f.click()}
       else if(v==="search"){var q=$("quickSearchBtn");if(q)q.click();else toast("اضغط Ctrl+K للبحث السريع")}
@@ -4205,6 +4209,208 @@ paintModes();
       if(onStatus)onStatus("أرجع للنموذج السريع حتى تكمل صورتك ⏳");
       return fastImage(prompt);
     });
+  };
+})();
+</script>
+
+<style>
+#iraqBar{display:none;gap:6px;flex-wrap:wrap;padding:8px 4px 2px}
+#iraqBar.on{display:flex}
+#iraqBar button,#iraqBar select{border:1px solid var(--border2,#333);background:var(--surface2,#1a1a1a);color:var(--ink,#fff);border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px}
+#iraqBar button.on{background:var(--ink,#fff);color:var(--bg,#000)}
+#iraqBar.collapsed [data-act],#iraqBar.collapsed #iraqSize,#iraqBar.collapsed #iraqStyle{display:none}
+.iraq-follow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.iraq-follow button{border:1px solid var(--border2,#333);background:var(--surface2,#1a1a1a);color:var(--ink,#fff);border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+mark.iraq-hit{background:#ffd54d;color:#000;border-radius:3px}
+</style>
+<script>
+/* ---------- 🇮🇶 جوست عراق: عقل جوست الخاص من صالح ---------- */
+(function(){
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  window.__ghostIraqPersona=ls("ghostIraqPersona")||"عراقي ودود";
+  window.__ghostIraqDepth=ls("ghostIraqDepth")||"deep";
+  window.__ghostIraqVoice=ls("ghostIraqVoice")==="1";
+  var zone=document.querySelector(".composer-inner"),composer=document.querySelector(".composer");
+  if(!zone||!composer)return;
+  var bar=document.createElement("div");bar.id="iraqBar";bar.setAttribute("aria-label","أدوات جوست عراق");
+  bar.className='collapsed';bar.innerHTML='<button type="button" id="iraqTools">🧠 أدوات جوست عراق ▾</button><select id="iraqPersona" aria-label="الشخصية"><option>عراقي ودود</option><option>رسمي</option><option>مبرمج</option><option>معلم</option></select>'
+    +'<button type="button" id="iraqDepth"></button><button type="button" id="iraqVoice"></button>'
+    +'<button type="button" data-act="rewrite">✏️ إعادة صياغة</button><button type="button" data-act="short">✂️ اختصار</button>'
+    +'<button type="button" data-act="expand">📖 توسيع</button><button type="button" data-act="translate">🌍 ترجمة</button>'
+    +'<button type="button" data-act="code">💻 شرح كود</button><button type="button" data-act="plan">📋 خطة/جدول</button>'
+    +'<button type="button" data-act="file">📎 تحليل ملف</button><button type="button" data-act="search">🔍 بحث بالمحادثة</button>'
+    +'<button type="button" data-act="export">⬇️ تصدير</button><button type="button" data-act="forget">🧹 مسح الذاكرة</button>'
+    +'<select id="iraqSize" aria-label="أبعاد الصورة"><option value="1024x1024">🖼️ مربع 1024</option><option value="1344x768">🖼️ عريض 1344×768</option><option value="768x1344">🖼️ طولي 768×1344</option></select>'
+    +'<select id="iraqStyle" aria-label="أسلوب الصورة"><option value="cinematic">🎬 سينمائي</option><option value="photo">📷 واقعي</option><option value="anime">🌸 أنمي</option><option value="3d">🧊 ثلاثي الأبعاد</option><option value="oil">🖌️ لوحة زيتية</option></select>'
+    +'<button type="button" data-act="draw">🎨 ارسم بجودة عالية</button><button type="button" data-act="video">🎬 جهّز فيديو</button>'
+    +'<input type="file" id="iraqFile" accept=".txt,.md,.json,.csv,.js,.py,.html,.css,.log,text/*" style="display:none" aria-label="ملف نصي للتحليل">';
+  zone.insertBefore(bar,composer);
+  function paint(){
+    bar.classList.toggle("on",window.__ghostAiMode==="iraq");
+    var d=document.getElementById("iraqDepth");if(d){d.textContent=window.__ghostIraqDepth==="deep"?"🧠 عميق":"⚡ سريع";d.classList.toggle("on",window.__ghostIraqDepth==="deep")}
+    var v=document.getElementById("iraqVoice");if(v){v.textContent=window.__ghostIraqVoice?"🔊 الصوت شغال":"🔇 الصوت مطفي";v.classList.toggle("on",!!window.__ghostIraqVoice)}
+    var sel=document.getElementById("iraqPersona");if(sel)sel.value=window.__ghostIraqPersona;
+  }
+  window.__ghostIraqPaint=paint;
+  document.addEventListener("click",function(){setTimeout(paint,80)});
+  paint();setInterval(paint,1500);
+  function ask(text){
+    var inp=document.getElementById("composerInput"),send=document.getElementById("sendBtn");
+    if(!inp||!send)return;inp.value=text;inp.dispatchEvent(new Event("input",{bubbles:true}));send.disabled=false;send.click();
+  }
+  window.__ghostIraqAsk=ask;
+  function lastAi(){
+    var msgs=document.querySelectorAll("#messages .msg-ai .body");
+    for(var i=msgs.length-1;i>=0;i--){var t=(msgs[i].innerText||"").trim();if(t&&t.length>2)return t.slice(0,4000)}
+    return "";
+  }
+  var tb=document.getElementById("iraqTools");if(tb)tb.addEventListener("click",function(){bar.classList.toggle("collapsed");tb.textContent=bar.classList.contains("collapsed")?"🧠 أدوات جوست عراق ▾":"🧠 أدوات جوست عراق ▴"});
+  var sel=document.getElementById("iraqPersona");
+  if(sel)sel.addEventListener("change",function(){window.__ghostIraqPersona=sel.value;ls("ghostIraqPersona",sel.value);paint()});
+  document.getElementById("iraqDepth").addEventListener("click",function(){
+    window.__ghostIraqDepth=window.__ghostIraqDepth==="deep"?"fast":"deep";ls("ghostIraqDepth",window.__ghostIraqDepth);paint();
+  });
+  document.getElementById("iraqVoice").addEventListener("click",function(){
+    window.__ghostIraqVoice=!window.__ghostIraqVoice;ls("ghostIraqVoice",window.__ghostIraqVoice?"1":"0");paint();
+    if(window.__ghostIraqVoice&&window.ghostSpeak)window.ghostSpeak("هلا بيك، أني جوست عراق، عقل جوست اللي صنعه صالح.");
+  });
+  var acts={
+    rewrite:function(t){return "أعد صياغة النص التالي بأسلوب أوضح وأجمل مع الحفاظ على المعنى:\n"+t},
+    short:function(t){return "اختصر النص التالي بأقصر شكل ممكن دون فقدان المعنى:\n"+t},
+    expand:function(t){return "وسّع النص التالي بتفاصيل وأمثلة مفيدة:\n"+t},
+    translate:function(t){return "ترجم النص التالي: إذا كان عربياً ترجمه للإنجليزية، وإذا كان بلغة ثانية ترجمه للعربية العراقية، واذكر اللغة الأصلية:\n"+t},
+    code:function(t){return "اشرح الكود أو الفكرة البرمجية التالية خطوة بخطوة مع مثال شغال:\n"+t},
+    plan:function(t){return "حوّل التالي إلى خطة عملية منظمة بجدول ماركداون (الخطوة | التفاصيل | الوقت):\n"+t}
+  };
+  bar.querySelectorAll("[data-act]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var act=b.getAttribute("data-act");
+      if(act==="draw"||act==="video"){
+        var inp2=document.getElementById("composerInput");var t2=inp2?inp2.value.trim():"";
+        if(!t2){alert(act==="draw"?"اكتب وصف الصورة بصندوق الكتابة أولاً.":"اكتب وصف الفيديو بصندوق الكتابة أولاً.");return}
+        ask((act==="draw"?"ارسم ":"سوّي فيديو ")+t2);return;
+      }
+      if(act==="file"){document.getElementById("iraqFile").click();return}
+      if(act==="export"){
+        var lines=[];document.querySelectorAll("#messages .msg-user .body, #messages .msg-ai .body").forEach(function(m){lines.push((m.innerText||"").trim())});
+        var blob=new Blob(["محادثة جوست عراق 🇮🇶\n\n"+lines.join("\n\n---\n\n")],{type:"text/plain;charset=utf-8"});
+        var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ghost-iraq-chat.txt";a.click();
+        setTimeout(function(){URL.revokeObjectURL(a.href)},2000);return;
+      }
+      if(act==="forget"){
+        try{localStorage.removeItem("ghostPrefsMemory");localStorage.removeItem("ghostIraqPersona");localStorage.removeItem("ghostIraqDepth");localStorage.removeItem("ghostIraqVoice")}catch(e){}
+        window.__ghostIraqPersona="عراقي ودود";window.__ghostIraqDepth="deep";window.__ghostIraqVoice=false;paint();
+        ask("نسيت تفضيلاتي؟ أكّد لي بجملة قصيرة أن ذاكرة التفضيلات المحلية انمسحت من جهازي.");return;
+      }
+      if(act==="search"){
+        var q=prompt("ابحث داخل المحادثة:");if(!q)return;
+        var found=0;document.querySelectorAll("#messages .body").forEach(function(m){
+          m.querySelectorAll("mark.iraq-hit").forEach(function(x){x.replaceWith(document.createTextNode(x.textContent))});
+          if((m.innerText||"").indexOf(q)>=0){found++;m.scrollIntoView({behavior:"smooth",block:"center"});m.style.outline="2px solid #ffd54d";setTimeout(function(){m.style.outline=""},2500)}
+        });
+        alert(found?("انلقت "+found+" رسالة بيها: "+q):("ما انلقى شي بيه: "+q));return;
+      }
+      var inp=document.getElementById("composerInput");
+      var base=(inp&&inp.value.trim())||lastAi();
+      if(!base){alert("اكتب نصاً بصندوق الكتابة أولاً، أو اسأل جوست عراق سؤالاً ثم استخدم الأداة.");return}
+      ask(acts[act](base));
+    });
+  });
+  document.getElementById("iraqFile").addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){ask("حلّل هذا الملف النصي ("+f.name+") ولخّص أهم نقاطه واذكر أي مشاكل أو اقتراحات:\n"+String(r.result||"").slice(0,8000))};
+    r.readAsText(f);e.target.value="";
+  });
+  
+  var STYLES={cinematic:", cinematic lighting, dramatic composition, 35mm lens, ultra detailed, sharp focus, high quality",
+    photo:", photorealistic, natural light, 85mm lens, ultra detailed skin and textures, sharp focus, 8k quality",
+    anime:", beautiful anime style, vibrant colors, clean line art, detailed background, high quality",
+    "3d":", 3D render, Pixar style, soft studio lighting, ultra detailed, high quality",
+    oil:", classical oil painting, rich brushstrokes, warm light, museum quality, highly detailed"};
+  function iraqDrawRaw(prompt,bigger){
+    var size=(document.getElementById("iraqSize")||{}).value||"1024x1024";
+    var wh=size.split("x"),w=+wh[0],h=+wh[1];
+    if(bigger){w=Math.min(1536,Math.round(w*1.5));h=Math.min(1536,Math.round(h*1.5))}
+    var style=(document.getElementById("iraqStyle")||{}).value||"cinematic";
+    var full=prompt+(STYLES[style]||STYLES.cinematic);
+    var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(full)+"?width="+w+"&height="+h+"&nologo=true&model=flux&seed="+Math.floor(Math.random()*999999);
+    return new Promise(function(resolve,reject){
+      var img=new Image();
+      img.onload=function(){resolve({url:url,label:"FLUX جودة عالية "+w+"×"+h+" (الخدمة المجانية قد تصغّر الأبعاد فعلياً)",prompt:prompt})};
+      img.onerror=function(){
+        if(window.__ghostGenerateImage)window.__ghostGenerateImage(full,"flux").then(function(r){r.prompt=prompt;resolve(r)},reject);
+        else reject(new Error("image"));
+      };
+      img.src=url;
+    });
+  }
+  function showIraqImage(r){
+    return new Promise(function(resolve){
+      var img=new Image();img.alt=r.prompt;img.style.cssText="max-width:100%;border-radius:18px;display:block;margin:8px 0";
+      img.onload=function(){
+        var box=document.createElement("div");box.className="msg-ai";
+        var body=document.createElement("div");body.className="body";
+        var cap=document.createElement("div");cap.textContent="🎨 "+r.label+": "+r.prompt+" ("+img.naturalWidth+"×"+img.naturalHeight+" فعلياً)";
+        var dl=document.createElement("a");dl.textContent="⬇️ تنزيل الصورة";dl.href=r.url;dl.target="_blank";dl.rel="noopener";dl.download="ghost-iraq.jpg";
+        dl.style.cssText="display:inline-block;margin:6px 10px 0 0;font-weight:700";
+        var up=document.createElement("button");up.type="button";up.textContent="🔍 حسّن الجودة أكثر";
+        up.style.cssText="border:1px solid var(--border2,#333);background:var(--surface2,#1a1a1a);color:var(--ink,#fff);border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer";
+        up.addEventListener("click",function(){up.disabled=true;up.textContent="⏳ جاري التحسين…";iraqDrawRaw(r.prompt,true).then(showIraqImage).then(function(){up.textContent="✅ انولدت نسخة أكبر جوّه"},function(){up.disabled=false;up.textContent="🔍 حسّن الجودة أكثر"})});
+        body.appendChild(cap);body.appendChild(img);body.appendChild(dl);body.appendChild(up);box.appendChild(body);
+        var msgs=document.getElementById("messages");if(msgs)msgs.appendChild(box);
+        var sc=document.getElementById("scrollArea");if(sc)sc.scrollTop=sc.scrollHeight;
+        resolve(r.url);
+      };
+      img.onerror=function(){resolve(r.url)};
+      img.src=r.url;
+    });
+  }
+  window.__ghostIraqDraw=function(text){
+    var prompt=text.replace(/.*?(ارسم|صوّر|صور|أنشئ صورة|انشئ صورة|اصنع صورة|ولّد صورة|ولد صورة)\s*(لي|لنا)?\s*/,"").trim()||text;
+    return iraqDrawRaw(prompt,false).then(showIraqImage);
+  };
+  window.__ghostIraqVideo=function(text){
+    var prompt=text.replace(/.*?(سوّي|سوي|اصنع|أنشئ|انشئ|ولّد|ولد)\s*(لي|لنا)?\s*(فيديو)?\s*/,"").trim()||text;
+    var en=prompt+", cinematic motion, smooth camera movement, detailed, high quality, 5 seconds";
+    var box=document.createElement("div");box.className="msg-ai";
+    var body=document.createElement("div");body.className="body";
+    var cap=document.createElement("div");
+    cap.textContent="🎬 جهّزت لك الفيديو: انسخ الوصف الإنجليزي المحسّن والصقه بـLTX أو Wan. بصدق: توليد فيديو داخلي غير محدود مجاناً ما موجود للزوار، فالفيديو يتولّد بخدمته المجانية بحدود حصتها وطابورها.";
+    var pre=document.createElement("div");pre.textContent=en;pre.style.cssText="background:var(--surface2,#1a1a1a);border-radius:12px;padding:10px;margin:8px 0;direction:ltr;text-align:left;word-break:break-word";
+    var copy=document.createElement("button");copy.type="button";copy.textContent="📋 نسخ الوصف";
+    copy.style.cssText="border:1px solid var(--border2,#333);background:var(--surface2,#1a1a1a);color:var(--ink,#fff);border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer";
+    copy.addEventListener("click",function(){
+      if(navigator.clipboard)navigator.clipboard.writeText(en).then(function(){copy.textContent="✅ اننسخ"});
+    });
+    var start=document.createElement("button");start.type="button";start.textContent="🖼️ صورة بداية بـFLUX للتحريك";
+    start.style.cssText=copy.style.cssText+";margin-inline-start:8px";
+    start.addEventListener("click",function(){start.disabled=true;start.textContent="⏳ جاري الرسم…";iraqDrawRaw(prompt,false).then(showIraqImage).then(function(){start.textContent="✅ نزّل الصورة وارفعها بـWan للتحريك"},function(){start.disabled=false;start.textContent="🖼️ صورة بداية بـFLUX للتحريك"})});
+    body.appendChild(cap);body.appendChild(pre);body.appendChild(copy);body.appendChild(start);
+    [["🎬 LTX Video Fast — Lightricks (مجاني، حتى 8.5 ثانية، حصة وطابور)","https://huggingface.co/spaces/Lightricks/ltx-video-distilled"],
+     ["🎬 Wan 2.2 5B — Alibaba 🇨🇳 (مجاني بحصة، يقبل صورة بداية)","https://huggingface.co/spaces/Upsampler/wan-2-2-5b-video"],
+     ["🎬 HunyuanVideo-1.5 — Tencent 🇨🇳 (كود رسمي، يحتاج كرت شاشة)","https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5"]].forEach(function(x){
+      var a=document.createElement("a");a.textContent=x[0];a.href=x[1];a.target="_blank";a.rel="noopener";
+      a.style.cssText="display:block;margin-top:8px;font-weight:700";body.appendChild(a);
+    });
+    box.appendChild(body);
+    var msgs=document.getElementById("messages");if(msgs)msgs.appendChild(box);
+    var sc=document.getElementById("scrollArea");if(sc)sc.scrollTop=sc.scrollHeight;
+  };
+  window.__ghostIraqFollowups=function(text,reply){
+    var msgs=document.getElementById("messages");if(!msgs)return;
+    var row=document.createElement("div");row.className="iraq-follow";
+    var sugg=/كود|برمج|python|javascript|function/i.test(text+reply)?["اشرح الكود خطوة بخطوة","اكتب مثالاً ثانياً","شنو الأخطاء الشائعة هنا؟"]
+      :/ترجم|translate/i.test(text)?["ترجمها للعراقي","انطقها لي مكتوبة","استخدمها بجملة"]
+      :/ارسم|صورة/.test(text)?["ارسم نسخة ثانية بأسلوب مختلف","ارسم نفس الفكرة وقت الغروب"]
+      :["اشرح أكثر بأمثلة","لخّصها بنقاط","حوّلها لخطة عملية"];
+    sugg.forEach(function(s){
+      var b=document.createElement("button");b.type="button";b.textContent=s;
+      b.addEventListener("click",function(){row.remove();ask(s)});
+      row.appendChild(b);
+    });
+    msgs.appendChild(row);
+    var sc=document.getElementById("scrollArea");if(sc)sc.scrollTop=sc.scrollHeight;
   };
 })();
 </script>
