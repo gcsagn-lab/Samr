@@ -4414,5 +4414,89 @@ mark.iraq-hit{background:#ffd54d;color:#000;border-radius:3px}
   };
 })();
 </script>
+
+<!-- Ghost v76: إصلاح إغلاق مكتبة النماذج وكل الأقسام -->
+<style>
+.panel{position:relative}
+.ghost-panel-close{position:absolute;top:74px;inset-inline-end:0;z-index:66;background:var(--surface2,#1c1c1c);color:var(--ink,#fff);border:1px solid var(--border2,#3a3a3a);border-radius:999px;padding:9px 18px;font:inherit;font-weight:800;cursor:pointer;min-height:44px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.ghost-panel-close:active{transform:scale(.97)}
+@media (min-width:821px){.ghost-panel-close{top:16px}}
+#bodkaModel[aria-expanded="true"]{background:#1c1c1c;border-color:#444}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function cur(){return window.__ghostView||"chat"}
+function closeToChat(){if(window.showView)window.showView("chat");sync()}
+function sync(){
+  var open=cur()==="models";
+  var bm=$("bodkaModel");
+  if(bm){bm.setAttribute("aria-expanded",open?"true":"false");bm.setAttribute("aria-haspopup","true");
+    bm.textContent="Ghost 1.0 Auto "+(open?"⌃":"⌄");}
+  var ab=$("aiBadge");if(ab)ab.setAttribute("aria-expanded",open?"true":"false");
+}
+/* مزامنة حالة الزر مع أي تنقل */
+var prevShow=window.showView;
+if(prevShow&&!prevShow.__ghostV76){
+  var wrapped=function(v){prevShow(v);sync()};
+  wrapped.__ghostV76=true;window.showView=wrapped;
+}
+/* زر النماذج toggle حقيقي: نفس الزر يفتح ويسد، بلا محادثة جديدة */
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("#bodkaModel,#aiBadge"):null;
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(cur()==="models")closeToChat();else if(window.showView)window.showView("models");
+  sync();
+},true);
+/* الضغط على قسم مفتوح أصلاً بالتنقل يسدّه ويرجع للمحادثة */
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest(".nav-item[data-view]"):null;
+  if(!t)return;
+  var v=t.getAttribute("data-view");
+  if(v&&v!=="chat"&&v===cur()){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    closeToChat();
+  }
+},true);
+/* زر ✕ إغلاق واضح بكل قسم */
+document.querySelectorAll(".panel").forEach(function(pn){
+  if(pn.querySelector(".ghost-panel-close"))return;
+  var b=document.createElement("button");
+  b.type="button";b.className="ghost-panel-close";b.textContent="✕ إغلاق";
+  b.setAttribute("aria-label","إغلاق القسم والرجوع للمحادثة");
+  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();closeToChat()});
+  pn.insertBefore(b,pn.firstChild);
+});
+/* Esc يسد القسم المفتوح ويرجع للمحادثة (إلا إذا قائمة الميزات مفتوحة، فهي تنسد أولاً) */
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  var sheet=$("bodkaTools");
+  if(sheet&&sheet.classList.contains("on"))return;
+  var call=$("ghostCall");
+  if(call&&call.style.display&&call.style.display!=="none")return;
+  if(cur()!=="chat"){e.preventDefault();closeToChat()}
+});
+/* اختيار نموذج (حتى المفعّل أصلاً) يسد المكتبة ويرجع للمحادثة */
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("#modelsGrid .model-card button"):null;
+  if(!t)return;
+  setTimeout(function(){if(cur()==="models")closeToChat()},400);
+},true);
+/* خبر الإصلاح بقسم جديد في جوست */
+var wn=$("whatsnewView");
+if(wn&&!wn.querySelector(".v76-news")){
+  var item=document.createElement("div");item.className="news-item v76-news";
+  var bb=document.createElement("b");bb.textContent="🧠 إصلاح مكتبة النماذج — v76";
+  var pp=document.createElement("p");pp.textContent="زر النماذج صار يفتح ويسد من نفس الزر، وأكو زر ✕ إغلاق بكل قسم، وزر Esc يسد القسم، واختيار النموذج يرجعك للمحادثة مباشرة — بدون محادثات جديدة بالغلط.";
+  item.appendChild(bb);item.appendChild(pp);
+  var title=wn.querySelector("h2,.panel-title");
+  if(title&&title.nextSibling)wn.insertBefore(item,title.nextSibling);else wn.appendChild(item);
+}
+document.addEventListener("click",function(){setTimeout(sync,60)});
+sync();
+})();
+</script>
 </body>
 </html>
