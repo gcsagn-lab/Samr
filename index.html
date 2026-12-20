@@ -1099,6 +1099,7 @@ function enterApp(){
   setTimeout(function(){autoGrow();$("composerInput").focus()},60);
 }
 $("loginForm").addEventListener("submit",function(e){e.preventDefault();enterApp()});
+window.__ghostAppMode=(location.protocol==="file:"||location.hostname==="ghost.local");
 var GOOGLE_CLIENT_ID="948023812763-no0qqahh3lneousabgrotvoeh8ro231c.apps.googleusercontent.com";
 function onGoogleCredential(resp){
   if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.cancel();
@@ -1112,6 +1113,7 @@ function onGoogleCredential(resp){
 }
 var googleTries=0;
 function initGoogleButton(){
+  if(window.__ghostAppMode)return; /* Google يرفض الأصل المحلي (400) — التطبيق يسجّل عبر المتصفح */
   if(!(window.google&&google.accounts&&google.accounts.id)){
     if(++googleTries>25){if(window.__ghostShowNameLogin)window.__ghostShowNameLogin("زر Google ما تحمّل. تگدر تدخل باسمك من هنا مباشرة.");return}
     setTimeout(initGoogleButton,300);return}
@@ -4023,5 +4025,54 @@ paintModes();
 })();
 </script>
 
+
+<script>
+/* تسجيل Google من التطبيق: المتصفح الخارجي ثم رابط عميق ghostai://auth (اسم وبريد فقط، بلا أي سر) */
+(function(){
+  var q=new URLSearchParams(location.search);
+  function clean(v,n){return String(v||"").replace(/[<>"'\\\u0000-\u001f]/g,"").trim().slice(0,n)}
+  if(window.__ghostAppMode){
+    var box=document.getElementById("googleBtnContainer");
+    if(box)box.style.display="none";
+    var gb=document.getElementById("googleBtn");
+    if(gb){
+      gb.style.display="flex";
+      gb.addEventListener("click",function(){
+        var state="";
+        try{if(window.GhostApp&&GhostApp.loginState)state=String(GhostApp.loginState()||"")}catch(e){}
+        var url="https://gcsagn-lab.github.io/Samr/?app_login=1"+(state?"&state="+encodeURIComponent(state):"");
+        location.href=url; /* الويب فيو يفتح الروابط الخارجية بالمتصفح الافتراضي */
+      });
+    }
+    if(window.__ghostShowNameLogin)window.__ghostShowNameLogin("");
+    return;
+  }
+  if(q.get("app_login")==="1"){
+    var state=clean(q.get("state"),64), shown=false;
+    function showReturn(u){
+      if(shown||!u||!(u.name||u.email))return; shown=true;
+      var name=clean(u.name||u.email,60), email=clean(u.email,120);
+      var deep="ghostai://auth?name="+encodeURIComponent(name)+"&email="+encodeURIComponent(email)+(state?"&state="+encodeURIComponent(state):"");
+      var ov=document.createElement("div");
+      ov.setAttribute("role","dialog");ov.setAttribute("aria-label","الرجوع للتطبيق");
+      ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:24px";
+      var card=document.createElement("div");
+      card.style.cssText="background:#111;border:1px solid #2a2a2a;border-radius:24px;padding:32px 28px;text-align:center;max-width:380px;width:100%;color:#fff;font-family:inherit";
+      var h=document.createElement("div");h.textContent="👻 تم تسجيل الدخول";h.style.cssText="font-size:24px;font-weight:800;margin-bottom:8px";
+      var t=document.createElement("div");t.textContent="أهلاً "+name+"، دوس الزر حتى ترجع لتطبيق Ghost وتكمل هناك.";t.style.cssText="color:#a3a3a3;margin-bottom:22px;line-height:1.7";
+      var a=document.createElement("a");a.href=deep;a.textContent="ارجع للتطبيق";
+      a.style.cssText="display:block;background:#fff;color:#000;font-weight:800;font-size:18px;padding:15px;border-radius:999px;text-decoration:none";
+      card.appendChild(h);card.appendChild(t);card.appendChild(a);ov.appendChild(card);document.body.appendChild(ov);
+      setTimeout(function(){location.href=deep},600);
+    }
+    function check(){
+      try{showReturn(JSON.parse(localStorage.getItem("ghostUser")||"null"))}catch(e){}
+    }
+    check();
+    var iv=setInterval(function(){check();if(shown)clearInterval(iv)},700);
+    setTimeout(function(){clearInterval(iv)},180000);
+  }
+})();
+</script>
 </body>
 </html>
