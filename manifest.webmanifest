@@ -1,26 +1,32 @@
 {
-  "background_color": "#1A0E12",
+  "background_color": "#000000",
   "description": "ذكاء اصطناعي عربي من صالح: محادثة وأغاني عراقية وIPTV وأدوات وإنشاء مواقع",
   "dir": "rtl",
   "display": "standalone",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.svg",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "maskable"
+      "purpose": "any"
     }
   ],
   "lang": "ar",
@@ -29,7 +35,7 @@
   "scope": "./",
   "short_name": "Ghost AI",
   "start_url": "./",
-  "theme_color": "#D92B2B",
+  "theme_color": "#000000",
   "shortcuts": [
     {
       "name": "محادثة جوست",
@@ -37,9 +43,9 @@
       "url": "./?view=chat",
       "icons": [
         {
-          "src": "icon.svg",
+          "src": "icon-192.png",
           "sizes": "192x192",
-          "type": "image/svg+xml"
+          "type": "image/png"
         }
       ]
     },
@@ -49,9 +55,9 @@
       "url": "./?view=songs",
       "icons": [
         {
-          "src": "icon.svg",
+          "src": "icon-192.png",
           "sizes": "192x192",
-          "type": "image/svg+xml"
+          "type": "image/png"
         }
       ]
     },
@@ -61,9 +67,9 @@
       "url": "./?view=iptv",
       "icons": [
         {
-          "src": "icon.svg",
+          "src": "icon-192.png",
           "sizes": "192x192",
-          "type": "image/svg+xml"
+          "type": "image/png"
         }
       ]
     }

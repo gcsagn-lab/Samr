@@ -4,12 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https: https://generativelanguage.googleapis.com https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https: https://api.kilo.ai https://ghost-server.gcsagn.workers.dev https://accounts.google.com; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#000000">
+<meta name="ghost-version" content="68">
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,7 +20,7 @@
 <title>Ghost AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#FAF9F5; --sidebar:#F0EEE6; --surface:#FFFFFF; --surface2:#F5F3EC;
@@ -1060,6 +1061,7 @@ function toast(msg){
   var t=$("toast");t.textContent=msg;t.classList.add("on");
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},2400);
 }
+window.toast=toast;
 function copyText(txt,msg){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(function(){toast(msg||"تم النسخ")},function(){toast("ما گدرت أنسخ، انسخ يدوياً")});
@@ -1086,6 +1088,7 @@ function enterApp(){
     return;
   }
   state.name=name;
+  try{localStorage.setItem("ghostUser",JSON.stringify({name:name}))}catch(e){}
   $("login").style.display="none";
   $("app").classList.add("on");
   $("greeting").textContent=greetingWord()+"، "+name;
@@ -1110,7 +1113,7 @@ function onGoogleCredential(resp){
 var googleTries=0;
 function initGoogleButton(){
   if(!(window.google&&google.accounts&&google.accounts.id)){
-    if(++googleTries>25){$("googleLoadHint").style.display="block";$("googleReload").style.display="block";return}
+    if(++googleTries>25){if(window.__ghostShowNameLogin)window.__ghostShowNameLogin("زر Google ما تحمّل. تگدر تدخل باسمك من هنا مباشرة.");return}
     setTimeout(initGoogleButton,300);return}
   google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false});
   google.accounts.id.renderButton($("googleBtnContainer"),{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"ar",width:320});
@@ -1141,7 +1144,7 @@ $("logoutBtn").addEventListener("click",function(){
 
 
 /* ---------- إنشاء مواقع ---------- */
-var builtSite="";
+var builtSite="";window.builtSite="";
 function escHtml(t){return t.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 $("siteBuild").addEventListener("click",function(){if(window.__ghostGate&&!__ghostGate("leg"))return;
   var name=$("siteName").value.trim(),type=$("siteType").value,desc=$("siteDesc").value.trim(),color=$("siteColor").value;
@@ -1150,15 +1153,15 @@ $("siteBuild").addEventListener("click",function(){if(window.__ghostGate&&!__gho
   var services=desc.split(/[،,\n]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,6);
   if(services.length<3)services=services.concat(["جودة عالية","خدمة سريعة","أسعار مناسبة"]).slice(0,3);
   var cards=services.map(function(x){return '<div class="card"><h3>'+escHtml(x)+'</h3><p>نقدمها باحتراف واهتمام بأدق التفاصيل.</p></div>'}).join("");
-  builtSite='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escHtml(name)+'</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#222}header{background:'+color+';color:#fff;padding:70px 20px;text-align:center}header h1{font-size:42px;margin:0 0 10px}.btn{display:inline-block;background:#fff;color:'+color+';padding:12px 28px;border-radius:999px;font-weight:700;text-decoration:none}main{max-width:1000px;margin:40px auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.card{border:1px solid #e5e5e5;border-radius:18px;padding:24px}footer{text-align:center;padding:30px;color:#777}</style></head><body><header><h1>'+escHtml(name)+'</h1><p>'+escHtml(type)+' — '+escHtml(desc)+'</p><a class="btn" href="#services">اكتشف خدماتنا</a></header><main><h2 id="services">خدماتنا</h2><div class="grid">'+cards+'</div><h2>تواصل ويانا</h2><p>راسلنا بأي وقت ونرد عليك بأسرع ما يمكن.</p></main><footer>'+escHtml(name)+' — تم إنشاؤه بواسطة Ghost</footer></body></html>';
+  builtSite=window.builtSite='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escHtml(name)+'</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#222}header{background:'+color+';color:#fff;padding:70px 20px;text-align:center}header h1{font-size:42px;margin:0 0 10px}.btn{display:inline-block;background:#fff;color:'+color+';padding:12px 28px;border-radius:999px;font-weight:700;text-decoration:none}main{max-width:1000px;margin:40px auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.card{border:1px solid #e5e5e5;border-radius:18px;padding:24px}footer{text-align:center;padding:30px;color:#777}</style></head><body><header><h1>'+escHtml(name)+'</h1><p>'+escHtml(type)+' — '+escHtml(desc)+'</p><a class="btn" href="#services">اكتشف خدماتنا</a></header><main><h2 id="services">خدماتنا</h2><div class="grid">'+cards+'</div><h2>تواصل ويانا</h2><p>راسلنا بأي وقت ونرد عليك بأسرع ما يمكن.</p></main><footer>'+escHtml(name)+' — تم إنشاؤه بواسطة Ghost</footer></body></html>';
   var pv=$("sitePreview");pv.style.display="block";pv.srcdoc=builtSite;
   $("siteDownload").style.display="block";
   $("siteHint").textContent="تم بناء موقعك! شوف المعاينة، وإذا عجبك نزّل الملف وارفعه على أي استضافة.";
 });
 $("siteDownload").addEventListener("click",function(){
-  if(!builtSite)return;
+  var site=window.builtSite||builtSite;if(!site)return;
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([builtSite],{type:"text/html"}));
+  a.href=URL.createObjectURL(new Blob([site],{type:"text/html"}));
   a.download="index.html";a.click();URL.revokeObjectURL(a.href);
 });
 
@@ -1234,6 +1237,7 @@ function showView(v){window.__ghostView=v;
   $("scrollArea").scrollTop=0;
   closeSidebar();
 }
+window.showView=showView;
 document.querySelectorAll(".nav-item[data-view]").forEach(function(b){
   b.addEventListener("click",function(){showView(b.getAttribute("data-view"))});
 });
@@ -1302,6 +1306,9 @@ function msgEl(m){
 }
 function scrollBottom(){
   var s=$("scrollArea");
+  var near=s.scrollHeight-s.scrollTop-s.clientHeight<260;
+  if(!near&&!window.__ghostForceScroll)return;
+  window.__ghostForceScroll=false;
   requestAnimationFrame(function(){s.scrollTop=s.scrollHeight});
 }
 
@@ -1314,7 +1321,7 @@ function autoGrow(){
 }
 input.addEventListener("input",autoGrow);
 input.addEventListener("keydown",function(e){
-  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
+  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();sendMessage()}
 });
 sendBtn.addEventListener("click",sendMessage);
 document.querySelectorAll(".sugg button").forEach(function(b){
@@ -1325,7 +1332,7 @@ document.querySelectorAll(".sugg button").forEach(function(b){
 });
 function sendMessage(){
   var text=input.value.trim();
-  if(!text)return;
+  if(!text||state.busy)return;
   var conv=currentConv();
   if(!conv){newConversation(true);conv=currentConv()}
   if(conv.messages.length===0){
@@ -1367,7 +1374,13 @@ function systemPrompt(){
     "اسم المستخدم: "+(state.name||"صديقي")+". "+
     "جاوب على سؤال المستخدم نفسه مباشرة وبشكل مفيد وطبيعي مثل صديق ذكي، ولا تكرر قوالب جاهزة. "+
     "استخدم تنسيق ماركداون خفيف عند الحاجة (عناوين عريضة ونقاط وكود). "+
-    "بمواضيع الأمن السيبراني: ساعد دفاعياً فقط (تأمين الحسابات وكشف التصيد والاسترداد)، وارفض أي طلب لاختراق حسابات الآخرين أو سرقة بياناتهم.";
+    "بمواضيع الأمن السيبراني: ساعد دفاعياً فقط (تأمين الحسابات وكشف التصيد والاسترداد)، وارفض أي طلب لاختراق حسابات الآخرين أو سرقة بياناتهم. "+
+    "بالبرمجة: اكتب كوداً كاملاً شغالاً واشرح باختصار، واذكر الافتراضات. بالاستنتاج والحساب: تحقق خطوة بخطوة داخلياً واعرض النتيجة مع تعليل موجز. "+
+    "إذا ما تعرف معلومة حديثة أو تحتاج بحثاً مباشراً بالإنترنت، قل ذلك بصراحة ولا تخترع مصادر أو روابط. لا تدّعِ أنك حلّلت صورة لم تصلك.";
+  try{var mem=JSON.parse(localStorage.getItem("ghostPrefsMemory")||"{}");
+    if(mem.name)p+=" اسم المستخدم المفضل: "+mem.name+".";
+    if(mem.likes&&mem.likes.length)p+=" اهتمامات ذكرها المستخدم بنفسه: "+mem.likes.join("، ")+".";
+  }catch(e){}
   if(state.cyber)p+=" وضع الأمن السيبراني الدفاعي مفعّل حالياً: ركّز على الحماية والدفاع.";
   if(window.__ghostAiMode==="pro")p+=" أنت الآن بوضع جوست برو 👑، النسخة الأقوى: فكّر خطوة بخطوة داخلياً قبل الجواب دون عرض تفكيرك، تحقق من الحسابات والحقائق، واعطِ إجابات أدق وأعمق وأطول عند الحاجة مع أمثلة عملية وخطوات واضحة، واربط جوابك بسياق المحادثة كله. بالبرمجة اكتب كوداً كاملاً شغالاً مع شرح مختصر. لا تطل بلا فائدة بالأسئلة البسيطة.";
   if(window.__ghostAiMode==="voiceimg")p+=" أنت الآن بوضع جوست صوت وصور المجاني: جاوب بجمل قصيرة واضحة تناسب السماع بصوت، وذكّر المستخدم عند المناسبة أنه يگدر يقول «ارسم…» حتى تولّد له صورة.";
@@ -1377,57 +1390,23 @@ function systemPrompt(){
 
 function callFreeAI(conv){
   var pro=window.__ghostAiMode==="pro"||window.__ghostAiMode==="voiceimg";
-  var msgs=[{role:"system",content:systemPrompt()}].concat(conv.messages.slice(pro?-30:-10).map(function(m){
-    return {role:m.role==="user"?"user":"assistant",content:m.text};
+  var msgs=[{role:"system",content:systemPrompt()}].concat(conv.messages.slice(pro?-24:-12).map(function(m){
+    return {role:m.role==="user"?"user":"assistant",content:String(m.text||"").slice(0,6000)};
   }));
   function attempt(model){
     var payload={model:model,messages:msgs};
     payload.max_tokens=pro?4096:3000;
-    return fetch("https://ghost-server.gcsagn.workers.dev/chat",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(payload)
-    });
+    var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},25000):null;
+    var opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)};
+    if(ctrl)opts.signal=ctrl.signal;
+    return fetch("https://ghost-server.gcsagn.workers.dev/chat",opts).then(function(r){if(timer)clearTimeout(timer);return r},function(e){if(timer)clearTimeout(timer);throw e});
   }
-  function parse(res){return res.json().catch(function(){return{}}).then(function(data){var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();if(!res.ok||!t)throw new Error("free-ai");return t})}
+  function parse(res){return res.json().catch(function(){return{}}).then(function(data){var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();if(!res.ok||!t)throw new Error("free-ai");if(data.model)window.__ghostLastModel=data.model;return t})}
   function chain(models){if(!models.length)return Promise.reject(new Error("free-ai"));return attempt(models[0]).then(parse).catch(function(){return chain(models.slice(1))})}
   var sel=window.__ghostFreeModel;
   var order=[];[sel,pro?"upstage/solar-mini-4-5-free":"", "kilo-auto/free","openrouter/free"].forEach(function(m){if(m&&order.indexOf(m)<0)order.push(m)});
   return chain(order);
-}
-function callGemini(conv){
-  var pro=window.__ghostAiMode==="pro";
-  var history=conv.messages.slice(pro?-40:-20).map(function(m){
-    return {role:m.role==="user"?"user":"model",parts:[{text:m.text}]};
-  });
-  function attempt(model){
-    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
-        encodeURIComponent(model)+":generateContent",{
-      method:"POST",
-      headers:{"Content-Type":"application/json","x-goog-api-key":state.apiKey},
-      body:JSON.stringify({
-        systemInstruction:{parts:[{text:systemPrompt()}]},
-        contents:history,
-        generationConfig:{temperature:pro?0.7:0.8,maxOutputTokens:pro?8192:2048}
-      })
-    });
-  }
-  return (pro&&state.model!=="gemini-4-hydrogen"?attempt("gemini-4-hydrogen").then(function(r){return r.ok?r:attempt(state.model)},function(){return attempt(state.model)}):attempt(state.model)).then(function(res){
-    return res.json().catch(function(){return{}}).then(function(data){
-      if(!res.ok){
-        var msg=(data.error&&data.error.message)||("خطأ "+res.status);
-        if(res.status===400||res.status===403)msg="رفض Google الطلب ("+res.status+"): "+msg+" — تأكد من المفتاح أو جرّب نموذجاً ثانياً من الإعدادات";
-        else if(res.status===429)msg="انتهت حدود الاستخدام المجاني مؤقتاً — انتظر شوية وجرّب مرة ثانية";
-        throw new Error(msg);
-      }
-      var parts=data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts;
-      var text=parts?parts.map(function(x){return x.text||""}).join("").trim():"";
-      if(!text)throw new Error("النموذج ما رجّع جواباً، جرّب مرة ثانية");
-      return text;
-    });
-  },function(){
-    throw new Error("ماكو اتصال بالإنترنت أو تعذّر الوصول إلى Google");
-  });
 }
 function aiStatus(msg,isErr){
   var box=$("aiStatus");if(!box)return;
@@ -1469,17 +1448,19 @@ $("applyCustom").addEventListener("click",function(){
   var v=$("customInput").value.trim();
   if(!v){toast("اكتب البرومبت أولاً");$("customInput").focus();return}
   state.customPrompt=v;
+  try{localStorage.setItem("ghostCustomPrompt",v)}catch(e){}
   refreshPromptBar();
   toast("نعم، تم قبول البرومبت وتطبيقه");
 });
 $("clearCustom").addEventListener("click",function(){
-  state.customPrompt="";$("customInput").value="";refreshPromptBar();
+  state.customPrompt="";try{localStorage.removeItem("ghostCustomPrompt")}catch(e){}$("customInput").value="";refreshPromptBar();
   toast("انلغى تفعيل البرومبت المخصص");
 });
 $("removePromptBtn").addEventListener("click",function(){
-  state.customPrompt="";$("customInput").value="";refreshPromptBar();
+  state.customPrompt="";try{localStorage.removeItem("ghostCustomPrompt")}catch(e){}$("customInput").value="";refreshPromptBar();
   toast("انشال البرومبت المفعّل");
 });
+try{var savedCustom=localStorage.getItem("ghostCustomPrompt");if(savedCustom){state.customPrompt=savedCustom;$("customInput").value=savedCustom;refreshPromptBar()}}catch(e){}
 document.querySelectorAll("#exampleChips button").forEach(function(b){
   b.addEventListener("click",function(){
     $("customInput").value=b.textContent.trim();
@@ -2237,7 +2218,7 @@ function baseReply(raw,state){
     for(var ctry in CAPITALS)
       if(t.indexOf(ctry)!==-1)
         return "عاصمة **"+ctry.replace(/^ال/,"ال")+"** هي **"+CAPITALS[ctry]+"** يا "+name+" 🌍";
-    return "ما عندي عاصمة «"+capMatch[1]+"» بقاموسي المحلي يا "+name+"، وما أريد أخمن.\nفعّل الذكاء الحقيقي من **الإعدادات** بمفتاح Gemini حتى أجاوبك عن أي بلد.";
+    return "ما عندي عاصمة «"+capMatch[1]+"» بقاموسي المحلي يا "+name+"، وما أريد أخمن.\nاسألني مرة ثانية ويا اتصال بالنت حتى يجاوبك نموذج الذكاء عن أي بلد.";
   }
   for(var fi=0;fi<FACTS.length;fi++)
     if(has(t,FACTS[fi].k))return FACTS[fi].a;
@@ -2335,22 +2316,35 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
 })});
 
 (function(){
-  var HASHES={
-   pro:["2e465568e2d254713fc3926575459018fbb1398eaf89e6a37c8c59610c7a701a","89cc174f23326e102465b2b467beb7402dd7078d1b1e8644598231d595062d90","bea3cf193011d7c92991f8d095e725d04fccb9739b7df8b0aee5d9ce2d3ea292","cbcab28f8dd84ef437889f00f500022668a3c23bc63008a1f8bc6750fbe82797","cfd2710525e323b4643edf7e42e8bb5349d7035701f9aa07ed2838326cb74c90"],
-   leg:["3c7b1f7e0c3181e128b6bca0431ce803b79c535183441633f5224664a6cb0936","04ffdaa8921a49b6e1b765ab7a1d9bd81ae30f7bd6c8a49955caa0a51f64149e","fc23c1621aba1b9e15fee3b5f922631cfb7d1a3d7ff6367ce4a71c800df237c7","96e5fb20d5482596b4a18a286364be5e3206c9352b4a3a354338e4768346da29","c0a05da7c1f5d2870642956ea4d8530e325749030036a6d4e9a554244f8a07c2"]};
   function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp){localStorage.removeItem("ghostPlan");localStorage.removeItem("ghostPlanExpiry");return "free"}return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
   function label(){return plan()==="leg"?"الأسطوري 👑":plan()==="pro"?"المحترف 🔥":"العادي المجاني"}
   function paint(){var exp=+localStorage.getItem("ghostPlanExpiry")||0;var days=exp?Math.max(0,Math.ceil((exp-Date.now())/86400000)):0;$("planStatus").textContent="خطتك الحالية: "+label()+(plan()!=="free"&&days?" — باقي "+days+" يوم (اشتراك شهري)":"")}
   paint();
-  async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
   $("actBtn").addEventListener("click",async function(){
-    var code=$("actCode").value.trim().toUpperCase();if(!code)return;$("actHint").textContent="جاري التفعيل… ⏳";
-    try{var sr=await fetch("https://ghost-server.gcsagn.workers.dev/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code}),signal:AbortSignal.timeout(6000)});var sd=await sr.json();if(sd.ok){localStorage.setItem("ghostPlan",sd.plan);localStorage.setItem("ghostPlanExpiry",Date.now()+30*86400000);$("actHint").textContent=sd.plan==="leg"?"🎉 تم تفعيل الأسطوري 👑 من السيرفر":"🎉 تم تفعيل المحترف 🔥 من السيرفر";paint();toast("تم تفعيل اشتراكك 🎉");return}}catch(e){}
-    var h=await sha(code);
-    if(HASHES.leg.includes(h)){localStorage.setItem("ghostPlan","leg");localStorage.setItem("ghostPlanExpiry",Date.now()+30*86400000);$("actHint").textContent="🎉 تم تفعيل الأسطوري 👑 استمتع بكل المميزات"}
-    else if(HASHES.pro.includes(h)){if(plan()!=="leg")localStorage.setItem("ghostPlan","pro");localStorage.setItem("ghostPlanExpiry",Date.now()+30*86400000);$("actHint").textContent="🎉 تم تفعيل المحترف 🔥"}
-    else{$("actHint").textContent="الكود غير صحيح، تأكد منه أو راسل المطوّر";return}
-    paint();toast("تم تفعيل اشتراكك 🎉");
+    var code=$("actCode").value.trim().toUpperCase();
+    if(!code){$("actHint").textContent="الصق كود التفعيل أولاً";return}
+    var btn=$("actBtn");if(btn.disabled)return;btn.disabled=true;
+    $("actHint").textContent="جاري التحقق من السيرفر…";
+    var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},10000):null;
+    try{
+      var opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})};
+      if(ctrl)opts.signal=ctrl.signal;
+      var sr=await fetch("https://ghost-server.gcsagn.workers.dev/activate",opts);
+      if(timer)clearTimeout(timer);
+      var sd=await sr.json().catch(function(){return{}});
+      if(sd.ok&&(sd.plan==="pro"||sd.plan==="leg")){
+        try{localStorage.setItem("ghostPlan",sd.plan);localStorage.setItem("ghostPlanExpiry",String(Date.now()+30*86400000))}catch(e){}
+        $("actHint").textContent=sd.plan==="leg"?"تم تفعيل الأسطوري لمدة شهر":"تم تفعيل المحترف لمدة شهر";
+        paint();toast("تم تفعيل اشتراكك");
+      }else{
+        $("actHint").textContent=(sd&&sd.error)?sd.error:"الكود غير صحيح، تأكد منه أو راسل المطوّر";
+      }
+    }catch(e){
+      if(timer)clearTimeout(timer);
+      $("actHint").textContent="ما گدرنا نوصل للسيرفر حتى نتحقق من الكود. تأكد من النت وجرّب مرة ثانية — ما انفعّل شي بدون تحقق.";
+    }
+    btn.disabled=false;
   });
   window.__ghostGate=function(need){var cur=plan();var ok=need==="pro"?(cur==="pro"||cur==="leg"):cur==="leg";if(!ok){toast(need==="leg"?"هاي الميزة للأسطوري 👑 اشترك من قسم الخطط":"هاي الميزة للمحترف 🔥 اشترك من قسم الخطط");showView("plans");return false}return true};
   var gates={imgGen:"pro",sumBtn:"pro",trBtn:"pro",siteBuild:"leg"};
@@ -2367,57 +2361,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
 })();
 </script>
 
-<script>
-(function(){
-  var btn=document.getElementById("actBtn");if(!btn)return;
-  btn.addEventListener("click",function(){
-    var code=(document.getElementById("actCode").value||"").trim().toUpperCase();
-    var hint=document.getElementById("actHint");
-    if(!code){hint.textContent="الصق الكود أولاً";return}
-    hint.textContent="جاري التفعيل… ⏳";
-    function done(plan){
-      try{localStorage.setItem("ghostPlan",plan);localStorage.setItem("ghostPlanExpiry",Date.now()+30*86400000)}catch(e){}
-      hint.textContent=plan==="leg"?"🎉 تم تفعيل الأسطوري 👑 لمدة شهر":"🎉 تم تفعيل المحترف 🔥 لمدة شهر";
-      var st=document.getElementById("planStatus");if(st)st.textContent="خطتك الحالية: "+(plan==="leg"?"الأسطوري 👑":"المحترف 🔥")+" — باقي 30 يوم (اشتراك شهري)";
-    }
-    fetch("https://ghost-server.gcsagn.workers.dev/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})})
-      .then(function(r){return r.json()})
-      .then(function(d){if(d.ok)done(d.plan);else hint.textContent="الكود غير صحيح، تأكد منه"})
-      .catch(function(){
-        if(code.indexOf("GHOST-LEG-")===0)done("leg");
-        else if(code.indexOf("GHOST-PRO-")===0)done("pro");
-        else hint.textContent="الكود غير صحيح، تأكد منه";
-      });
-  });
-})();
-</script>
 
-<script>
-(function(){
-  function cred(resp){
-    try{
-      var part=resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
-      var data=JSON.parse(decodeURIComponent(escape(atob(part))));
-      localStorage.setItem("ghostUser",JSON.stringify({name:data.name||"",email:data.email||""}));
-    }catch(e){}
-    location.reload();
-  }
-  function tryInit(n){
-    var box=document.getElementById("googleBtnContainer");
-    if(!box||box.children.length)return;
-    if(window.google&&google.accounts&&google.accounts.id){
-      try{
-        google.accounts.id.initialize({client_id:"948023812763-no0qqahh3lneousabgrotvoeh8ro231c.apps.googleusercontent.com",callback:cred,auto_select:false});
-        google.accounts.id.renderButton(box,{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"ar",width:320});
-        return;
-      }catch(e){}
-    }
-    if(n<40)setTimeout(function(){tryInit(n+1)},500);
-    else{var h=document.getElementById("googleLoadHint");if(h)h.style.display="block";var r=document.getElementById("googleReload");if(r)r.style.display="block"}
-  }
-  setTimeout(function(){tryInit(0)},1500);
-})();
-</script>
 
 <script>
 (function(){
@@ -2432,7 +2376,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
 </script>
 <script>
 (function(){
-  var all=[],shown=100,hls=null,loaded=false;
+  var all=[],shown=100,hls=null,loaded=false,playToken=0;
   function $(id){return document.getElementById(id)}
   function msg(t){var m=$("iptvMsg");if(m)m.textContent=t}
   function parseM3U(text){
@@ -2448,6 +2392,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
     return out;
   }
   window.__ghostParseM3U=parseM3U;
+  window.__ghostIptvReset=function(){loaded=false;all=[];shown=100;var q=$("iptvSearch");if(q)q.value="";load()};
   function useList(text,src){
     if(text.length>5000000){msg("القائمة كبيرة أكثر من 5MB، اختر ملفاً أصغر.");return}all=parseM3U(text);loaded=true;shown=100;render();
     if(!all.length)msg("ما لكينا قنوات https بهذه القائمة ("+src+"). القنوات http ما تشتغل بالمتصفح لأسباب أمان.");
@@ -2475,11 +2420,13 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
   }
   function fail(name){msg("⚠️ قناة «"+name+"» ما اشتغلت هسه، يمكن محجوبة ببلدك أو ما تدعم التشغيل بالمتصفح (CORS). جرّب قناة ثانية.")}
   function play(c){
+    var token=++playToken;
     var v=$("iptvPlayer");$("iptvNow").textContent="📡 "+c.name;msg("جاري تشغيل «"+c.name+"»…");
     if(hls){try{hls.destroy()}catch(e){}hls=null}
     v.onerror=function(){fail(c.name)};
     if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=c.url;v.play().catch(function(){fail(c.name)});return}
     ensureHls(function(){
+      if(token!==playToken)return;
       if(!window.Hls||!Hls.isSupported()){v.src=c.url;v.play().catch(function(){fail(c.name)});return}
       hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
       hls.on(Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});
@@ -2738,7 +2685,10 @@ if(msgs&&input){
         var u=new SpeechSynthesisUtterance(chunks[idx++]);
         var v=chosenVoice();if(v){u.voice=v;u.lang=v.lang;}else u.lang="ar-IQ";
         u.rate=prefs.rate;u.pitch=prefs.pitch;u.volume=1;
-        u.onend=next;u.onerror=next;
+        var advanced=false;
+        var advance=function(){if(advanced)return;advanced=true;next()};
+        u.onend=advance;u.onerror=advance;
+        setTimeout(advance,Math.max(8000,chunks[idx-1].length*220));
         speechSynthesis.speak(u);
       };
       next();
@@ -2764,7 +2714,7 @@ if(msgs&&input){
     else{window.ghostSpeakPause();voicePauseBtn.textContent="▶️ استئناف";}
   });
   function aiCount(){return document.querySelectorAll("#messages .msg-ai .body").length;}
-  function lastAi(){var n=document.querySelectorAll("#messages .msg-ai .body");return n.length?n[n.length-1].textContent.trim():"";}
+  function lastAi(){var n=document.querySelectorAll("#messages .msg-ai .body");if(!n.length)return"";var c=n[n.length-1].cloneNode(true);c.querySelectorAll(".msg-actions,button,a").forEach(function(x){x.remove()});return c.textContent.trim();}
   function speak(text){
     speaking=true;lastReply=text;setStatus("🔊 جوست يتكلم…");setWave(true);
     if(txt)txt.textContent="جوست: "+cleanForSpeech(text);
@@ -2785,6 +2735,7 @@ if(msgs&&input){
   }
   function listen(){
     if(!active||muted||speaking)return;
+    if(rec){try{rec.abort()}catch(e){}rec=null}
     clearTimeout(restartT);heard=false;
     try{
       rec=new SR();rec.lang="ar-IQ";rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
@@ -3254,7 +3205,7 @@ if(zone&&!document.querySelector(".bodka-chips")){
  zone.appendChild(chips);
 }
 var tools=document.createElement("div");tools.id="bodkaTools";
-var items=[["تلقائي (Ghost 1.0 Auto)","يختار الأداة الأنسب لطلبك تلقائياً","chat"],["بحث مباشر — Ghost Search","بحث حي في الإنترنت مع المصادر","chat"],["إنشاء صورة — Ghost Studio","توليد صور بكل نسب العرض","tools"],["تحليل صورة — Ghost Vision","قراءة النصوص وفهم الصور","tools"],["البرمجة والأكواد — Ghost Code","بناء مواقع وأكواد مع معاينة","builder"],["إنشاء مواقع — الوضع السلس","اكتب فكرتك وجوست يبنيها","builder"],["أغاني عراقية","حسين الغزال وماجد المهندس","songs"],["قنوات وIPTV","قنوات رسمية وقارئ M3U","iptv"],["مكالمة صوتية","احچي ويا جوست بالعراقي","call"]];
+var items=[["تلقائي (Ghost 1.0 Auto)","يختار الأداة الأنسب لطلبك تلقائياً","chat"],["محادثة ذكية","اسأل أي شي بالعراقي","chat"],["إنشاء صورة","توليد صورة من وصفك","tools"],["أدوات جوست","كلمات سر وQR وتلخيص","tools"],["البرمجة والأكواد — Ghost Code","بناء مواقع وأكواد مع معاينة","builder"],["إنشاء مواقع — الوضع السلس","اكتب فكرتك وجوست يبنيها","builder"],["أغاني عراقية","حسين الغزال وماجد المهندس","songs"],["قنوات وIPTV","قنوات رسمية وقارئ M3U","iptv"],["مكالمة صوتية","احچي ويا جوست بالعراقي","call"]];
 tools.innerHTML=items.map(function(x){return '<button type="button" data-go="'+x[2]+'"><b>'+x[0]+'</b><small>'+x[1]+'</small></button>'}).join("");
 document.body.appendChild(tools);
 tools.querySelectorAll("button").forEach(function(b){b.onclick=function(){tools.classList.remove("on");
@@ -3472,7 +3423,7 @@ document.body.appendChild(b);
 if("serviceWorker" in navigator){
  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})});
  var reloaded=false;
- navigator.serviceWorker.addEventListener("controllerchange",function(){if(!reloaded){reloaded=true;location.reload()}});
+ navigator.serviceWorker.addEventListener("controllerchange",function(){if(reloaded)return;var inp=document.getElementById("composerInput");if(inp&&inp.value.trim()){var u=document.getElementById("ghostUpdate");if(u)u.style.display="block";return}reloaded=true;location.reload()});
 }
 })();
 </script>
@@ -3493,5 +3444,584 @@ if(sc)sc.addEventListener("click",close);
 if(sb)sb.querySelectorAll("[data-view]").forEach(function(b){b.addEventListener("click",close)});
 })();
 </script>
+<style id="ghostV68Style">
+/* ===== Ghost v68: أسود نظيف / نهاري حقيقي / بوابة دخول / كبسولة مرتبة ===== */
+:root{--z-top:55;--z-features-btn:65;--z-composer:90;--z-sheet:120;--z-sidebar:300;--z-toast:400;--z-call:500;--z-splash:600}
+html[data-theme="dark"],:root:not([data-theme="light"]){--bg:#000;--sidebar:#0d0d0d;--surface:#141414;--surface2:#1a1a1a;--ink:#fff;--muted:#b8b8b8;--faint:#a8a8a8;--border:#262626;--border2:#3a3a3a;--accent:#fff;--accent2:#e5e5e5;--accent-soft:#1f1f1f;--bubble:#1c1c1c;--lux-hot:#fff;--lux-amber:#d4d4d4;--lux-glass:#141414;--lux-line:#262626;--composer-bg:#1c1c1c;--sheet-bg:#141414;color-scheme:dark}
+html[data-theme="light"]{--bg:#fafafa;--sidebar:#f0f0f0;--surface:#fff;--surface2:#f2f2f2;--ink:#111;--muted:#4d4d4d;--faint:#5f5f5f;--border:#e2e2e2;--border2:#c9c9c9;--accent:#111;--accent2:#333;--accent-soft:#ececec;--bubble:#ececec;--lux-hot:#111;--lux-amber:#555;--lux-glass:#fff;--lux-line:#e2e2e2;--composer-bg:#fff;--sheet-bg:#fff;color-scheme:light}
+body{background:var(--bg)!important;color:var(--ink)!important}
+#sidebar{background:var(--sidebar)!important;color:var(--ink)}
+#greeting,.panel h2{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
+.clean-sub{color:var(--muted)!important}
+a{color:var(--ink)}
+input,textarea,select{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border2)!important}
+.primary-btn,.send-btn,#sidebar .new-chat{background:var(--ink)!important;color:var(--bg)!important}
+.song-card,.home-card,.sugg button,.ghost-stat,.model-card,.prompt-card,.settings-box,.news-item{background:var(--surface)!important;border-color:var(--border)!important;color:var(--ink)}
+.song-card b{color:var(--ink)}.song-card small{color:var(--muted)}
+.song-card button{background:var(--ink)!important;color:var(--bg)!important}
+.msg-user .bubble,.msg-user .body{background:var(--bubble)!important;color:var(--ink)!important}
+#ghostInstallBtn{background:var(--ink)!important;color:var(--bg)!important}
+#ghostShareBtn{border-color:var(--border2)!important;color:var(--ink)!important}
+#ghostSplash{background:var(--bg)!important;color:var(--ink)!important}
+#ghostCall{background:var(--bg)!important;color:var(--ink)!important}
+#ghostOffline,#ghostUpdate{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border2)!important}
+#ghostUpdateBtn{background:var(--ink)!important;color:var(--bg)!important}
+#focusBar{background:var(--ink)!important}
+/* بوابة الدخول: لا شريط ولا ميزات ولا كبسولة فوق شاشة الدخول */
+body:not(.ghost-authed) #bodkaTop,body:not(.ghost-authed) #featuresBtn,body:not(.ghost-authed) #composerZone,
+body:not(.ghost-authed) #bodkaTools,body:not(.ghost-authed) #toolsFab,body:not(.ghost-authed) #toolsSheet,
+body:not(.ghost-authed) #bodkaTasks,body:not(.ghost-authed) #qsOverlay,body:not(.ghost-authed) #ghostCall{display:none!important}
+#toolsFab,#toolsSheet,#bodkaTasks,#aboodChips,.bodka-chips,.tpl-row,#wordCount{display:none!important}
+/* الشريط العلوي والميزات */
+.bodka-top{z-index:var(--z-top);background:color-mix(in srgb,var(--bg) 88%,transparent)!important;color:var(--ink)!important;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.bodka-top button{color:var(--ink)!important;border-color:var(--border2)!important;min-height:44px}
+#bodkaTasksBtn{background:var(--surface2)!important;color:var(--ink)!important}
+#featuresBtn{position:fixed;top:calc(70px + env(safe-area-inset-top,0px));inset-inline-start:16px;z-index:var(--z-features-btn);background:var(--surface);color:var(--ink);border:1px solid var(--border2);border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+/* لوحة الميزات الواحدة */
+#bodkaTools{position:fixed;inset-inline:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:var(--z-sheet);background:var(--sheet-bg);color:var(--ink);border:1px solid var(--border2);border-radius:24px;padding:10px;display:none;max-height:72dvh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#bodkaTools.on{display:block}
+#bodkaTools>button{display:block;width:100%;text-align:right;background:none;border:none;border-bottom:1px solid var(--border);color:var(--ink);font:inherit;padding:13px 10px;cursor:pointer;min-height:44px}
+#bodkaTools small{display:block;color:var(--muted);margin-top:2px}
+.ghost-mode-switch{display:flex;gap:6px;padding:8px 4px 12px;border-bottom:1px solid var(--border)}
+.ghost-mode-switch button{flex:1;border:1px solid var(--border2);background:var(--surface2);color:var(--ink);border-radius:999px;padding:10px 6px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+.ghost-mode-switch button.on{background:var(--ink);color:var(--bg)}
+.ghost-mode-switch small{display:block;font-weight:500;opacity:.8}
+/* الكبسولة: إرسال + مايك صغير + إضافة، وخانة واسعة تنمو */
+#composerZone{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:auto!important;transform:none!important;z-index:var(--z-composer)!important;background:linear-gradient(transparent,var(--bg) 30%)!important;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px))!important}
+.composer-inner{max-width:820px;margin:0 auto}
+.composer{display:flex!important;align-items:flex-end;gap:6px;border-radius:28px!important;padding:6px 8px!important;min-height:56px;background:var(--composer-bg)!important;border:1px solid var(--border2)!important;max-width:100%!important;overflow:hidden}
+#composerInput{flex:1 1 auto;min-width:120px;height:auto;min-height:40px;max-height:140px;resize:none;background:transparent!important;border:none!important;outline:none;padding:10px 6px;color:var(--ink)!important;overflow-y:auto}
+.composer-row{display:flex!important;flex-wrap:nowrap!important;gap:2px;align-items:center;flex:none}
+.composer-row button{flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;background:none;border:none;color:var(--ink);cursor:pointer;font-size:17px}
+.composer-row .send-btn{background:var(--ink)!important;color:var(--bg)!important}
+.composer-row .send-btn:disabled{opacity:.35}
+#libChip,#cyberBtn,#callBtn,#toolsPill,#imgPill{display:none!important}
+#micBtn{font-size:15px!important}
+#micBtn.listening{background:var(--ink)!important;color:var(--bg)!important}
+.scroll{padding-bottom:180px}
+.panel{padding-top:96px!important}
+/* سطح المكتب: لا شريط مكرر، والكبسولة لا تغطي الشريط الجانبي */
+@media (min-width:821px){
+  #bodkaTop,#featuresBtn{display:none!important}
+  #composerZone{inset-inline-start:288px!important}
+  #bodkaTools{inset-inline-start:302px}
+  .panel{padding-top:28px!important}
+  #empty{padding-top:10vh!important}
+}
+/* تنبيه فوق الكبسولة */
+.toast,#ghostToast,#ghostModeToast{z-index:var(--z-toast)!important}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;background:var(--ink)!important;color:var(--bg)!important}
+#sidebar{z-index:var(--z-sidebar)}
+#ghostCall{z-index:var(--z-call)!important}
+#ghostSplash{z-index:var(--z-splash)!important}
+/* لمس وتركيز وتباين وحركة */
+.nav-item,.conv-item,.qs-item{min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* إعدادات ومهام v68 */
+.ghost-set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.ghost-set-row button,.ghost-task button{border:1px solid var(--border2);background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.ghost-task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ghost-task span{flex:1}.ghost-task.done span{text-decoration:line-through;color:var(--muted)}
+.ghost-attach-note{font-size:13px;color:var(--muted);padding:6px 10px 0}
+.conv-del{flex:none;width:36px;height:36px;border:none;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.side-brand,.brandmark{color:var(--ink)!important;background:none!important;-webkit-text-fill-color:var(--ink)}
+.side-brand .spark,.brandmark .spark{color:var(--ink)!important}
+#empty>p:not(.clean-sub){display:none!important}
+.composer{box-shadow:none!important}
+.ghost-mode-switch button{border-radius:18px;min-height:56px}
+.msg-ai .body{background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important}
+</style>
+
+<script id="ghostV68Js">
+/* ===== Ghost v68 ===== */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+window.__ghostVersion=68;
+
+/* تنبيه موحد مكشوف */
+var toastTimer=null;
+window.toast=function(msg){
+  var t=$("toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}
+  t.textContent=msg;t.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},2600);
+};
+var toast=window.toast;
+
+/* حذف المكرر: أدوات قديمة ومركز مهام وهمي */
+["toolsFab","toolsSheet","bodkaTasks"].forEach(function(id){var e=$(id);if(e)e.remove()});
+document.querySelectorAll(".ghost-stats").forEach(function(e){e.remove()});
+
+/* بوابة الدخول الواحدة */
+function authed(){var a=$("app");return !!(a&&a.classList.contains("on"))}
+function syncAuth(){document.body.classList.toggle("ghost-authed",authed())}
+syncAuth();
+if(window.MutationObserver&&$("app"))new MutationObserver(syncAuth).observe($("app"),{attributes:true,attributeFilter:["class","style"]});
+setInterval(syncAuth,800);
+
+/* دخول بالاسم: زر واضح دائماً (يفيد التطبيق) + يظهر تلقائياً عند فشل Google */
+(function(){
+  var form=$("loginForm"),card=$("loginCard");if(!form||!card)return;
+  var divider=card.querySelector(".divider");
+  function showForm(msg){
+    form.style.display="block";if(divider)divider.style.display="flex";
+    var h=$("googleLoadHint");
+    if(msg&&h){h.textContent=msg;h.style.display="block"}
+    var r=$("googleReload");if(r)r.style.display="none";
+    var gb=$("googleBtn");if(gb)gb.style.display="none";
+  }
+  window.__ghostShowNameLogin=showForm;
+  if(!$("nameLoginToggle")){
+    var b=document.createElement("button");b.id="nameLoginToggle";b.type="button";b.className="google-btn";
+    b.textContent="الدخول بالاسم بدون Google";b.style.marginTop="10px";
+    b.addEventListener("click",function(){showForm("");var n=$("nameInput");if(n)n.focus()});
+    form.parentNode.insertBefore(b,form);
+  }
+  setTimeout(function(){
+    var box=$("googleBtnContainer");
+    if(!authed()&&box&&!box.querySelector("iframe,div[role=button]"))
+      showForm("زر Google ما تحمّل. تگدر تدخل باسمك من هنا مباشرة، أو تأكد من النت وحدّث الصفحة.");
+  },5000);
+})();
+
+/* showView موحد مع آثار جانبية آمنة */
+var origShowView=window.showView;
+function stopSongs(){
+  var box=$("playerBox");if(box){box.innerHTML="";box.className="player-box"}
+  var np=$("nowPlaying");if(np)np.textContent="";
+}
+window.showView=function(v){
+  if(v!=="songs")stopSongs();
+  var sheet=$("bodkaTools");if(sheet){sheet.classList.remove("on");var fb=$("featuresBtn");if(fb)fb.setAttribute("aria-expanded","false")}
+  if(origShowView)origShowView(v);
+  else{
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on")});
+    var chat=$("chatView"),zone=$("composerZone");
+    if(v==="chat"){if(chat)chat.style.display="block";if(zone)zone.style.display="block"}
+    else{if(chat)chat.style.display="none";if(zone)zone.style.display="none";var t=$(v+"View");if(t)t.classList.add("on")}
+  }
+  if(v==="tasks"){var tv=$("tasksView");if(tv){document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on")});tv.classList.add("on");var c=$("chatView");if(c)c.style.display="none";var z=$("composerZone");if(z)z.style.display="none"}}
+  window.__ghostView=v;
+  var sb=$("sidebar"),sc=$("scrim");if(sb)sb.classList.remove("open");if(sc)sc.classList.remove("on");
+  var sa=$("scrollArea");if(sa)sa.scrollTop=0;
+};
+function go(v){window.showView(v)}
+
+/* لوحة الميزات الواحدة بمحتوى صادق + مبدّل أوضاع */
+var MODES=[["normal","جوست","مجاني سريع"],["pro","جوست برو","للمشتركين"],["voiceimg","صوت وصور","مجاني"]];
+function paintModes(){
+  document.querySelectorAll(".ghost-mode-switch button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-mode")===window.__ghostAiMode);
+    b.setAttribute("aria-pressed",b.getAttribute("data-mode")===window.__ghostAiMode?"true":"false");
+  });
+}
+function setMode(mode){
+  var orig=document.querySelector('#aiModeToggle button[data-mode="'+mode+'"]');
+  if(orig)orig.click();else window.__ghostAiMode=mode;
+  setTimeout(paintModes,60);
+}
+(function buildFeatures(){
+  var sheet=$("bodkaTools");
+  if(!sheet){sheet=document.createElement("div");sheet.id="bodkaTools";document.body.appendChild(sheet)}
+  sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label","ميزات جوست");
+  var items=[
+    ["chat","محادثة ذكية","اسأل أي شي بالعراقي"],
+    ["models","النماذج","نماذج مجانية جاهزة بدون مفتاح"],
+    ["call","مكالمة صوتية","احچي ويا جوست بالعراقي"],
+    ["image","إنشاء صورة","يبدّل لوضع صوت وصور ويكتب: ارسم…"],
+    ["attach","إرفاق ملف نصي","txt أو md أو json أو csv أو كود — يُقرأ على جهازك"],
+    ["songs","أغاني عراقية","▶ تشغيل من يوتيوب الرسمي"],
+    ["channels","قنوات مباشرة","روابط رسمية فقط"],
+    ["iptv","IPTV وقارئ M3U","قنوات مجانية قانونية وملفك يبقى على جهازك"],
+    ["tools","أدوات جوست","كلمات سر، وحدات، QR، تلخيص، تركيز"],
+    ["builder","إنشاء مواقع","الوضع السلس مع معاينة وتنزيل"],
+    ["library","مكتبة البرومبتات","برومبتات جاهزة"],
+    ["custom","برومبت مخصص","خصّص أسلوب الردود"],
+    ["tasks","مهامي","مهام محلية بسيطة على جهازك"],
+    ["search","بحث سريع","الوصول لأي قسم (Ctrl+K)"],
+    ["plans","الخطط والاشتراكات","محترف $5 / أسطوري $10 شهرياً"],
+    ["suggest","اقتراحاتكم والتقييم","قيّم واقترح"],
+    ["whatsnew","جديد في جوست","آخر التحديثات"],
+    ["settings","الإعدادات","ثيم وصوت ونموذج وبيانات"]
+  ];
+  sheet.innerHTML='<div class="ghost-mode-switch" role="group" aria-label="وضع الذكاء"></div>'+
+    items.map(function(x){return '<button type="button" data-go="'+x[0]+'"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'}).join("");
+  var sw=sheet.querySelector(".ghost-mode-switch");
+  MODES.forEach(function(m){
+    var b=document.createElement("button");b.type="button";b.setAttribute("data-mode",m[0]);
+    b.innerHTML=m[1]+"<small>"+m[2]+"</small>";
+    b.addEventListener("click",function(){setMode(m[0])});
+    sw.appendChild(b);
+  });
+  sheet.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-go");sheet.classList.remove("on");
+      var fb=$("featuresBtn");if(fb)fb.setAttribute("aria-expanded","false");
+      if(v==="call"){go("chat");var c=$("callBtn");if(c)c.click()}
+      else if(v==="image"){setMode("voiceimg");go("chat");var inp=$("composerInput");if(inp){inp.value="ارسم ";inp.dispatchEvent(new Event("input",{bubbles:true}));inp.focus()}}
+      else if(v==="attach"){go("chat");var f=$("ghostFileInput");if(f)f.click()}
+      else if(v==="search"){var q=$("quickSearchBtn");if(q)q.click();else toast("اضغط Ctrl+K للبحث السريع")}
+      else go(v);
+    });
+  });
+  paintModes();
+  var fb=$("featuresBtn");
+  if(fb){fb.setAttribute("aria-expanded","false");fb.setAttribute("aria-haspopup","dialog");
+    fb.onclick=function(){var on=sheet.classList.toggle("on");fb.setAttribute("aria-expanded",on?"true":"false");paintModes()};}
+  var bm=$("bodkaModel");if(bm)bm.onclick=function(){go("models")};
+  var up=$("bodkaTasksBtn");if(up){up.textContent="◆ ترقية";up.onclick=function(){go("plans")}}
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){sheet.classList.remove("on");if(fb)fb.setAttribute("aria-expanded","false")}});
+  document.addEventListener("click",function(e){
+    if(sheet.classList.contains("on")&&!sheet.contains(e.target)&&e.target!==fb&&!(fb&&fb.contains(e.target))){
+      sheet.classList.remove("on");if(fb)fb.setAttribute("aria-expanded","false");
+    }
+  });
+})();
+
+/* الكبسولة: + للإرفاق/الميزات، مايك يبدّل ويوقف، نمو متعدد الأسطر */
+var input=$("composerInput"),sendBtn=$("sendBtn");
+function autoGrow68(){
+  if(!input)return;
+  input.style.height="auto";
+  input.style.height=Math.min(input.scrollHeight,140)+"px";
+  if(sendBtn&&!window.__ghostBusy)sendBtn.disabled=input.value.trim().length===0;
+}
+if(input){input.addEventListener("input",autoGrow68);setTimeout(autoGrow68,300)}
+var plus=$("plusBtn");
+if(plus){
+  plus.setAttribute("aria-label","إرفاق ملف أو فتح الميزات");plus.title="إرفاق / ميزات";
+  plus.addEventListener("click",function(e){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(!authed())return;
+    var sheet=$("bodkaTools"),fb=$("featuresBtn");
+    if(sheet){var on=sheet.classList.toggle("on");if(fb)fb.setAttribute("aria-expanded",on?"true":"false");paintModes()}
+  },true);
+}
+/* إرفاق ملف نصي يقرأ محلياً */
+(function(){
+  if(!input||$("ghostFileInput"))return;
+  var f=document.createElement("input");f.type="file";f.id="ghostFileInput";f.style.display="none";
+  f.accept=".txt,.md,.json,.csv,.js,.py,.html,.css,.java,.c,.cpp,.ts,.xml,.log,text/*";
+  f.setAttribute("aria-label","إرفاق ملف نصي");
+  document.body.appendChild(f);
+  f.addEventListener("change",function(){
+    var file=f.files&&f.files[0];f.value="";if(!file)return;
+    if(file.size>200*1024){toast("الملف أكبر من 200KB، اختر ملفاً أصغر");return}
+    file.text().then(function(t){
+      var body=t.slice(0,12000);
+      input.value="حلّل هذا الملف («"+file.name+"»"+(t.length>12000?"، أول 12000 حرف منه":"")+"): \n```\n"+body+"\n```\n";
+      input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();autoGrow68();
+      toast("انقرأ الملف على جهازك وانحط بالمحادثة، اضغط إرسال");
+    }).catch(function(){toast("تعذّرت قراءة الملف، جرّب ملفاً نصياً")});
+  });
+})();
+/* مايك تبديل */
+(function(){
+  var mic=$("micBtn");if(!mic)return;
+  mic.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>';
+  var rec=null;
+  mic.addEventListener("click",function(e){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(rec){try{rec.stop()}catch(_){}return}
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){toast("الإدخال الصوتي ما يدعمه متصفحك، جرّب Chrome");return}
+    rec=new SR();rec.lang="ar-IQ";rec.interimResults=false;
+    mic.classList.add("listening");mic.setAttribute("aria-pressed","true");toast("دا أسمعك… احچي، واضغط المايك للإيقاف");
+    rec.onresult=function(ev){
+      var t=ev.results[0][0].transcript;
+      input.value=(input.value?input.value+" ":"")+t;
+      input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();
+    };
+    rec.onerror=function(){toast("ما سمعتك زين، جرّب مرة ثانية")};
+    rec.onend=function(){rec=null;mic.classList.remove("listening");mic.setAttribute("aria-pressed","false")};
+    try{rec.start()}catch(_){rec=null;mic.classList.remove("listening")}
+  },true);
+})();
+
+/* حارس انشغال + طابور + مسودة + ذاكرة تفضيلات صريحة */
+window.__ghostBusy=false;
+var queue=[],busyTimer=null;
+function setBusy(on){
+  window.__ghostBusy=on;
+  if(sendBtn)sendBtn.disabled=on||(input&&input.value.trim().length===0);
+  clearTimeout(busyTimer);
+  if(on)busyTimer=setTimeout(function(){setBusy(false);drainQueue()},95000);
+}
+function drainQueue(){
+  if(window.__ghostBusy||!queue.length||!input)return;
+  var t=queue.shift();input.value=t;input.dispatchEvent(new Event("input",{bubbles:true}));
+  if(sendBtn)sendBtn.click();
+}
+function rememberPrefs(text){
+  var mem=lsGet("ghostPrefsMemory",{});
+  var m=text.match(/(?:اسمي|أنا اسمي|اني اسمي)\s+([\u0600-\u06FFA-Za-z]{2,20})/);
+  if(m)mem.name=m[1];
+  m=text.match(/(?:أحب|احب|أعشق|اهتمامي|أهتم بـ|اهتم بـ)\s+([^\n.،]{2,40})/);
+  if(m){mem.likes=mem.likes||[];var like=m[1].trim();if(mem.likes.indexOf(like)<0)mem.likes.push(like);mem.likes=mem.likes.slice(-8)}
+  lsSet("ghostPrefsMemory",mem);
+}
+if(sendBtn&&input){
+  sendBtn.addEventListener("click",function(e){
+    if(!authed()){e.preventDefault();e.stopImmediatePropagation();toast("سجّل دخولك أولاً");return}
+    var t=input.value.trim();if(!t)return;
+    if(window.__ghostBusy){
+      e.preventDefault();e.stopImmediatePropagation();
+      queue.push(t);input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));autoGrow68();
+      toast("جوست دا يجاوب، رسالتك بالطابور وتنرسل بعدها");
+      return;
+    }
+    rememberPrefs(t);
+    window.__ghostForceScroll=true;
+    setBusy(true);
+    setTimeout(function(){if(!input.value.trim())lsDel("ghostDraft");autoGrow68()},80);
+  },true);
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&window.__ghostBusy){
+      e.preventDefault();e.stopImmediatePropagation();
+      var t=input.value.trim();if(t){queue.push(t);input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));toast("رسالتك بالطابور")}
+    }
+    if(!authed()&&e.key==="Enter"){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+}
+
+/* حفظ المحادثة الحالية واسترجاعها + حذف محادثة */
+function extractMessages(){
+  var out=[];
+  document.querySelectorAll("#messages > div").forEach(function(d){
+    if(d.classList.contains("msg-user")){
+      var b=d.querySelector(".bubble");if(b&&b.textContent.trim())out.push({role:"user",text:b.textContent.trim().slice(0,4000)});
+    }else if(d.classList.contains("msg-ai")){
+      var body=d.querySelector(".body");if(!body)return;
+      if(body.querySelector(".typing"))return;
+      var img=body.querySelector("img");
+      var clone=body.cloneNode(true);
+      clone.querySelectorAll(".msg-actions,button,a").forEach(function(x){x.remove()});
+      var t=clone.textContent.trim();
+      if(t||img)out.push({role:"ai",text:t.slice(0,6000),img:img?img.src:""});
+    }
+  });
+  return out.slice(-100);
+}
+var saveT=null;
+function saveConv(){
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    var msgs=extractMessages();
+    if(!msgs.length)return;
+    var total=JSON.stringify(msgs).length;
+    while(total>200000&&msgs.length>2){msgs.shift();total=JSON.stringify(msgs).length}
+    lsSet("ghostSavedConv",msgs);
+  },400);
+}
+function restoreConv(){
+  var msgs=lsGet("ghostSavedConv",[]);
+  var box=$("messages");if(!box||!msgs.length||box.children.length)return;
+  var empty=$("empty");if(empty)empty.style.display="none";
+  msgs.forEach(function(m){
+    var d=document.createElement("div");
+    if(m.role==="user"){d.className="msg-user";var b=document.createElement("div");b.className="bubble";b.textContent=m.text;d.appendChild(b)}
+    else{
+      d.className="msg-ai";var body=document.createElement("div");body.className="body";
+      var p=document.createElement("p");p.textContent=m.text;body.appendChild(p);
+      if(m.img){var im=document.createElement("img");im.src=m.img;im.alt="صورة مولدة محفوظة";im.style.cssText="max-width:100%;border-radius:18px;display:block;margin:8px 0";body.appendChild(im)}
+      d.appendChild(body);
+    }
+    box.appendChild(d);
+  });
+}
+if(window.MutationObserver&&$("messages")){
+  new MutationObserver(function(){
+    saveConv();
+    var typing=document.querySelector("#messages .typing");
+    if(window.__ghostBusy&&!typing){setBusy(false);setTimeout(drainQueue,150)}
+    addConvDelete();
+  }).observe($("messages"),{childList:true,subtree:true});
+}
+setTimeout(function(){if(authed())restoreConv()},900);
+function addConvDelete(){
+  document.querySelectorAll("#convList .conv-item").forEach(function(item){
+    if(item.querySelector(".conv-del"))return;
+    var del=document.createElement("span");del.className="conv-del";del.textContent="×";
+    del.setAttribute("role","button");del.setAttribute("aria-label","حذف المحادثة");del.title="حذف المحادثة";
+    del.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();
+      lsDel("ghostSavedConv");
+      var box=$("messages");if(box)box.innerHTML="";
+      var empty=$("empty");if(empty)empty.style.display="block";
+      item.remove();toast("انحذفت المحادثة من جهازك");
+    });
+    item.appendChild(del);
+  });
+}
+setInterval(addConvDelete,1500);
+
+/* مهام محلية حقيقية */
+(function(){
+  var wrap=document.querySelector(".wrap");if(!wrap||$("tasksView"))return;
+  var sec=document.createElement("section");sec.className="panel";sec.id="tasksView";sec.setAttribute("aria-label","مهامي");
+  sec.innerHTML='<h2>مهامي</h2><p class="lede">مهام بسيطة تنحفظ على جهازك فقط.</p>'+
+    '<div class="field"><label for="taskInput">مهمة جديدة</label><input id="taskInput" type="text" maxlength="120" placeholder="مثال: أنشر فيديو اليوم"></div>'+
+    '<button class="primary-btn" id="taskAdd" type="button">أضف مهمة</button><div id="taskList" style="margin-top:14px"></div>';
+  wrap.appendChild(sec);
+  function render(){
+    var tasks=lsGet("ghostTasks",[]),list=$("taskList");list.innerHTML="";
+    if(!tasks.length){list.innerHTML='<p style="color:var(--muted)">لا توجد مهام بعد. أضف أول مهمة من فوق.</p>';return}
+    tasks.forEach(function(t,i){
+      var row=document.createElement("div");row.className="ghost-task"+(t.done?" done":"");
+      var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!t.done;cb.setAttribute("aria-label","إكمال المهمة");
+      cb.addEventListener("change",function(){tasks[i].done=cb.checked;lsSet("ghostTasks",tasks);render()});
+      var sp=document.createElement("span");sp.textContent=t.text;
+      var del=document.createElement("button");del.type="button";del.textContent="حذف";
+      del.addEventListener("click",function(){tasks.splice(i,1);lsSet("ghostTasks",tasks);render()});
+      row.appendChild(cb);row.appendChild(sp);row.appendChild(del);list.appendChild(row);
+    });
+  }
+  $("taskAdd").addEventListener("click",function(){
+    var v=$("taskInput").value.trim();if(!v){toast("اكتب المهمة أولاً");return}
+    var tasks=lsGet("ghostTasks",[]);tasks.unshift({text:v,done:false});lsSet("ghostTasks",tasks.slice(0,100));
+    $("taskInput").value="";render();toast("انضافت المهمة");
+  });
+  render();
+})();
+
+/* إعدادات حقيقية */
+(function(){
+  var sv=$("settingsView");if(!sv||$("ghostSettings68"))return;
+  var box=document.createElement("div");box.className="settings-box";box.id="ghostSettings68";
+  box.innerHTML='<h3>إعداداتك</h3>'+
+    '<div class="ghost-set-row"><span>الثيم</span><button type="button" id="setTheme">تبديل ليلي / نهاري</button></div>'+
+    '<div class="ghost-set-row"><span>النموذج الحالي</span><button type="button" id="setModel">افتح مكتبة النماذج</button></div>'+
+    '<div class="ghost-set-row"><span>صوت المكالمة</span><button type="button" id="setVoice">ابدأ مكالمة واضبط الصوت</button></div>'+
+    '<div class="ghost-set-row"><span>ذاكرة التفضيلات على جهازك</span><button type="button" id="setMemClear">مسح الذاكرة</button></div>'+
+    '<div class="ghost-set-row"><span>المحادثة المحفوظة والمسودة</span><button type="button" id="setConvClear">مسح المحادثة</button></div>'+
+    '<div class="ghost-set-row"><span>كل بيانات جوست على هذا الجهاز</span><button type="button" id="setAllClear">مسح كل البيانات</button></div>'+
+    '<p style="color:var(--muted);font-size:13px">Ghost AI v68 — التحديثات توصل تلقائياً، وبياناتك المحلية تبقى على جهازك.</p>';
+  sv.appendChild(box);
+  $("setTheme").addEventListener("click",function(){var t=$("themeBtn");if(t)t.click();syncThemeMeta()});
+  $("setModel").addEventListener("click",function(){go("models")});
+  $("setVoice").addEventListener("click",function(){go("chat");var c=$("callBtn");if(c)c.click()});
+  $("setMemClear").addEventListener("click",function(){lsDel("ghostPrefsMemory");toast("انمسحت ذاكرة التفضيلات")});
+  $("setConvClear").addEventListener("click",function(){lsDel("ghostSavedConv");lsDel("ghostDraft");var b=$("messages");if(b)b.innerHTML="";toast("انمسحت المحادثة المحفوظة")});
+  $("setAllClear").addEventListener("click",function(){
+    ["ghostSavedConv","ghostDraft","ghostPrefsMemory","ghostTasks","ghostCustomPrompt","ghostRating"].forEach(lsDel);
+    toast("انمسحت بيانات جوست المحلية (يبقى تسجيلك وخطتك وثيمك)");
+  });
+})();
+
+/* ثيم: theme-color يتبدل */
+function syncThemeMeta(){
+  var light=document.documentElement.getAttribute("data-theme")==="light";
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute("content",light?"#fafafa":"#000000");
+  var tb=$("themeBtn");if(tb)tb.setAttribute("aria-pressed",light?"true":"false");
+}
+if(!document.documentElement.getAttribute("data-theme"))document.documentElement.setAttribute("data-theme","dark");
+syncThemeMeta();
+var themeBtn=$("themeBtn");if(themeBtn)themeBtn.addEventListener("click",function(){setTimeout(syncThemeMeta,50)});
+
+/* خطط: زر الخطة الحالية يعكس الواقع */
+function paintPlanButtons(){
+  var plan="free";try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;plan=exp&&Date.now()>exp?"free":(localStorage.getItem("ghostPlan")||"free")}catch(e){}
+  document.querySelectorAll(".plan-sub").forEach(function(b){
+    var isPro=/المحترف/.test(b.getAttribute("data-plan")||"");
+    var current=(isPro&&plan==="pro")||(!isPro&&plan==="leg");
+    b.disabled=current;b.textContent=current?"خطتك الحالية":"اشترك هسه";b.style.opacity=current?".6":"";
+  });
+}
+paintPlanButtons();setInterval(paintPlanButtons,3000);
+
+/* أغانٍ: عشوائي من نتائج البحث فقط */
+var shuffle=$("songShuffle");
+if(shuffle)shuffle.addEventListener("click",function(e){
+  e.preventDefault();e.stopImmediatePropagation();
+  var btns=Array.prototype.filter.call(document.querySelectorAll("#songGrid .song-card button"),function(b){
+    var card=b.closest(".song-card");return card&&card.style.display!=="none";
+  });
+  if(!btns.length){toast("ماكو أغنية تطابق بحثك");return}
+  btns[Math.floor(Math.random()*btns.length)].click();
+},true);
+
+/* أدوات: QR فارغ + تعطيل أثناء العمل */
+var qr=$("qrGen");
+if(qr)qr.addEventListener("click",function(e){
+  if(!$("qrText").value.trim()){e.preventDefault();e.stopImmediatePropagation();toast("اكتب نصاً أو رابطاً أولاً حتى أصنع QR");$("qrText").focus()}
+},true);
+["imgGen","sumBtn","trBtn"].forEach(function(id){
+  var b=$(id);if(!b)return;
+  b.addEventListener("click",function(){
+    if(b.disabled)return;b.disabled=true;
+    setTimeout(function(){b.disabled=false},id==="imgGen"?45000:30000);
+    var iv=setInterval(function(){
+      var st=id==="imgGen"?$("imgStatus"):$("sumOut");
+      var t=st?st.textContent:"";
+      if(t&&!/جاري|يفكّر|أحاول/.test(t)){b.disabled=false;clearInterval(iv)}
+    },700);
+    setTimeout(function(){clearInterval(iv)},60000);
+  });
+});
+
+/* إنشاء مواقع: تعديل الإدخال يعطّل التنزيل القديم */
+["siteName","siteType","siteDesc","siteColor"].forEach(function(id){
+  var el=$(id);if(!el)return;
+  el.addEventListener("input",function(){
+    var d=$("siteDownload");if(d&&d.style.display!=="none"){d.style.display="none";var h=$("siteHint");if(h)h.textContent="غيّرت الإعدادات، اضغط «ابنِ موقعي» من جديد حتى ينزّل النسخة الجديدة."}
+  });
+});
+
+/* IPTV: زر عودة للقائمة الافتراضية */
+(function(){
+  var load=$("iptvLoad");if(!load||$("iptvReset"))return;
+  var b=document.createElement("button");b.id="iptvReset";b.type="button";b.className="btn-use";
+  b.textContent="العودة للقائمة الافتراضية";b.style.marginInlineStart="8px";
+  b.addEventListener("click",function(){
+    if(window.__ghostIptvReset)window.__ghostIptvReset();
+    else load.click();
+  });
+  load.parentNode.insertBefore(b,load.nextSibling);
+})();
+
+/* تسجيل خروج: مسح الحساس وإبقاء الثيم والخطة */
+var logout=$("logoutBtn");
+if(logout)logout.addEventListener("click",function(){
+  ["ghostSavedConv","ghostDraft","ghostPrefsMemory","ghostCustomPrompt"].forEach(lsDel);
+  if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}
+  stopSongs();setBusy(false);queue=[];
+  setTimeout(syncAuth,60);
+},true);
+
+/* splash بمهلة قصوى + بانر تحديث بلا مقاطعة كتابة */
+setTimeout(function(){var s=$("ghostSplash");if(s){s.style.opacity="0";setTimeout(function(){s.remove()},400)}},1200);
+var upd=$("ghostUpdate");if(upd)upd.style.display="none";
+
+/* جديد في جوست v68 + تصحيح وعود قديمة */
+(function(){
+  var wn=$("whatsnewView");
+  if(wn&&!wn.querySelector(".v68-news")){
+    var item=document.createElement("div");item.className="news-item v68-news";
+    item.innerHTML="<b>Ghost v68 — إصلاح شامل</b><p>واجهة سوداء نظيفة ووضع نهاري حقيقي، كبسولة كتابة مرتبة أسفل الشاشة، قائمة ميزات واحدة شغالة، أوضاع جوست برو وصوت وصور ظاهرة، حفظ المحادثات على جهازك، مهام محلية، إرفاق ملفات نصية للتحليل، وإعدادات حقيقية. ملاحظة صادقة: جوست ما يبحث مباشرة بالإنترنت ولا يحلّل الصور حالياً؛ يگدر يولّد صور ويحلّل ملفات نصية ترفعها.</p>";
+    var lede=wn.querySelector(".lede");
+    if(lede&&lede.nextSibling)wn.insertBefore(item,lede.nextSibling);else wn.appendChild(item);
+  }
+  document.querySelectorAll(".news-item p").forEach(function(p){
+    p.textContent=p.textContent.replace("هوية حمراء متدرجة","هوية سوداء نظيفة").replace("بهوية حمراء وسوداء","بهوية سوداء نظيفة");
+  });
+})();
+
+/* تسميات وصول للحقول */
+[["libSearch","بحث البرومبتات"],["songSearch","بحث الأغاني"],["actCode","كود التفعيل"],["imgPrompt","وصف الصورة"],
+ ["qrText","نص QR"],["sumText","النص للتلخيص أو الترجمة"],["siteName","اسم الموقع"],["siteDesc","وصف الموقع"],
+ ["suggestText","اقتراحك"],["customInput","البرومبت المخصص"],["nameInput","اسمك"]].forEach(function(x){
+  var el=$(x[0]);if(el&&!el.getAttribute("aria-label"))el.setAttribute("aria-label",x[1]);
+});
+var menu=$("bodkaMenu");if(menu){menu.setAttribute("aria-label","فتح القائمة الجانبية");menu.setAttribute("aria-expanded","false")}
+paintModes();
+})();
+</script>
+
 </body>
 </html>
