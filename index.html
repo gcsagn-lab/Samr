@@ -834,8 +834,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 
           <div class="settings-box">
             <h3>📱 مولّد QR</h3>
-            <p>حوّل أي رابط أو نص أو رقم واتساب إلى رمز QR جاهز للطباعة والمشاركة.</p>
-            <input id="qrText" type="text" placeholder="مثال: https://t.me/Cresllmoh" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
+            <p>حوّل أي رابط أو نص أو رقم واتساب إلى رمز QR جاهز للطباعة والمشاركة. <b>تنبيه:</b> النص يُرسل لخدمة QR خارجية لصنع الرمز، فلا تدخل كلمات سر أو أسرار.</p>
+            <input id="qrText" type="text" maxlength="500" placeholder="مثال: https://t.me/Cresllmoh" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
             <button class="primary-btn" id="qrGen" type="button">اصنع QR</button>
             <div style="text-align:center"><img id="qrOut" alt="رمز QR" style="display:none;width:220px;height:220px;border-radius:16px;margin-top:12px;background:#fff;padding:8px"></div>
           </div>
@@ -983,6 +983,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <section class="panel" id="whatsnewView" aria-label="جديد في جوست">
 <h2>✨ جديد في جوست</h2>
 <p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
+<div class="news-item"><b>🛡️ تحديث أمني v77</b><p>فحص أمني شامل: اشتراكك صار مربوطاً بتوكن من السيرفر يتحقق منه الموقع، حدود أشد على التفعيل والمحادثة، وتنبيه خصوصية بصانع QR.</p></div>
 <div class="news-item"><b>🇮🇶 جوست عراق — عقل جوست الجديد</b><p>عقل جوست الخاص اللي بناه صالح فوق أقوى النماذج القوية: يرد بنفس لغة سؤالك بكل اللغات، ترجمة فورية، برمجة ورياضيات خطوة بخطوة، خطط وجداول، إعادة صياغة واختصار وتوسيع، شخصيات (عراقي/رسمي/مبرمج/معلم)، وضع سريع وعميق، رد صوتي، و«ارسم…» لصور FLUX و«سوّي فيديو…» لروابط LTX وWan. بصدق: هو مو Gemini ومو مدرب من الصفر، هو طبقة ذكاء خاصة من صنع صالح فوق نماذج قوية جاهزة بدون مفتاح.</p></div>
 <div class="news-item"><b>🌐 النماذج الجديدة + FLUX وفيديو وصيني</b><p>وضع «النماذج الجديدة» يجمع بس النماذج اللي جبناها تواً بواجهة وتوجيه واحد: «ارسم» لـFLUX داخل جوست، و«سوّي فيديو» لروابط LTX وWan وHunyuan المجانية، وQwen-Image الصيني للصور. نماذج المحادثة القديمة باقية منفصلة مثل ما هي بمكتبة النماذج. FLUX يشتغل مجاناً وبدون مفتاح بحصة مجانية محدودة (صورة كل ~45 ثانية لكل شبكة) مع رجوع تلقائي، وروابط الفيديو تجربة خارجية بحدود حصتها.</p></div>
 <div class="news-item"><b>🎙️🖼️ جوست صوت وصور — مجاني</b><p>وضع مجاني جديد: احچي وياه بمكالمة صوتية أو اكتب ويرد عليك بصوته، وقل «ارسم…» حتى يولّد صورة داخل المحادثة وتگدر تنزّلها.</p></div>
@@ -1192,14 +1193,14 @@ $("suggestTelegram").addEventListener("click",function(){
   var t=$("suggestText").value.trim();
   if(t.length<5){$("suggestHint").textContent="اكتب اقتراحك أولاً (5 حروف على الأقل).";$("suggestText").focus();return}
   copyText("اقتراح لتطوير جوست:\n"+t,"تم نسخ اقتراحك — الصقه بتيليجرام وارسله");
-  window.open("https://t.me/s_a_v_h","_blank");
+  window.open("https://t.me/s_a_v_h","_blank","noopener,noreferrer");
 });
 $("suggestSend").addEventListener("click",function(){
   var t=$("suggestText").value.trim();
   if(t.length<5){$("suggestHint").textContent="اكتب اقتراحك أولاً (5 حروف على الأقل).";$("suggestText").focus();return}
   var title=encodeURIComponent("اقتراح من زائر جوست: "+t.slice(0,60));
   var body=encodeURIComponent("اقتراح من موقع جوست:\n\n"+t+"\n\nالاسم: "+(state.name||"زائر"));
-  window.open("https://github.com/gcsagn-lab/Samr/issues/new?title="+title+"&body="+body,"_blank");
+  window.open("https://github.com/gcsagn-lab/Samr/issues/new?title="+title+"&body="+body,"_blank","noopener,noreferrer");
   $("suggestHint").textContent="شكراً! كمّل الإرسال بصفحة التأكيد، واقتراحك يوصلنا ونراجعه.";
 });
 
@@ -2334,7 +2335,7 @@ window.addEventListener("error",function(e){try{var t=document.getElementById("g
   $("starSend").addEventListener("click",function(){
     var txt="تقييمي لموقع جوست: "+"★".repeat(rating)+" ("+rating+"/5)";
     if(navigator.clipboard)navigator.clipboard.writeText(txt);
-    window.open("https://t.me/s_a_v_h","_blank");
+    window.open("https://t.me/s_a_v_h","_blank","noopener,noreferrer");
     $("starHint").textContent="انسخ التقييم والصقه بتيليجرام وارسله للمطوّر ✈️";
   });
 })();
@@ -2342,12 +2343,12 @@ window.addEventListener("error",function(e){try{var t=document.getElementById("g
 document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("click",function(){
   var txt="أريد الاشتراك بخطة "+b.dataset.plan+" في موقع جوست";
   if(navigator.clipboard)navigator.clipboard.writeText(txt);
-  window.open("https://t.me/s_a_v_h","_blank");
+  window.open("https://t.me/s_a_v_h","_blank","noopener,noreferrer");
   $("planHint").textContent="انسخ رسالة الاشتراك والصقها بتيليجرام للمطوّر صالح ✈️";
 })});
 
 (function(){
-  function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp){localStorage.removeItem("ghostPlan");localStorage.removeItem("ghostPlanExpiry");return "free"}return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
+  function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp){localStorage.removeItem("ghostPlan");localStorage.removeItem("ghostPlanExpiry");localStorage.removeItem("ghostPlanToken");return "free"}var pl=localStorage.getItem("ghostPlan")||"free";if(pl!=="free"&&!localStorage.getItem("ghostPlanToken")&&Date.now()>1800403200000)return "free";return pl}catch(e){return "free"}}
   function label(){return plan()==="leg"?"الأسطوري 👑":plan()==="pro"?"المحترف 🔥":"العادي المجاني"}
   function paint(){var exp=+localStorage.getItem("ghostPlanExpiry")||0;var days=exp?Math.max(0,Math.ceil((exp-Date.now())/86400000)):0;$("planStatus").textContent="خطتك الحالية: "+label()+(plan()!=="free"&&days?" — باقي "+days+" يوم (اشتراك شهري)":"")}
   paint();
@@ -2365,7 +2366,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
       if(timer)clearTimeout(timer);
       var sd=await sr.json().catch(function(){return{}});
       if(sd.ok&&(sd.plan==="pro"||sd.plan==="leg")){
-        try{localStorage.setItem("ghostPlan",sd.plan);localStorage.setItem("ghostPlanExpiry",String(Date.now()+30*86400000))}catch(e){}
+        try{localStorage.setItem("ghostPlan",sd.plan);localStorage.setItem("ghostPlanExpiry",String(sd.expiresAt||(Date.now()+30*86400000)));if(sd.token)localStorage.setItem("ghostPlanToken",sd.token)}catch(e){}
         $("actHint").textContent=sd.plan==="leg"?"تم تفعيل الأسطوري لمدة شهر":"تم تفعيل المحترف لمدة شهر";
         paint();toast("تم تفعيل اشتراكك");
       }else{
@@ -2445,7 +2446,7 @@ document.querySelectorAll(".plan-sub").forEach(function(b){b.addEventListener("c
   function ensureHls(cb){
     if(window.Hls){cb();return}
     var sc=document.createElement("script");
-    sc.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+    sc.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js";sc.integrity="sha384-w6Gb3fXHb5e1LUYa/hYA5Q41bEDglN5ZPCG7Jvnoo8/X90oGnlPqBlBJCe38mEMm";sc.crossOrigin="anonymous";
     sc.onload=cb;sc.onerror=function(){msg("تعذّر تحميل مشغّل HLS، تأكد من النت وجرّب مرة ثانية.")};
     document.head.appendChild(sc);
   }
@@ -2876,7 +2877,7 @@ if(msgs&&input){
 <script>
 /* ---------- وضعا الذكاء: جوست / جوست برو 👑 ---------- */
 (function(){
-  function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp)return "free";return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
+  function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp)return "free";var pl=localStorage.getItem("ghostPlan")||"free";if(pl!=="free"&&!localStorage.getItem("ghostPlanToken")&&Date.now()>1800403200000)return "free";return pl}catch(e){return "free"}}
   var saved="normal";
   try{saved=["pro","voiceimg","full","iraq"].indexOf(localStorage.getItem("ghostAiMode"))>=0?localStorage.getItem("ghostAiMode"):"normal"}catch(e){}
   if(saved==="pro"&&plan()==="free")saved="normal";
@@ -3958,7 +3959,7 @@ var themeBtn=$("themeBtn");if(themeBtn)themeBtn.addEventListener("click",functio
 
 /* خطط: زر الخطة الحالية يعكس الواقع */
 function paintPlanButtons(){
-  var plan="free";try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;plan=exp&&Date.now()>exp?"free":(localStorage.getItem("ghostPlan")||"free")}catch(e){}
+  var plan="free";try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;plan=exp&&Date.now()>exp?"free":(localStorage.getItem("ghostPlan")||"free");if(plan!=="free"&&!localStorage.getItem("ghostPlanToken")&&Date.now()>1800403200000)plan="free"}catch(e){}
   document.querySelectorAll(".plan-sub").forEach(function(b){
     var isPro=/المحترف/.test(b.getAttribute("data-plan")||"");
     var current=(isPro&&plan==="pro")||(!isPro&&plan==="leg");
@@ -4318,6 +4319,7 @@ mark.iraq-hit{background:#ffd54d;color:#000;border-radius:3px}
   });
   document.getElementById("iraqFile").addEventListener("change",function(e){
     var f=e.target.files&&e.target.files[0];if(!f)return;
+    if(f.size>200*1024){alert("الملف أكبر من 200KB، اختر ملفاً نصياً أصغر");e.target.value="";return}
     var r=new FileReader();
     r.onload=function(){ask("حلّل هذا الملف النصي ("+f.name+") ولخّص أهم نقاطه واذكر أي مشاكل أو اقتراحات:\n"+String(r.result||"").slice(0,8000))};
     r.readAsText(f);e.target.value="";
@@ -4496,6 +4498,27 @@ if(wn&&!wn.querySelector(".v76-news")){
 }
 document.addEventListener("click",function(){setTimeout(sync,60)});
 sync();
+})();
+</script>
+<script>
+/* فحص أمني: التحقق من توكن الاشتراك عند السيرفر (v77) */
+(function(){
+  try{
+    var tok=localStorage.getItem("ghostPlanToken");
+    if(!tok)return;
+    fetch("https://ghost-server.gcsagn.workers.dev/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(d){return{status:r.status,d:d}})})
+      .then(function(x){
+        if(x.status===401||x.status===403){
+          localStorage.removeItem("ghostPlan");localStorage.removeItem("ghostPlanExpiry");localStorage.removeItem("ghostPlanToken");
+          if(window.toast)toast("انتهى اشتراكك أو التوكن غير صالح، فعّل كوداً جديداً من قسم الخطط");
+        }else if(x.d&&x.d.ok&&(x.d.plan==="pro"||x.d.plan==="leg")){
+          localStorage.setItem("ghostPlan",x.d.plan);
+          if(x.d.expiresAt)localStorage.setItem("ghostPlanExpiry",String(x.d.expiresAt));
+        }
+        /* غير ذلك (سيرفر قديم/شبكة): نبقي الخطة مؤقتاً حتى لا ينكسر اشتراك صالح */
+      }).catch(function(){});
+  }catch(e){}
 })();
 </script>
 </body>
