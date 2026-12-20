@@ -4039,7 +4039,7 @@ paintModes();
       gb.style.display="flex";
       gb.addEventListener("click",function(){
         var state="";
-        try{if(window.GhostApp&&GhostApp.loginState)state=String(GhostApp.loginState()||"")}catch(e){}
+        try{if(window.GhostApp&&window.GhostApp.loginState)state=String(window.GhostApp.loginState()||"")}catch(e){}
         var url="https://gcsagn-lab.github.io/Samr/?app_login=1"+(state?"&state="+encodeURIComponent(state):"");
         location.href=url; /* الويب فيو يفتح الروابط الخارجية بالمتصفح الافتراضي */
       });
