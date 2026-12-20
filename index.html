@@ -1407,7 +1407,7 @@ function callFreeAI(conv){
   function parse(res){return res.json().catch(function(){return{}}).then(function(data){var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();if(!res.ok||!t)throw new Error("free-ai");if(data.model)window.__ghostLastModel=data.model;return t})}
   function chain(models){if(!models.length)return Promise.reject(new Error("free-ai"));return attempt(models[0]).then(parse).catch(function(){return chain(models.slice(1))})}
   var sel=window.__ghostFreeModel;
-  var order=[];[sel,pro?"upstage/solar-mini-4-5-free":"", "kilo-auto/free","openrouter/free"].forEach(function(m){if(m&&order.indexOf(m)<0)order.push(m)});
+  var order=[];[sel,pro?"nvidia/nemotron-3-ultra-550b-a55b:free":"",pro?"upstage/solar-mini-4-5-free":"", "kilo-auto/free","openrouter/free"].forEach(function(m){if(m&&order.indexOf(m)<0)order.push(m)});
   return chain(order);
 }
 function aiStatus(msg,isErr){
@@ -2924,6 +2924,9 @@ if(msgs&&input){
 /* ---------- مكتبة النماذج 🧠 كلها جاهزة بدون مفتاح ---------- */
 (function(){
   var MODELS=[
+   {id:"ultra",name:"جوست الأقوى 🚀",co:"NVIDIA Nemotron 3 Ultra 550B",free:"nvidia/nemotron-3-ultra-550b-a55b:free",desc:"أقوى نموذج مجاني عندنا: 550 مليار معامل وسياق مليون — للأسئلة الصعبة والبرمجة. إذا وصل حدّه المجاني يرجع جوست تلقائياً لنموذج جاهز ثاني."},
+   {id:"intellect",name:"INTELLECT-4 🧠",co:"Prime Intellect",free:"prime-intellect/intellect-4:free",desc:"نموذج تفكير قوي بسياق مليون — جاهز فوراً بدون مفتاح، مع رجوع تلقائي عند الحد."},
+   {id:"flint",name:"Flint 1.1 🔥",co:"Recursive",free:"recursive/flint-v1.1:free",desc:"نموذج قوي سريع للبرمجة والأسئلة العامة — جاهز فوراً بدون مفتاح."},
    {id:"auto",name:"Ghost Auto",co:"Kilo",free:"kilo-auto/free",desc:"تدوير تلقائي بين النماذج المجانية المتاحة — جاهز فوراً."},
    {id:"solar",name:"Solar Mini 4.5",co:"Upstage",free:"upstage/solar-mini-4-5-free",desc:"سريع وقوي بسياق طويل — جاهز فوراً."},
    {id:"nemotron",name:"Nemotron 3.5 Super",co:"NVIDIA",free:"nvidia/nemotron-3.5-super-vl:free",desc:"تفكير عميق من NVIDIA — جاهز فوراً."},
@@ -2966,7 +2969,7 @@ function $(id){return document.getElementById(id)}
 var empty=$("empty");
 if(empty&&!document.querySelector(".ghost-stats")){
   var stats=document.createElement("div");stats.className="ghost-stats";stats.setAttribute("aria-label","مميزات جوست");
-  stats.innerHTML='<div class="ghost-stat"><b>7 نماذج</b><small>جاهزة فوراً بدون أي مفتاح</small></div>'
+  stats.innerHTML='<div class="ghost-stat"><b>10 نماذج</b><small>جاهزة فوراً بدون أي مفتاح</small></div>'
     +'<div class="ghost-stat"><b>🎙️ صوت وصور</b><small>مكالمة صوتية وتوليد صور</small></div>'
     +'<div class="ghost-stat"><b id="luxVisitors">👥 …</b><small>زوار جوست بالمجموع</small></div>'
     +'<div class="ghost-stat"><b>📡 IPTV</b><small>قنوات وأغاني وأدوات كاملة</small></div>';
@@ -2979,7 +2982,7 @@ if(empty&&!document.querySelector(".ghost-stats")){
 /* extra home cards: models + whatsnew */
 var hc=$("homeCards");
 if(hc&&!hc.querySelector('[data-go="models"]')){
-  [["models","🧠","مكتبة النماذج","7 نماذج جاهزة بدون مفتاح"],["whatsnew","✨","جديد في جوست","آخر التحديثات والميزات"]].forEach(function(c){
+  [["models","🧠","مكتبة النماذج","10 نماذج جاهزة بدون مفتاح"],["whatsnew","✨","جديد في جوست","آخر التحديثات والميزات"]].forEach(function(c){
     var b=document.createElement("button");b.className="home-card";b.type="button";b.setAttribute("data-go",c[0]);
     b.innerHTML='<span class="hc-ic">'+c[1]+'</span><b>'+c[2]+'</b><small>'+c[3]+'</small>';
     b.addEventListener("click",function(){var n=document.querySelector('.nav-item[data-view="'+c[0]+'"]');if(n)n.click();});
@@ -3117,7 +3120,7 @@ var inp=document.getElementById("composerInput");
 if(inp)inp.placeholder="اسأل جوست أي شي، أو اكتب شنو تريد يسويه…";
 var fab=document.createElement("button");fab.id="toolsFab";fab.type="button";fab.textContent="✦ الأدوات";document.body.appendChild(fab);
 var sheet=document.createElement("div");sheet.id="toolsSheet";
-var items=[["💬","محادثة ذكية","اسأل أي شي","chat"],["🌐","إنشاء مواقع","الوضع السلس","builder"],["🎵","أغاني عراقية","اسمع وروّق","songs"],["📺","قنوات مباشرة","رسمية","channels"],["📡","IPTV","قنوات وقارئ M3U","iptv"],["🛠️","أدوات جوست","صور وQR وأكثر","tools"],["📚","البرومبتات","مكتبة جاهزة","library"],["🧠","النماذج","7 نماذج مجانية","models"],["👑","الخطط","محترف وأسطوري","plans"],["💡","اقتراحاتكم","قيّم واقترح","suggest"],["✨","جديد في جوست","آخر التحديثات","whatsnew"],["⚙️","الإعدادات","تحكم كامل","settings"]];
+var items=[["💬","محادثة ذكية","اسأل أي شي","chat"],["🌐","إنشاء مواقع","الوضع السلس","builder"],["🎵","أغاني عراقية","اسمع وروّق","songs"],["📺","قنوات مباشرة","رسمية","channels"],["📡","IPTV","قنوات وقارئ M3U","iptv"],["🛠️","أدوات جوست","صور وQR وأكثر","tools"],["📚","البرومبتات","مكتبة جاهزة","library"],["🧠","النماذج","10 نماذج مجانية","models"],["👑","الخطط","محترف وأسطوري","plans"],["💡","اقتراحاتكم","قيّم واقترح","suggest"],["✨","جديد في جوست","آخر التحديثات","whatsnew"],["⚙️","الإعدادات","تحكم كامل","settings"]];
 sheet.innerHTML='<div class="tools-panel"><h3 style="margin:0">✦ أدوات جوست</h3><p style="color:var(--muted)">كل شي موجود هنا، بضغطة وحدة وبشكل أنظف.</p><div class="tools-grid">'
 +items.map(function(x){return '<button type="button" data-go="'+x[3]+'"><span>'+x[0]+'</span>'+x[1]+'<small>'+x[2]+'</small></button>'}).join("")
 +'</div><button class="primary-btn" id="toolsClose" type="button" style="margin-top:16px">إغلاق</button></div>';
