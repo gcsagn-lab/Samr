@@ -869,6 +869,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
             </div>
             <p id="focusDone" style="text-align:center;margin:12px 0 0;font-weight:700"></p>
           </div>
+          <div class="settings-box" id="ageCalcBox">
+            <h3>🎂 حاسبة عمر Ghost الدقيقة</h3>
+            <p>اختر تاريخ ميلادك ويحسب لك جوست عمرك بالسنوات والشهور والأيام، وكم يوم عشت، وكم باقي لعيد ميلادك الجاي. الحساب يصير <b>محلياً بجهازك فقط</b> وتاريخ ميلادك ما ينحفظ وما يُرسل لأي مكان.</p>
+            <label for="ageBirth" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">تاريخ ميلادك</label>
+            <input id="ageBirth" type="date" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="primary-btn" id="ageCalc" type="button">احسب عمري 🎂</button>
+              <button class="btn-copy" id="ageCopy" type="button" style="display:none">نسخ النتيجة</button>
+            </div>
+            <div id="ageOut" aria-live="polite" style="white-space:pre-wrap;margin-top:12px;line-height:1.9"></div>
+          </div>
         </section>
 
         <!-- برومبت مخصص -->
@@ -983,6 +994,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <section class="panel" id="whatsnewView" aria-label="جديد في جوست">
 <h2>✨ جديد في جوست</h2>
 <p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
+<div class="news-item"><b>🎂 حاسبة عمر Ghost الدقيقة</b><p>عمرك بالسنوات والشهور والأيام وكم باقي لعيد ميلادك الجاي، تلگاها بقسم «أدوات جوست» وتشتغل محلياً بجهازك.</p></div>
 <div class="news-item"><b>🦙 Llama 3.3 70B انضاف</b><p>نموذج Meta الحقيقي صار بمكتبة النماذج، يشتغل من سيرفر جوست عبر Cloudflare Workers AI بدون مفتاح للزائر. حصته المجانية اليومية محدودة ومشتركة، وإذا خلصت يرجع جوست تلقائياً لنموذج ثاني. صاروا 11 نموذجاً جاهزاً.</p></div>
 <div class="news-item"><b>🛡️ تحديث أمني v77</b><p>فحص أمني شامل: اشتراكك صار مربوطاً بتوكن من السيرفر يتحقق منه الموقع، حدود أشد على التفعيل والمحادثة، وتنبيه خصوصية بصانع QR.</p></div>
 <div class="news-item"><b>🇮🇶 جوست عراق — عقل جوست الجديد</b><p>عقل جوست الخاص اللي بناه صالح فوق أقوى النماذج القوية: يرد بنفس لغة سؤالك بكل اللغات، ترجمة فورية، برمجة ورياضيات خطوة بخطوة، خطط وجداول، إعادة صياغة واختصار وتوسيع، شخصيات (عراقي/رسمي/مبرمج/معلم)، وضع سريع وعميق، رد صوتي، و«ارسم…» لصور FLUX و«سوّي فيديو…» لروابط LTX وWan. بصدق: هو مو Gemini ومو مدرب من الصفر، هو طبقة ذكاء خاصة من صنع صالح فوق نماذج قوية جاهزة بدون مفتاح.</p></div>
@@ -4521,6 +4533,54 @@ sync();
         /* غير ذلك (سيرفر قديم/شبكة): نبقي الخطة مؤقتاً حتى لا ينكسر اشتراك صالح */
       }).catch(function(){});
   }catch(e){}
+})();
+</script>
+<script>
+/* ---------- حاسبة عمر Ghost الدقيقة (محلية فقط، بدون حفظ) ---------- */
+(function(){
+  var input=document.getElementById("ageBirth"); if(!input) return;
+  var out=document.getElementById("ageOut"),copyBtn=document.getElementById("ageCopy"),lastText="";
+  var now=new Date();
+  function pad(n){return String(n).padStart(2,"0");}
+  input.max=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+  function birthdayIn(year,birth){
+    var d=new Date(year,birth.getMonth(),birth.getDate());
+    if(d.getMonth()!==birth.getMonth()) d=new Date(year,2,1); /* 29 شباط بسنة غير كبيسة */
+    return d;
+  }
+  document.getElementById("ageCalc").addEventListener("click",function(){
+    copyBtn.style.display="none"; lastText="";
+    if(!input.value){out.textContent="اختر تاريخ ميلادك أولاً 🎂";return;}
+    var parts=input.value.split("-").map(Number);
+    var birth=new Date(parts[0],parts[1]-1,parts[2]);
+    var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    if(isNaN(birth.getTime())||birth>today){out.textContent="هذا التاريخ بالمستقبل! اختر تاريخ ميلاد صحيح 🙂";return;}
+    var years=today.getFullYear()-birth.getFullYear();
+    var months=today.getMonth()-birth.getMonth();
+    var days=today.getDate()-birth.getDate();
+    if(days<0){months--;days+=new Date(today.getFullYear(),today.getMonth(),0).getDate();}
+    if(months<0){years--;months+=12;}
+    var totalDays=Math.round((today-birth)/86400000);
+    var next=birthdayIn(today.getFullYear(),birth);
+    if(next<today) next=birthdayIn(today.getFullYear()+1,birth);
+    var leftDays=Math.round((next-today)/86400000);
+    var weekDays=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    var lines=[
+      "🎂 عمرك هسه: "+years+" سنة و"+months+" شهر و"+days+" يوم",
+      "📅 عشت لحد اليوم: "+totalDays.toLocaleString("ar-IQ")+" يوم ("+Math.floor(totalDays/7).toLocaleString("ar-IQ")+" أسبوع)",
+      "🗓️ انولدت يوم "+weekDays[birth.getDay()],
+      leftDays===0?"🎉 اليوم عيد ميلادك! كل عام وانت بخير 🎂":"🎈 باقي لعيد ميلادك الجاي: "+leftDays+" يوم"
+    ];
+    lastText=lines.join("\n");
+    out.textContent=lastText;
+    copyBtn.style.display="";
+  });
+  copyBtn.addEventListener("click",function(){
+    if(!lastText) return;
+    function done(){copyBtn.textContent="اننسخت ✅";setTimeout(function(){copyBtn.textContent="نسخ النتيجة";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(done).catch(function(){});}
+    else{var ta=document.createElement("textarea");ta.value=lastText;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}ta.remove();}
+  });
 })();
 </script>
 </body>
