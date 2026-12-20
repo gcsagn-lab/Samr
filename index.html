@@ -806,13 +806,30 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
             </div>
           </div>
                   <div class="settings-box">
-            <h3>🎨 توليد صور بالذكاء الاصطناعي</h3>
-            <p>اكتب وصف الصورة (يفضّل بالإنجليزي لنتيجة أحلى) واضغط توليد، وتطلع لك صورة جاهزة تنزّلها. التوليد ياخذ ثواني.</p>
+            <h3>🎨 توليد صور بالذكاء الاصطناعي — FLUX</h3>
+            <p>اكتب وصف الصورة (يفضّل بالإنجليزي لنتيجة أحلى) واضغط توليد، وتطلع لك صورة جاهزة تنزّلها. نموذج <b>FLUX</b> من Black Forest Labs يشتغل هنا فعلياً مجاناً وبدون أي مفتاح، وحصته المجانية محدودة؛ إذا خلصت حصته يرجع جوست تلقائياً للنموذج السريع حتى ما تتعطل صورتك.</p>
+            <label for="imgModel" style="display:block;margin-bottom:6px;font-weight:700">نموذج الصورة</label>
+            <select id="imgModel" aria-label="نموذج الصورة" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
+              <option value="flux" selected>FLUX.1 Schnell ⚡ — الأقوى</option>
+              <option value="flux2">FLUX.2 Klein 4B — الأحدث</option>
+              <option value="fast">النموذج السريع المجاني</option>
+            </select>
             <input id="imgPrompt" type="text" placeholder="مثال: a cute ghost over Baghdad at night, neon red" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px">
             <button class="primary-btn" id="imgGen" type="button">ولّد الصورة ✨</button>
             <p id="imgStatus" style="margin:10px 0 0"></p>
             <img id="imgOut" alt="الصورة المولدة" style="display:none;width:100%;border-radius:16px;margin-top:12px">
             <a id="imgDl" class="btn-copy" style="display:none;margin-top:10px;text-align:center" download="ghost-image.jpg" target="_blank" rel="noopener">تنزيل الصورة ⬇️</a>
+          </div>
+
+          <div class="settings-box">
+            <h3>🎬 نماذج فيديو وصور مجانية للتجربة</h3>
+            <p>روابط تجربة مجانية خارجية بحدود حصة مجانية (ممكن تطلب انتظاراً أو تنفد حصتها)، والفيديو ما يتولّد داخل Ghost حالياً — تدوس الزر وتجرّب النموذج بصفحته الرسمية/المجرّبة بدون تسجيل.</p>
+            <div style="display:grid;gap:10px">
+              <a class="btn-copy" style="text-align:center" href="https://huggingface.co/spaces/Lightricks/ltx-video-distilled" target="_blank" rel="noopener">🎬 LTX Video Fast — فيديو (Lightricks)</a>
+              <a class="btn-copy" style="text-align:center" href="https://huggingface.co/spaces/Upsampler/wan-2-2-5b-video" target="_blank" rel="noopener">🎬 Wan 2.2 5B — فيديو صيني 🇨🇳 (Alibaba)</a>
+              <a class="btn-copy" style="text-align:center" href="https://huggingface.co/spaces/Qwen/Qwen-Image" target="_blank" rel="noopener">🖼️ Qwen-Image — صور صيني 🇨🇳 (Alibaba)</a>
+              <a class="btn-copy" style="text-align:center" href="https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5" target="_blank" rel="noopener">🎬 HunyuanVideo-1.5 — فيديو صيني 🇨🇳 (Tencent) — الكود الرسمي، يحتاج كرت شاشة</a>
+            </div>
           </div>
 
           <div class="settings-box">
@@ -966,6 +983,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <section class="panel" id="whatsnewView" aria-label="جديد في جوست">
 <h2>✨ جديد في جوست</h2>
 <p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
+<div class="news-item"><b>🌐 النماذج الجديدة + FLUX وفيديو وصيني</b><p>وضع «النماذج الجديدة» يجمع بس النماذج اللي جبناها تواً بواجهة وتوجيه واحد: «ارسم» لـFLUX داخل جوست، و«سوّي فيديو» لروابط LTX وWan وHunyuan المجانية، وQwen-Image الصيني للصور. نماذج المحادثة القديمة باقية منفصلة مثل ما هي بمكتبة النماذج. FLUX يشتغل مجاناً وبدون مفتاح بحصة مجانية محدودة (صورة كل ~45 ثانية لكل شبكة) مع رجوع تلقائي، وروابط الفيديو تجربة خارجية بحدود حصتها.</p></div>
 <div class="news-item"><b>🎙️🖼️ جوست صوت وصور — مجاني</b><p>وضع مجاني جديد: احچي وياه بمكالمة صوتية أو اكتب ويرد عليك بصوته، وقل «ارسم…» حتى يولّد صورة داخل المحادثة وتگدر تنزّلها.</p></div>
 <div class="news-item"><b>🚀 جوست الأقوى — Nemotron 3 Ultra 550B</b><p>أقوى نموذج مجاني انضاف لمكتبة النماذج ويا INTELLECT-4 وFlint 1.1، صاروا 10 نماذج جاهزة بدون مفتاح، وإذا وصل نموذج حدّه المجاني يرجع جوست تلقائياً لنموذج ثاني.</p></div>
 <div class="news-item"><b>🧠 كل النماذج جاهزة بدون مفتاح</b><p>مكتبة النماذج كلها مجانية وجاهزة فوراً بدون أي مفتاح.</p></div>
@@ -1360,8 +1378,13 @@ function sendMessage(){
     if(window.__ghostAiMode==="voiceimg"&&window.ghostSpeak&&!/^⚠️/.test(reply))window.ghostSpeak(reply);
   }
   state.busy=true;sendBtn.disabled=true;
-  if(window.__ghostAiMode==="voiceimg"&&window.__ghostDrawInChat&&/(ارسم|صوّر|صور|أنشئ صورة|انشئ صورة|اصنع صورة|ولّد صورة|ولد صورة)/.test(text)){
-    window.__ghostDrawInChat(text).then(function(){finish("هاي صورتك 🎨 تگدر تنزّلها من الزر جوّه الصورة. تريد صورة ثانية؟ قل: ارسم…")},function(){finish("⚠️ خدمة الصور المجانية وصلت حدّها مؤقتاً (صورة كل ٤٥ ثانية تقريباً) — انتظر شوية وقل: ارسم… مرة ثانية.")});
+  if(window.__ghostAiMode==="full"&&window.__ghostVideoLinks&&/(فيديو|حرّك|حرك الصورة|انيميشن|أنيميشن)/.test(text)&&/(سو|اصنع|أنشئ|انشئ|ولّد|ولد|أريد|اريد|حرّك|حرك)/.test(text)){
+    window.__ghostVideoLinks(text);
+    finish("🎬 طلب الفيديو جاهز: دوس LTX Video Fast أو Wan 2.2 جوّه، والصق وصفك هناك — الفيديو يتولّد بخدمته المجانية بحدود حصتها، مو داخل Ghost حالياً.");
+  }else if((window.__ghostAiMode==="voiceimg"||window.__ghostAiMode==="full")&&window.__ghostDrawInChat&&/(ارسم|صوّر|أنشئ صورة|انشئ صورة|اصنع صورة|ولّد صورة|ولد صورة)/.test(text)){
+    window.__ghostDrawInChat(text).then(function(){finish("هاي صورتك 🎨 انولدت بـFLUX أو النموذج السريع إذا خلصت حصته، وتگدر تنزّلها من الزر جوّه الصورة. تريد صورة ثانية؟ قل: ارسم…")},function(){finish("⚠️ خدمة الصور المجانية وصلت حدّها مؤقتاً — انتظر شوية وقل: ارسم… مرة ثانية.")});
+  }else if(window.__ghostAiMode==="full"){
+    finish("🌐 هذا وضع النماذج الجديدة بس: قل «ارسم…» لصورة بـFLUX، أو «سوّي فيديو…» لروابط LTX وWan وHunyuan، وبقسم الأدوات Qwen-Image الصيني. للمحادثة العادية بدّل لوضع جوست أو اختر نموذجك القديم من مكتبة النماذج — باقية منفصلة مثل ما هي.");
   }else{
     callFreeAI(conv).then(finish,function(){
       var reply=GhostBrain.reply(text,state);
@@ -2268,15 +2291,16 @@ return{
 };
 })();
 
-$("imgGen").addEventListener("click",()=>{if(window.__ghostGate&&!__ghostGate("pro"))return;
+$("imgGen").addEventListener("click",async()=>{if(window.__ghostGate&&!__ghostGate("pro"))return;
   const q=$("imgPrompt").value.trim(); if(!q){$("imgStatus").textContent="اكتب وصف الصورة أولاً";return}
-  const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(q)+"?width=1024&height=1024&nologo=true&seed="+Math.floor(Math.random()*99999);
-  $("imgStatus").textContent="جاري التوليد… انتظر ثواني ⏳";$("imgOut").style.display="none";$("imgDl").style.display="none";
-  const im=new Image();
-  im.onload=()=>{$("imgOut").src=url;$("imgOut").style.display="block";$("imgDl").href=url;$("imgDl").style.display="block";$("imgStatus").textContent="تم ✅ إذا ما عجبتك اضغط توليد مرة ثانية تطلع نسخة جديدة"};
-  let tries=0;
-  im.onerror=()=>{if(++tries<3){$("imgStatus").textContent="أحاول مرة ثانية… ⏳";setTimeout(()=>{im.src=url+"&r="+tries},2500)}else{$("imgStatus").textContent="الخدمة مشغولة هسه، جرّب بعد دقيقة"}};
-  im.src=url;
+  const model=($("imgModel")||{}).value||"flux";
+  $("imgStatus").textContent=model==="fast"?"جاري التوليد بالنموذج السريع… انتظر ثواني ⏳":"جاري التوليد بنموذج FLUX… ممكن ياخذ وقت بالطابور ⏳";
+  $("imgOut").style.display="none";$("imgDl").style.display="none";
+  try{
+    const r=await window.__ghostGenerateImage(q,model,function(m){$("imgStatus").textContent=m});
+    $("imgOut").src=r.url;$("imgOut").style.display="block";$("imgDl").href=r.url;$("imgDl").style.display="block";
+    $("imgStatus").textContent="تم ✅ انولدت صورتك بـ"+r.label+" — إذا ما عجبتك اضغط توليد مرة ثانية";
+  }catch(e){$("imgStatus").textContent="الخدمة مشغولة أو خلصت الحصة المجانية هسه، جرّب بعد شوية أو اختر النموذج السريع"}
 });
 $("qrGen").addEventListener("click",()=>{
   const t=$("qrText").value.trim(); if(!t)return;
@@ -2841,8 +2865,8 @@ if(msgs&&input){
 })();
 </script>
 <style>
-#aiModeToggle{display:flex;gap:8px;justify-content:center;margin:0 auto 10px;max-width:760px}
-#aiModeToggle button{flex:1;max-width:240px;border:1.5px solid var(--border2,#ddd);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s}
+#aiModeToggle{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 auto 10px;max-width:760px}
+#aiModeToggle button{flex:1 1 140px;max-width:240px;border:1.5px solid var(--border2,#ddd);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s}
 #aiModeToggle button.on{background:linear-gradient(135deg,#D92B2B,#FF5A3C);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(217,43,43,.30)}
 #aiModeToggle button small{display:block;font-size:11.5px;font-weight:500;opacity:.85}
 </style>
@@ -2851,20 +2875,20 @@ if(msgs&&input){
 (function(){
   function plan(){try{var exp=+localStorage.getItem("ghostPlanExpiry")||0;if(exp&&Date.now()>exp)return "free";return localStorage.getItem("ghostPlan")||"free"}catch(e){return "free"}}
   var saved="normal";
-  try{saved=["pro","voiceimg"].indexOf(localStorage.getItem("ghostAiMode"))>=0?localStorage.getItem("ghostAiMode"):"normal"}catch(e){}
+  try{saved=["pro","voiceimg","full"].indexOf(localStorage.getItem("ghostAiMode"))>=0?localStorage.getItem("ghostAiMode"):"normal"}catch(e){}
   if(saved==="pro"&&plan()==="free")saved="normal";
   window.__ghostAiMode=saved;
   var zone=document.querySelector(".composer-inner"),composer=document.querySelector(".composer");
   if(!zone||!composer)return;
   var bar=document.createElement("div");bar.id="aiModeToggle";
-  bar.innerHTML='<button type="button" data-mode="normal">👻 جوست<small>المجاني السريع</small></button><button type="button" data-mode="pro">👑 جوست برو<small>الأقوى والأذكى</small></button><button type="button" data-mode="voiceimg">🎙️🖼️ صوت وصور<small>مجاني — احچي وارسم</small></button>';
+  bar.innerHTML='<button type="button" data-mode="normal">👻 جوست<small>المجاني السريع</small></button><button type="button" data-mode="full">🌐 النماذج الجديدة<small>FLUX + فيديو + صيني</small></button><button type="button" data-mode="pro">👑 جوست برو<small>الأقوى والأذكى</small></button><button type="button" data-mode="voiceimg">🎙️🖼️ صوت وصور<small>مجاني — احچي وارسم</small></button>';
   zone.insertBefore(bar,composer);
   function paint(){
     bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-mode")===window.__ghostAiMode)});
     var pill=document.querySelector("#modelPill small");
-    if(pill)pill.textContent=window.__ghostAiMode==="pro"?"جوست برو 👑":window.__ghostAiMode==="voiceimg"?"جوست صوت وصور 🎙️🖼️":"المساعد الذكي";
+    if(pill)pill.textContent=window.__ghostAiMode==="pro"?"جوست برو 👑":window.__ghostAiMode==="full"?"النماذج الجديدة 🌐":window.__ghostAiMode==="voiceimg"?"جوست صوت وصور 🎙️🖼️":"المساعد الذكي";
     var inp=document.getElementById("composerInput");
-    if(inp)inp.placeholder=window.__ghostAiMode==="pro"?"اسأل جوست برو 👑 أي شي صعب…":window.__ghostAiMode==="voiceimg"?"احچي وياي، أو قل: ارسم… 🎨":"اسأل Ghost أي شي…";
+    if(inp)inp.placeholder=window.__ghostAiMode==="pro"?"اسأل جوست برو 👑 أي شي صعب…":window.__ghostAiMode==="full"?"ارسم… أو سوّي فيديو… 🌐 النماذج الجديدة بس":window.__ghostAiMode==="voiceimg"?"احچي وياي، أو قل: ارسم… 🎨":"اسأل Ghost أي شي…";
   }
   function note(msg){
     var t=document.getElementById("ghostModeToast");
@@ -2882,7 +2906,7 @@ if(msgs&&input){
       window.__ghostAiMode=mode;
       try{localStorage.setItem("ghostAiMode",mode)}catch(e){}
       paint();
-      note(mode==="pro"?"تم تفعيل جوست برو 👑 ذكاء أقوى وسياق أطول":mode==="voiceimg"?"جوست صوت وصور 🎙️🖼️ مجاني: اضغط 📞 للمكالمة، أو قل ارسم… للصور":"رجعت لوضع جوست العادي 👻");
+      note(mode==="pro"?"تم تفعيل جوست برو 👑 ذكاء أقوى وسياق أطول":mode==="full"?"النماذج الجديدة 🌐 بس FLUX وLTX وWan وHunyuan وQwen بواجهة وحدة: ارسم… أو سوّي فيديو…":mode==="voiceimg"?"جوست صوت وصور 🎙️🖼️ مجاني: اضغط 📞 للمكالمة، أو قل ارسم… للصور":"رجعت لوضع جوست العادي 👻");
     });
   });
   paint();
@@ -2893,28 +2917,24 @@ if(msgs&&input){
 (function(){
   window.__ghostDrawInChat=function(text){
     var prompt=text.replace(/.*?(ارسم|صوّر|صور|أنشئ صورة|انشئ صورة|اصنع صورة|ولّد صورة|ولد صورة)\s*(لي|لنا)?\s*/,"").trim()||text;
-    var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&nologo=true&seed="+Math.floor(Math.random()*999999);
-    return new Promise(function(resolve,reject){
-      var tries=0;
-      function attempt(){
-        tries++;
-        var img=new Image();img.crossOrigin="anonymous";img.alt=prompt;
+    return window.__ghostGenerateImage(prompt,"flux").then(function(r){
+      return new Promise(function(resolve,reject){
+        var img=new Image();img.alt=prompt;
         img.style.cssText="max-width:100%;border-radius:18px;display:block;margin:8px 0";
         img.onload=function(){
           var box=document.createElement("div");box.className="msg-ai";
           var body=document.createElement("div");body.className="body";
-          var cap=document.createElement("div");cap.textContent="🎨 "+prompt;
-          var dl=document.createElement("a");dl.textContent="⬇️ تنزيل الصورة";dl.href=url;dl.target="_blank";dl.rel="noopener";dl.download="ghost-image.jpg";
+          var cap=document.createElement("div");cap.textContent="🎨 "+r.label+": "+prompt;
+          var dl=document.createElement("a");dl.textContent="⬇️ تنزيل الصورة";dl.href=r.url;dl.target="_blank";dl.rel="noopener";dl.download="ghost-image.jpg";
           dl.style.cssText="display:inline-block;margin-top:6px;font-weight:700";
           body.appendChild(cap);body.appendChild(img);body.appendChild(dl);box.appendChild(body);
           var msgs=document.getElementById("messages");if(msgs)msgs.appendChild(box);
           var sc=document.getElementById("scrollArea");if(sc)sc.scrollTop=sc.scrollHeight;
-          resolve(url);
+          resolve(r.url);
         };
-        img.onerror=function(){if(tries<3)setTimeout(attempt,16000);else reject(new Error("image"))};
-        img.src=url+(tries>1?"&retry="+tries:"");
-      }
-      attempt();
+        img.onerror=function(){reject(new Error("image"))};
+        img.src=r.url;
+      });
     });
   };
 })();
@@ -3348,7 +3368,7 @@ if(chips){chips.innerHTML="";
 <script>
 (function(){
 document.querySelectorAll(".bodka-chips").forEach(function(c,i){if(i>0)c.remove()});
-var inp=document.getElementById("composerInput");if(inp)inp.placeholder="اسأل Ghost";
+var inp=document.getElementById("composerInput");if(inp)inp.placeholder=window.__ghostAiMode==="full"?"ارسم… أو سوّي فيديو… 🌐":"اسأل Ghost";
 })();
 </script>
 
@@ -3537,7 +3557,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .side-brand .spark,.brandmark .spark{color:var(--ink)!important}
 #empty>p:not(.clean-sub){display:none!important}
 .composer{box-shadow:none!important}
-.ghost-mode-switch button{border-radius:18px;min-height:56px}
+.ghost-mode-switch button{border-radius:18px;min-height:56px;font-size:13.5px;line-height:1.35;padding:8px 4px}.ghost-mode-switch small{font-size:11px}
 .msg-ai .body{background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important}
 </style>
 
@@ -3621,7 +3641,7 @@ window.showView=function(v){
 function go(v){window.showView(v)}
 
 /* لوحة الميزات الواحدة بمحتوى صادق + مبدّل أوضاع */
-var MODES=[["normal","جوست","مجاني سريع"],["pro","جوست برو","للمشتركين"],["voiceimg","صوت وصور","مجاني"]];
+var MODES=[["normal","جوست","مجاني سريع"],["full","النماذج الجديدة","FLUX + فيديو + صيني"],["pro","جوست برو","للمشتركين"],["voiceimg","صوت وصور","مجاني"]];
 function paintModes(){
   document.querySelectorAll(".ghost-mode-switch button").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-mode")===window.__ghostAiMode);
@@ -4078,6 +4098,114 @@ paintModes();
     var iv=setInterval(function(){check();if(shown)clearInterval(iv)},700);
     setTimeout(function(){clearInterval(iv)},180000);
   }
+})();
+</script>
+<script>
+/* ---------- FLUX ⚡ توليد صور حقيقي من مساحات Black Forest Labs الرسمية، بدون مفتاح ---------- */
+(function(){
+  var SPACES={
+    flux:{host:"black-forest-labs-flux-1-schnell.hf.space",fn:2,label:"FLUX.1 Schnell ⚡",data:function(p){return [p,0,true,1024,1024,4]}},
+    flux2:{host:"black-forest-labs-flux-2-klein-4b.hf.space",fn:6,label:"FLUX.2 Klein 4B",data:function(p){return [p,[],"Distilled (4 steps)",0,true,1024,1024,4,1,false]}}
+  };
+  function sessionHash(){try{return crypto.randomUUID()}catch(e){return "ghost-"+Date.now()+"-"+Math.random().toString(36).slice(2)}}
+  function fluxOnce(prompt,model,onStatus){
+    var sp=SPACES[model]||SPACES.flux;
+    var session=sessionHash();
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort()},240000):null;
+    function done(){if(timer)clearTimeout(timer)}
+    return fetch("https://"+sp.host+"/gradio_api/queue/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:sp.data(prompt),fn_index:sp.fn,session_hash:session}),signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){if(!r.ok)throw new Error("join "+r.status);return r.json()})
+    .then(function(){
+      return fetch("https://"+sp.host+"/gradio_api/queue/data?session_hash="+encodeURIComponent(session),{headers:{"Accept":"text/event-stream"},signal:ctrl?ctrl.signal:undefined});
+    })
+    .then(function(r){
+      if(!r.ok||!r.body)throw new Error("stream "+r.status);
+      var reader=r.body.getReader(),decoder=new TextDecoder(),buf="";
+      function pump(){
+        return reader.read().then(function(chunk){
+          if(chunk.done)throw new Error("stream ended");
+          buf+=decoder.decode(chunk.value,{stream:true});
+          var lines=buf.split("\n");buf=lines.pop();
+          for(var i=0;i<lines.length;i++){
+            var line=lines[i].trim();
+            if(line.indexOf("data:")!==0)continue;
+            var msg;try{msg=JSON.parse(line.slice(5))}catch(e){continue}
+            if(msg.msg==="estimation"&&onStatus)onStatus("FLUX بالطابور… مكانك "+(msg.rank+1)+" ⏳");
+            if(msg.msg==="process_starts"&&onStatus)onStatus("FLUX جاي يرسم صورتك هسه ⚡⏳");
+            if(msg.msg==="process_completed"){
+              done();
+              if(!msg.success||!msg.output||msg.output.error)throw new Error((msg.output&&msg.output.error)||"flux failed");
+              var out=msg.output.data&&msg.output.data[0];
+              var url=out&&(out.url||(out.path?("https://"+sp.host+"/gradio_api/file="+out.path):null));
+              if(!url)throw new Error("no image url");
+              return {url:url,label:sp.label};
+            }
+          }
+          return pump();
+        });
+      }
+      return pump();
+    })
+    .catch(function(e){done();throw e});
+  }
+  function pollinationsImage(prompt,modelParam,label){
+    var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&nologo=true&model="+modelParam+"&seed="+Math.floor(Math.random()*999999);
+    return new Promise(function(resolve,reject){
+      var img=new Image();
+      img.onload=function(){resolve({url:url,label:label})};
+      img.onerror=function(){reject(new Error("pollinations "+modelParam))};
+      img.src=url;
+    });
+  }
+  function fastImage(prompt){
+    var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&nologo=true&seed="+Math.floor(Math.random()*999999);
+    return new Promise(function(resolve,reject){
+      var tries=0;
+      function attempt(){
+        tries++;
+        var img=new Image();
+        img.onload=function(){resolve({url:url,label:"النموذج السريع المجاني"})};
+        img.onerror=function(){if(tries<3)setTimeout(attempt,8000);else reject(new Error("fast image"))};
+        img.src=url+(tries>1?"&retry="+tries:"");
+      }
+      attempt();
+    });
+  }
+  window.__ghostVideoLinks=function(text){
+    var prompt=text.replace(/.*?(سوّي|سوي|اصنع|أنشئ|انشئ|ولّد|ولد)\s*(لي|لنا)?\s*(فيديو)?\s*/,"").trim()||text;
+    var box=document.createElement("div");box.className="msg-ai";
+    var body=document.createElement("div");body.className="body";
+    var cap=document.createElement("div");cap.textContent="🎬 وصف الفيديو: "+prompt;
+    body.appendChild(cap);
+    [["🎬 LTX Video Fast — Lightricks","https://huggingface.co/spaces/Lightricks/ltx-video-distilled"],
+     ["🎬 Wan 2.2 5B — Alibaba 🇨🇳","https://huggingface.co/spaces/Upsampler/wan-2-2-5b-video"],
+     ["🎬 HunyuanVideo-1.5 — Tencent 🇨🇳 (الكود الرسمي، يحتاج كرت شاشة)","https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5"],
+     ["🖼️ Qwen-Image — صور صيني Alibaba 🇨🇳","https://huggingface.co/spaces/Qwen/Qwen-Image"]].forEach(function(x){
+      var a=document.createElement("a");a.textContent=x[0];a.href=x[1];a.target="_blank";a.rel="noopener";
+      a.style.cssText="display:block;margin-top:8px;font-weight:700";
+      body.appendChild(a);
+    });
+    box.appendChild(body);
+    var msgs=document.getElementById("messages");if(msgs)msgs.appendChild(box);
+    var sc=document.getElementById("scrollArea");if(sc)sc.scrollTop=sc.scrollHeight;
+  };
+  window.__ghostGenerateImage=function(prompt,model,onStatus){
+    if(model==="fast")return fastImage(prompt);
+    if(model==="flux2"){
+      return fluxOnce(prompt,"flux2",onStatus).catch(function(){
+        if(onStatus)onStatus("حصة FLUX.2 مشغولة هسه — أجرّب FLUX الأساسي ⏳");
+        return pollinationsImage(prompt,"flux","FLUX ⚡");
+      }).catch(function(){return fastImage(prompt)});
+    }
+    return pollinationsImage(prompt,"flux","FLUX ⚡").catch(function(){
+      if(onStatus)onStatus("حصة FLUX المجانية مشغولة هسه — أجرّب مساحة FLUX الرسمية ⏳");
+      return fluxOnce(prompt,"flux",onStatus);
+    }).catch(function(){
+      if(onStatus)onStatus("أرجع للنموذج السريع حتى تكمل صورتك ⏳");
+      return fastImage(prompt);
+    });
+  };
 })();
 </script>
 </body>
