@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#000000">
 <script>try{var __t=localStorage.getItem("ghostTheme");document.documentElement.setAttribute("data-theme",__t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
-<meta name="ghost-version" content="81">
+<meta name="ghost-version" content="82">
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3619,7 +3619,7 @@ function $(id){return document.getElementById(id)}
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
-window.__ghostVersion=81;
+window.__ghostVersion=82;
 
 /* تنبيه موحد مكشوف */
 var toastTimer=null;
@@ -4481,7 +4481,8 @@ function sync(){
   var open=cur()==="models";
   var bm=$("bodkaModel");
   if(bm){bm.setAttribute("aria-expanded",open?"true":"false");bm.setAttribute("aria-haspopup","true");
-    bm.textContent="Ghost 1.0 Auto "+(open?"⌃":"⌄");}
+    var card=document.querySelector('#modelsGrid .model-card[data-id="'+(window.__ghostSelectedModel||"auto")+'"] h3');
+    bm.textContent=((card&&card.textContent.trim())||"Ghost 1.0 Auto")+" "+(open?"⌃":"⌄");}
   var ab=$("aiBadge");if(ab)ab.setAttribute("aria-expanded",open?"true":"false");
 }
 /* مزامنة حالة الزر مع أي تنقل */
@@ -4520,6 +4521,8 @@ document.querySelectorAll(".panel").forEach(function(pn){
 /* Esc يسد القسم المفتوح ويرجع للمحادثة (إلا إذا قائمة الميزات مفتوحة، فهي تنسد أولاً) */
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
+  var tg=e.target;
+  if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;
   var sheet=$("bodkaTools");
   if(sheet&&sheet.classList.contains("on"))return;
   var call=$("ghostCall");
@@ -4842,5 +4845,34 @@ html[data-theme="light"] ::selection{background:#111;color:#fff}
 })();
 </script>
 
+<style>
+/* Ghost v82: سقف لشريط جوست عراق + أهداف لمس + تسميات وصول */
+#iraqBar{max-height:35dvh;overflow-y:auto;overscroll-behavior:contain}
+#iraqBar button{min-height:44px}
+.conv-del,.msg-actions button{min-width:40px;min-height:40px}
+.extra-songs a{background:var(--surface)!important;color:var(--ink)!important}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* تسميات وصول لحقول بحث بلا label */
+  [["songSearch","بحث الأغاني"],["libSearch","بحث مكتبة البرومبتات"],["promptSearch","بحث البرومبتات"]].forEach(function(x){
+    var e=document.getElementById(x[0]);if(e&&!e.getAttribute("aria-label"))e.setAttribute("aria-label",x[1]);
+  });
+  document.querySelectorAll('input[type="search"],input[placeholder*="ابحث"],input[placeholder*="بحث"]').forEach(function(e){
+    if(!e.getAttribute("aria-label")&&e.placeholder)e.setAttribute("aria-label",e.placeholder);
+  });
+  /* تحديث اسم النموذج بالزر العلوي فور الاختيار */
+  document.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest("#modelsGrid .model-card button"):null;
+    if(!t)return;
+    setTimeout(function(){
+      var bm=document.getElementById("bodkaModel");
+      var card=document.querySelector('#modelsGrid .model-card[data-id="'+(window.__ghostSelectedModel||"auto")+'"] h3');
+      if(bm&&card)bm.textContent=card.textContent.trim()+" ⌄";
+    },450);
+  },true);
+})();
+</script>
 </body>
 </html>
