@@ -880,6 +880,36 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
             </div>
             <div id="ageOut" aria-live="polite" style="white-space:pre-wrap;margin-top:12px;line-height:1.9"></div>
           </div>
+          <div class="settings-box" id="discBox">
+            <h3>🏷️ حاسبة خصم Ghost وتقسيم الفاتورة</h3>
+            <p>اكتب السعر ونسبة الخصم ويحسب لك جوست فوراً: شكد وفّرت، والسعر النهائي، وحصة كل واحد إذا تقسّمون الفاتورة. الحساب يصير <b>محلياً بجهازك فقط</b> وما ينحفظ أي شي.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div>
+                <label for="discPrice" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">السعر قبل الخصم</label>
+                <input id="discPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 50000" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+              </div>
+              <div>
+                <label for="discPct" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">نسبة الخصم ٪</label>
+                <input id="discPct" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="مثال: 25" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+              </div>
+              <div>
+                <label for="discExtra" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">إضافة / ضريبة ٪ (اختياري)</label>
+                <input id="discExtra" type="number" inputmode="decimal" min="0" step="any" placeholder="0" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+              </div>
+              <div>
+                <label for="discPeople" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">عدد الأشخاص (لتقسيم الفاتورة)</label>
+                <input id="discPeople" type="number" inputmode="numeric" min="1" step="1" value="1" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" role="group" aria-label="نسب خصم جاهزة">
+              <button class="btn-copy disc-preset" type="button" data-pct="10">خصم ١٠٪</button>
+              <button class="btn-copy disc-preset" type="button" data-pct="25">خصم ٢٥٪</button>
+              <button class="btn-copy disc-preset" type="button" data-pct="50">خصم ٥٠٪</button>
+              <button class="btn-copy disc-preset" type="button" data-pct="75">خصم ٧٥٪</button>
+            </div>
+            <div id="discOut" aria-live="polite" style="white-space:pre-wrap;margin-top:12px;line-height:1.9"></div>
+            <button class="btn-copy" id="discCopy" type="button" style="display:none;margin-top:8px">نسخ النتيجة</button>
+          </div>
         </section>
 
         <!-- برومبت مخصص -->
@@ -994,6 +1024,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <section class="panel" id="whatsnewView" aria-label="جديد في جوست">
 <h2>✨ جديد في جوست</h2>
 <p class="lede">آخر التحديثات والميزات اللي انضافت لموقعك، وتتحدث باستمرار.</p>
+<div class="news-item"><b>🏷️ حاسبة خصم Ghost وتقسيم الفاتورة</b><p>اكتب السعر ونسبة الخصم ويطلع لك فوراً شكد وفّرت والسعر النهائي وحصة كل واحد إذا تقسّمون الفاتورة، تلگاها بقسم «أدوات جوست» وتشتغل محلياً بجهازك.</p></div>
 <div class="news-item"><b>🎂 حاسبة عمر Ghost الدقيقة</b><p>عمرك بالسنوات والشهور والأيام وكم باقي لعيد ميلادك الجاي، تلگاها بقسم «أدوات جوست» وتشتغل محلياً بجهازك.</p></div>
 <div class="news-item"><b>🦙 Llama 3.3 70B انضاف</b><p>نموذج Meta الحقيقي صار بمكتبة النماذج، يشتغل من سيرفر جوست عبر Cloudflare Workers AI بدون مفتاح للزائر. حصته المجانية اليومية محدودة ومشتركة، وإذا خلصت يرجع جوست تلقائياً لنموذج ثاني. صاروا 11 نموذجاً جاهزاً.</p></div>
 <div class="news-item"><b>🛡️ تحديث أمني v77</b><p>فحص أمني شامل: اشتراكك صار مربوطاً بتوكن من السيرفر يتحقق منه الموقع، حدود أشد على التفعيل والمحادثة، وتنبيه خصوصية بصانع QR.</p></div>
@@ -4581,6 +4612,53 @@ sync();
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(done).catch(function(){});}
     else{var ta=document.createElement("textarea");ta.value=lastText;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}ta.remove();}
   });
+})();
+</script>
+<script>
+/* ---------- حاسبة خصم Ghost وتقسيم الفاتورة (محلية فقط، بدون حفظ) ---------- */
+(function(){
+  var price=document.getElementById("discPrice"); if(!price) return;
+  var pct=document.getElementById("discPct"),extra=document.getElementById("discExtra"),
+      people=document.getElementById("discPeople"),out=document.getElementById("discOut"),
+      copyBtn=document.getElementById("discCopy"),lastText="";
+  function fmt(n){
+    var r=Math.round(n*100)/100;
+    return r.toLocaleString("ar-IQ",{maximumFractionDigits:2});
+  }
+  function calc(){
+    copyBtn.style.display="none"; lastText="";
+    var p=parseFloat(price.value),d=parseFloat(pct.value),
+        e=parseFloat(extra.value),n=parseInt(people.value,10);
+    if(isNaN(p)&&isNaN(d)){out.textContent="اكتب السعر ونسبة الخصم وتطلع النتيجة فوراً 🏷️";return;}
+    if(isNaN(p)||p<0){out.textContent="اكتب سعر صحيح أكبر من صفر 🙂";return;}
+    if(isNaN(d)) d=0;
+    if(d<0||d>100){out.textContent="نسبة الخصم لازم تكون بين ٠ و١٠٠٪ 🙂";return;}
+    if(isNaN(e)||e<0) e=0;
+    if(isNaN(n)||n<1) n=1;
+    var saved=p*d/100, after=p-saved, extraAmt=after*e/100, final=after+extraAmt;
+    var lines=[
+      "🏷️ السعر قبل الخصم: "+fmt(p),
+      "💸 وفّرت: "+fmt(saved)+" ("+fmt(d)+"٪ خصم)",
+      "✅ السعر بعد الخصم: "+fmt(after)
+    ];
+    if(e>0) lines.push("➕ الإضافة/الضريبة ("+fmt(e)+"٪): "+fmt(extraAmt));
+    lines.push("🧾 المبلغ النهائي: "+fmt(final));
+    if(n>1) lines.push("👥 حصة كل واحد من "+n+": "+fmt(final/n));
+    lastText=lines.join("\n");
+    out.textContent=lastText;
+    copyBtn.style.display="";
+  }
+  [price,pct,extra,people].forEach(function(el){el.addEventListener("input",calc);});
+  document.querySelectorAll(".disc-preset").forEach(function(btn){
+    btn.addEventListener("click",function(){pct.value=btn.getAttribute("data-pct");calc();});
+  });
+  copyBtn.addEventListener("click",function(){
+    if(!lastText) return;
+    function done(){copyBtn.textContent="اننسخت ✅";setTimeout(function(){copyBtn.textContent="نسخ النتيجة";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(done).catch(function(){});}
+    else{var ta=document.createElement("textarea");ta.value=lastText;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}ta.remove();}
+  });
+  calc();
 })();
 </script>
 </body>
