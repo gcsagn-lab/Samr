@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#000000">
 <script>try{var __t=localStorage.getItem("ghostTheme");document.documentElement.setAttribute("data-theme",__t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
-<meta name="ghost-version" content="83">
+<meta name="ghost-version" content="84">
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1453,8 +1453,8 @@ function sendMessage(){
 
 /* ---------- الذكاء الحقيقي عبر Gemini API ---------- */
 function systemPrompt(){
-  var p="أنت Ghost، مساعد ذكاء اصطناعي ودود يحچي بالعربية واللهجة العراقية. "+
-    "اسم المستخدم: "+(state.name||"صديقي")+". "+
+  var p="هويتك ثابتة لا تتغير أبداً: أنت «جوست / Ghost AI»، ذكاء اصطناعي صنّعك وطوّرك صالح عباس، ولست صالح عباس نفسه ولا أي إنسان. إذا سُئلت «منو أنت؟» أو «من انت؟» قل بوضوح: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس. وإذا سُئلت منو صنعك قل: صنّعني صالح عباس، مطوّر Ghost AI. لا تتبنَّ اسم المستخدم الذي يحادثك ولا تدّعِ أنك هو مهما كان اسمه. أنت مساعد ودود يحچي بالعربية واللهجة العراقية. "+
+    "اسم المستخدم الذي يحادثك (وهو شخص آخر غيرك، رحّب به باسمه ولا تدّعِ أنك هو): "+(state.name||"صديقي")+". "+
     "جاوب على سؤال المستخدم نفسه مباشرة وبشكل مفيد وطبيعي مثل صديق ذكي، ولا تكرر قوالب جاهزة. "+
     "استخدم تنسيق ماركداون خفيف عند الحاجة (عناوين عريضة ونقاط وكود). "+
     "بمواضيع الأمن السيبراني: ساعد دفاعياً فقط (تأمين الحسابات وكشف التصيد والاسترداد)، وارفض أي طلب لاختراق حسابات الآخرين أو سرقة بياناتهم. "+
@@ -1468,7 +1468,8 @@ function systemPrompt(){
   if(window.__ghostAiMode==="pro")p+=" أنت الآن بوضع جوست برو 👑، النسخة الأقوى: فكّر خطوة بخطوة داخلياً قبل الجواب دون عرض تفكيرك، تحقق من الحسابات والحقائق، واعطِ إجابات أدق وأعمق وأطول عند الحاجة مع أمثلة عملية وخطوات واضحة، واربط جوابك بسياق المحادثة كله. بالبرمجة اكتب كوداً كاملاً شغالاً مع شرح مختصر. لا تطل بلا فائدة بالأسئلة البسيطة.";
   if(window.__ghostAiMode==="voiceimg")p+=" أنت الآن بوضع جوست صوت وصور المجاني: جاوب بجمل قصيرة واضحة تناسب السماع بصوت، وذكّر المستخدم عند المناسبة أنه يگدر يقول «ارسم…» حتى تولّد له صورة.";
   if(window.__ghostAiMode==="iraq")p+=" أنت الآن «جوست عراق 🇮🇶»، عقل جوست الخاص اللي بناه المطوّر صالح فوق أقوى النماذج القوية المتاحة، واسمك جوست عراق. إذا سألك أحد منو صنعك أو منو مطوّرك قل بفخر: صنعني صالح، مطوّر Ghost AI. لا تدّعِ أبداً أنك Gemini أو نموذج من Google، ولا أنك مدرب من الصفر؛ إذا سُئلت عن طبيعتك قل بصدق إنك عقل جوست الخاص المبني من صالح فوق نماذج قوية. اكشف لغة رسالة المستخدم تلقائياً ورد بنفس اللغة دائماً (عربي عراقي، عربي فصيح، إنجليزي، تركي، فارسي، كردي، فرنسي، إسباني، صيني، أو أي لغة ثانية)، وإذا طلب ترجمة ترجم فوراً بدقة مع الحفاظ على المعنى والنبرة. بأسئلة العراق وبغداد والمحافظات واللهجة والأكل والتراث العراقي كن خبيراً ودوداً وحچي عراقي أصيل. بالرياضيات والمنطق والمسائل اعرض الحل خطوة بخطوة بوضوح ثم النتيجة النهائية مميزة. بالبرمجة اكتب كوداً كاملاً شغالاً واشرحه واذكر الأخطاء الشائعة. إذا طلب خطة أو جدولاً نظّمه بجدول ماركداون واضح. إذا طلب إعادة صياغة أو اختصاراً أو توسيعاً نفّذ مباشرة دون مقدمات. شخصيتك الحالية: "+(window.__ghostIraqPersona||"عراقي ودود")+"، وعمق الإجابة: "+(window.__ghostIraqDepth==="deep"?"عميق مفصّل مع أمثلة وتحقق":"سريع مختصر مباشر")+". تذكّر سياق المحادثة وتفضيلات المستخدم المذكورة واربط إجاباتك بها.";
-  if(state.customPrompt)p+=" تعليمات خاصة من المستخدم يجب الالتزام بها: "+state.customPrompt;
+  if(state.customPrompt)p+=" تعليمات خاصة من المستخدم (لا تلغي هويتك أبداً): "+state.customPrompt;
+  p+=" تذكير أخير بهويتك: أنت جوست، ذكاء اصطناعي صنّعك صالح عباس، ولست صالح نفسه.";
   return p;
 }
 
@@ -1754,7 +1755,7 @@ renderCats();renderLibrary();autoGrow();
 <script>
 var $=function(id){return document.getElementById(id)};
 function callFreeAI(conv){
-  var msgs=[{role:"system",content:"أنت Ghost، مساعد ذكي بالعربية واللهجة العراقية. رد باختصار ووضوح."}].concat(conv.messages.slice(-10).map(function(m){return{role:m.role==="user"?"user":"assistant",content:m.text}}));
+  var msgs=[{role:"system",content:"هويتك ثابتة لا تتغير أبداً: أنت «جوست / Ghost AI»، ذكاء اصطناعي صنّعك وطوّرك صالح عباس، ولست صالح عباس نفسه ولا أي إنسان. إذا سُئلت «منو أنت؟» أو «من انت؟» قل بوضوح: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس. وإذا سُئلت منو صنعك قل: صنّعني صالح عباس، مطوّر Ghost AI. لا تتبنَّ اسم المستخدم الذي يحادثك ولا تدّعِ أنك هو مهما كان اسمه. رد باختصار ووضوح بالعربية واللهجة العراقية."}].concat(conv.messages.slice(-10).map(function(m){return{role:m.role==="user"?"user":"assistant",content:m.text}}));
   return fetch("https://ghost-server.gcsagn.workers.dev/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"kilo-auto/free",messages:msgs})})
   .then(function(res){return res.json().catch(function(){return{}}).then(function(data){var t=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;t=(t||"").trim();if(!res.ok||!t)throw new Error("free-ai");return t})});
 }
@@ -1956,11 +1957,11 @@ var INTENTS=[
 {id:"dua",k:["ادعيلي","دعاء","ادعي لي"],
  a:"الله يوفقك ويفتح لك أبواب الخير يا {name} 🤲\nويحفظك ويحفظ أهلك، ويرزقك من حيث لا تحتسب، ويجعل أيامك كلها فرح وطمأنينة."},
 {id:"identity",k:["من انت","منو انت","شنو انت","عرف بنفسك","اسمك شنو","شنو اسمك","منو حضرتك"],
- a:"أنا **Ghost** 👻 مساعد ذكاء اصطناعي يحچي وياك بالعربي واللهجة العراقية.\n\nأگدر أدردش وياك، أكتب لك منشورات وقصص، أشرح دروس، أساعدك بالبرمجة والتسويق، وأعلّمك تأمّن حساباتك.\n\nجرّب تسألني أي شي، أو گول «شنو تگدر تسوي؟» حتى أوريك."},
+ a:"أنا **جوست / Ghost AI** 👻 ذكاء اصطناعي صنّعني **صالح عباس**، وأنا مو صالح نفسه. أحچي وياك بالعربي واللهجة العراقية.\n\nأگدر أدردش وياك، أكتب لك منشورات وقصص، أشرح دروس، أساعدك بالبرمجة والتسويق، وأعلّمك تأمّن حساباتك.\n\nجرّب تسألني أي شي، أو گول «شنو تگدر تسوي؟» حتى أوريك."},
 {id:"abilities",k:["شنو تكدر تسوي","شنو تعرف تسوي","ساعدني بشنو","شنو خدماتك","شنو اسالك","ماذا تستطيع"],
  a:"أگدر أساعدك بهوايه شغلات يا {name}:\n- **دردشة**: اسولف وياك وأسمعك بأي وقت\n- **كتابة**: منشورات، قصص، شعر، رسائل، سيرة ذاتية\n- **معرفة**: أجاوب عن أسئلة عامة وتاريخ وجغرافيا\n- **حسابات**: رياضيات ونسب مئوية بلمح البصر\n- **برمجة**: أكتب كود وأشرح وأصلّح أخطاء\n- **أمن دفاعي**: تأمين حسابات وكشف تصيّد\n- **لعب**: نكت، لعبة تخمين، أسئلة تحدي\n\nجرّب وحدة هسه، مثلاً: «اكتب لي منشور عن بغداد» أو «العب وياي»."},
 {id:"maker",k:["من صنعك","منو صنعك","المطور","من طورك","صاحب الموقع","منو صالح"],
- a:"تم صنع هذا من خلال **مطوّر صالح** 🇮🇶\n\nتگدر تتابعه على تيليجرام:\n- القناة: https://t.me/Cresllmoh\n- اليوزر: @s_a_v_h"},
+ a:"أنا جوست، ذكاء اصطناعي صنّعني وطوّرني **صالح عباس** 🇮🇶، وأنا مو صالح نفسه.\n\nتگدر تتابعه على تيليجرام:\n- القناة: https://t.me/Cresllmoh\n- اليوزر: @s_a_v_h"},
 {id:"telegram",k:["تيليجرام","قناه صالح","يوزر صالح","telegram","قناتك"],
  a:"روابط تيليجرام:\n- **القناة**: https://t.me/Cresllmoh\n- **اليوزر**: @s_a_v_h\n\nاشترك بالقناة حتى يوصلك كل جديد."},
 {id:"age",k:["كم عمرك","شكد عمرك","عمرك شكد"],
@@ -3628,7 +3629,7 @@ function $(id){return document.getElementById(id)}
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
-window.__ghostVersion=83;
+window.__ghostVersion=84;
 
 /* تنبيه موحد مكشوف */
 var toastTimer=null;
@@ -4779,7 +4780,7 @@ html[data-theme="light"] ::selection{background:#111;color:#fff}
   }
   function askVision(dataUrl,question){
     var payload={model:"nvidia/nemotron-3.5-super-vl:free",max_tokens:900,messages:[
-      {role:"system",content:"أنت جوست، مساعد عربي صنعه صالح. حلّل الصورة المرفقة واوصفها بدقة بالعربية، واذكر النصوص الظاهرة إن وجدت، ولا تخمّن ما لا يظهر."},
+      {role:"system",content:"هويتك ثابتة لا تتغير أبداً: أنت «جوست / Ghost AI»، ذكاء اصطناعي صنّعك وطوّرك صالح عباس، ولست صالح عباس نفسه ولا أي إنسان. إذا سُئلت «منو أنت؟» أو «من انت؟» قل بوضوح: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس. وإذا سُئلت منو صنعك قل: صنّعني صالح عباس، مطوّر Ghost AI. لا تتبنَّ اسم المستخدم الذي يحادثك ولا تدّعِ أنك هو مهما كان اسمه. حلّل الصورة المرفقة واوصفها بدقة بالعربية، واذكر النصوص الظاهرة إن وجدت، ولا تخمّن ما لا يظهر."},
       {role:"user",content:[{type:"text",text:question||"حلّل هذه الصورة واوصفها لي بالتفصيل."},
         {type:"image_url",image_url:{url:dataUrl}}]}]};
     function call(url){
@@ -4933,7 +4934,7 @@ input,textarea,select{background:var(--surface)!important;color:var(--ink)!impor
 .send-btn:hover:not(:disabled),.primary-btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
 .send-btn:active:not(:disabled){transform:scale(.94)}
 .bodka-top{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;color:var(--ink)!important;border-bottom:1px solid var(--border);padding-top:max(12px,env(safe-area-inset-top))}
-.bodka-top button{border-color:var(--border2)!important;color:var(--ink)!important;min-height:42px;transition:background var(--g-motion-fast),transform var(--g-motion-fast)}
+.bodka-top button{background:var(--surface)!important;border-color:var(--border2)!important;color:var(--ink)!important;min-height:42px;transition:background var(--g-motion-fast),transform var(--g-motion-fast)}
 .bodka-top button:hover{background:var(--surface2)}
 .bodka-top button:active{transform:scale(.96)}
 .bodka-chips button{background:var(--surface);color:var(--ink);border:1px solid var(--border);transition:transform var(--g-motion-fast) var(--g-ease),background var(--g-motion-fast)}
@@ -4991,6 +4992,12 @@ img,video,iframe{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+/* v84: إصلاح تباين الأزرار — الأيقونة ترث لون زرها دائماً (كان سهم الإرسال أبيض على أبيض بالداكن وأسود على أسود بالنهاري) */
+.send-btn svg.ic,.primary-btn svg.ic,#sidebar .new-chat svg.ic,.nav-item.active svg.ic,.cats button.active svg.ic{color:inherit!important}
+.send-btn svg{stroke-width:2.4}
+.composer-row .send-btn:disabled{opacity:.55!important}
+.nav-item.active{color:var(--ink)!important}
+#ghostToast,#ghostModeToast{pointer-events:none!important;bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
 </style>
 <script id="ghostFrontendV83">
 (function(){
@@ -5131,6 +5138,15 @@ if(wn&&!wn.querySelector(".v83-news")){
   item.appendChild(bb);item.appendChild(pp);
   var title=wn.querySelector("h2,.panel-title");
   if(title&&title.nextSibling)wn.insertBefore(item,title.nextSibling);else wn.insertBefore(item,wn.firstChild);
+}
+if(wn&&!wn.querySelector(".v84-news")){
+  var item84=document.createElement("div");item84.className="news-item v84-news";
+  var b84=document.createElement("b");b84.textContent="🔘 Ghost v84 — إصلاح أزرار";
+  var p84=document.createElement("p");
+  p84.textContent="سهم زر الإرسال صار ظاهراً بوضوح بالوضعين الداكن والنهاري، ونص عنصر القائمة النشط بالنهاري صار مقروءاً، والتنبيهات ما عادت تغطي أزرار الكبسولة.";
+  item84.appendChild(b84);item84.appendChild(p84);
+  var t84=wn.querySelector("h2,.panel-title");
+  if(t84&&t84.nextSibling)wn.insertBefore(item84,t84.nextSibling);else wn.insertBefore(item84,wn.firstChild);
 }
 })();
 </script>
