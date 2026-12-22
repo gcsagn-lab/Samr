@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plasma 4K — مشغّل القنوات</title>
+<meta name="description" content="Plasma 4K: مشغّل قنوات مجانية قانونية وقارئ M3U محلي، من تطوير صالح عباس">
+<meta name="theme-color" content="#07080d">
+<style>
+:root{--bg:#07080d;--panel:#10121c;--panel2:#161a2a;--line:#232842;--text:#f2f4ff;--muted:#9aa3c0;--accent:#6d5cff;--accent2:#00d4ff;--fav:#ffd54a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(900px 500px at 85% -10%,#1b1450 0,transparent 60%),radial-gradient(700px 420px at 0 0,#04344a 0,transparent 55%),var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;min-height:100dvh}
+header{padding:22px 16px 10px;text-align:center}
+.logo{font-size:40px;font-weight:900;letter-spacing:.5px;background:linear-gradient(90deg,var(--accent2),var(--accent),#ff4ecd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo .k{font-size:22px;vertical-align:super}
+.sub{color:var(--muted);margin-top:4px;font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:10px 14px 40px}
+.player-box{background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+video{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.now{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);flex-wrap:wrap}
+.now b{font-size:17px}.now span{color:var(--muted);font-size:13px}
+.live{background:#e11;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(90deg,var(--accent),#4a35d6);border:0;font-weight:700}
+.spacer{flex:1}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
+.search{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px;font-family:inherit}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cat{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:8px 16px;cursor:pointer;font-size:14px;font-family:inherit}
+.cat.on{background:linear-gradient(90deg,var(--accent),#4a35d6);color:#fff;border:0;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px 12px 14px;text-align:center;cursor:pointer;position:relative;transition:.15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card.playing{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
+.card .ic{font-size:38px;line-height:1.2}
+.card h3{font-size:16px;margin:8px 0 3px}
+.card p{color:var(--muted);font-size:12px}
+.star{position:absolute;top:8px;inset-inline-end:8px;background:none;border:0;font-size:20px;cursor:pointer;color:#4a5170;padding:4px}
+.star.on{color:var(--fav)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:22px}
+.panel h2{font-size:19px;margin-bottom:6px}
+.panel p{color:var(--muted);font-size:14px;line-height:1.8}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row input[type=url]{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:11px 13px;font-size:15px;font-family:inherit;direction:ltr;text-align:left}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.links a{color:var(--accent2);text-decoration:none;border:1px solid var(--line);padding:10px 16px;border-radius:12px;background:var(--panel2);font-size:14px}
+.msg{margin-top:12px;font-size:14px;color:var(--accent2);min-height:20px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 14px 34px;line-height:2}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:34px 10px}
+@media(max-width:520px){.logo{font-size:33px}.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Plasma <span class="k">4K</span></div>
+  <div class="sub">مشغّل القنوات المجانية القانونية 📺 من تطوير صالح عباس</div>
+</header>
+<div class="wrap">
+  <div class="player-box">
+    <video id="video" controls playsinline poster=""></video>
+    <div class="now">
+      <span class="live" id="liveBadge" hidden>مباشر</span>
+      <b id="nowName">اختر قناة للتشغيل</b>
+      <span id="nowCat"></span>
+      <div class="spacer"></div>
+      <button class="btn" id="fsBtn">⛶ فول سكرين</button>
+    </div>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+
+  <div class="controls">
+    <input class="search" id="search" type="search" placeholder="🔍 ابحث عن قناة…">
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+
+  <section class="panel">
+    <h2>📂 قائمتك الخاصة (M3U)</h2>
+    <p>ارفع ملف M3U من جهازك أو الصق رابط قائمتك، وتظهر قنواتك هنا فوراً. الملف يُقرأ محلياً داخل متصفحك فقط ولا يُرفع لأي خادم.</p>
+    <div class="row">
+      <label class="btn primary" for="m3uFile">📁 اختيار ملف M3U</label>
+      <input type="file" id="m3uFile" accept=".m3u,.m3u8,text/plain" hidden>
+      <input type="url" id="m3uUrl" placeholder="https://example.com/list.m3u" dir="ltr">
+      <button class="btn" id="m3uLoad">تحميل الرابط</button>
+      <button class="btn" id="m3uClear" hidden>مسح قائمتي</button>
+    </div>
+    <div class="msg" id="m3uMsg" role="status"></div>
+  </section>
+
+  <section class="panel">
+    <h2>⭐ خدمات بث رسمية</h2>
+    <p>للقنوات والبطولات المشفّرة، اشترك من المصدر الرسمي فقط:</p>
+    <div class="links">
+      <a href="https://connect.bein.com/" target="_blank" rel="noopener noreferrer">beIN CONNECT الرسمي</a>
+      <a href="https://www.tod.tv/" target="_blank" rel="noopener noreferrer">TOD الرسمي</a>
+      <a href="https://shahid.mbc.net/" target="_blank" rel="noopener noreferrer">شاهد MBC</a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube</a>
+    </div>
+  </section>
+</div>
+<footer>Plasma 4K 👻 من تطوير صالح عباس<br>القنوات المعروضة بث مجاني رسمي من جهاتها، وكل قناة ملك لأصحابها.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" integrity="sha384-w6Gb3fXHb5e1LUYa/hYA5Q41bEDglN5ZPCG7Jvnoo8/X90oGnlPqBlBJCe38mEMm" crossorigin="anonymous"></script>
+<script>if(!window.Hls){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js" integrity="sha384-w6Gb3fXHb5e1LUYa/hYA5Q41bEDglN5ZPCG7Jvnoo8/X90oGnlPqBlBJCe38mEMm" crossorigin="anonymous"><\/script>')}</script>
+<script>
+"use strict";
+// قنوات مجانية قانونية بروابط بث رسمية عامة من جهاتها (تحُقق منها 2026-12-22)
+const OFFICIAL=[
+ {name:"الجزيرة",cat:"أخبار",icon:"📰",url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},
+ {name:"الجزيرة مباشر",cat:"أخبار",icon:"🎙️",url:"https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"},
+ {name:"سكاي نيوز عربية",cat:"أخبار",icon:"🌐",url:"https://stream.skynewsarabia.com/hls/sna.m3u8"},
+ {name:"DW عربية",cat:"أخبار",icon:"🇩🇪",url:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8"},
+ {name:"DW English",cat:"عالمي",icon:"🌍",url:"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},
+ {name:"ABC News",cat:"عالمي",icon:"🇺🇸",url:"https://abcnews-streams.akamaized.net/hls/live/2023560/abcnews1/master.m3u8"},
+ {name:"Red Bull TV",cat:"رياضة ومغامرات",icon:"🏄",url:"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8"}
+];
+let mine=[]; try{mine=JSON.parse(localStorage.getItem("plasmaMine")||"[]")}catch(e){mine=[]}
+let favs=new Set(); try{favs=new Set(JSON.parse(localStorage.getItem("plasmaFavs")||"[]"))}catch(e){}
+let cat="الكل",query="",currentUrl="";
+const $=id=>document.getElementById(id);
+const grid=$("grid"),catsBox=$("cats"),video=$("video");
+function all(){return OFFICIAL.concat(mine)}
+function cats(){const s=["الكل","⭐ المفضلة"];all().forEach(c=>{if(!s.includes(c.cat))s.push(c.cat)});return s}
+function renderCats(){catsBox.innerHTML="";cats().forEach(c=>{const b=document.createElement("button");b.className="cat"+(c===cat?" on":"");b.textContent=c;b.onclick=()=>{cat=c;renderCats();render()};catsBox.appendChild(b)})}
+function render(){
+ grid.innerHTML="";
+ const list=all().filter(c=>(cat==="الكل"||(cat==="⭐ المفضلة"?favs.has(c.url):c.cat===cat))&&c.name.toLowerCase().includes(query));
+ if(!list.length){grid.innerHTML='<div class="empty">لا توجد قنوات مطابقة 🔍</div>';return}
+ list.forEach(c=>{
+  const d=document.createElement("div");d.className="card"+(c.url===currentUrl?" playing":"");
+  const star=document.createElement("button");star.className="star"+(favs.has(c.url)?" on":"");star.textContent="★";star.title="المفضلة";
+  star.onclick=e=>{e.stopPropagation();favs.has(c.url)?favs.delete(c.url):favs.add(c.url);localStorage.setItem("plasmaFavs",JSON.stringify([...favs]));render()};
+  const ic=document.createElement("div");ic.className="ic";ic.textContent=c.icon||"📺";
+  const h=document.createElement("h3");h.textContent=c.name;
+  const p=document.createElement("p");p.textContent=c.cat;
+  d.append(star,ic,h,p);d.onclick=()=>play(c);grid.appendChild(d);
+ });
+}
+let hls=null;
+function play(c){
+ currentUrl=c.url;$("nowName").textContent=c.name;$("nowCat").textContent=c.cat;$("liveBadge").hidden=false;
+ $("msg").textContent="جارٍ تشغيل "+c.name+"…";render();
+ if(hls){hls.destroy();hls=null}
+ const fail=()=>{$("msg").textContent="تعذّر تشغيل هذه القناة الآن (قد تكون محجوبة بمنطقتك أو متوقفة مؤقتاً). جرّب قناة ثانية."};
+ if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=c.url;video.play().catch(()=>{})}
+ else if(window.Hls&&Hls.isSupported()){
+  hls=new Hls({enableWorker:true});
+  hls.loadSource(c.url);hls.attachMedia(video);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{video.play().catch(()=>{});$("msg").textContent=""});
+  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fail()});
+ }else fail();
+ video.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("fsBtn").onclick=()=>{if(video.requestFullscreen)video.requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen()};
+$("search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();render()});
+function parseM3U(text){
+ const out=[];let name="",group="قائمتي";
+ text.split(/\r?\n/).forEach(line=>{
+  line=line.trim();
+  if(line.startsWith("#EXTINF")){name=line.split(",").slice(1).join(",").trim()||"قناة";const m=line.match(/group-title="([^"]+)"/);group=m?m[1]:"قائمتي"}
+  else if(/^https?:\/\//i.test(line)){out.push({name:name||"قناة",cat:group,icon:"📺",url:line});name="";group="قائمتي"}
+ });
+ return out;
+}
+function setMine(list,src){
+ if(!list.length){$("m3uMsg").textContent="ما لقيت قنوات صالحة بهذه القائمة.";return}
+ mine=list;localStorage.setItem("plasmaMine",JSON.stringify(mine));
+ $("m3uClear").hidden=false;cat="الكل";renderCats();render();
+ $("m3uMsg").textContent="تمت إضافة "+list.length+" قناة من "+src+" ✅ محفوظة بجهازك فقط.";
+}
+$("m3uFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>setMine(parseM3U(t),"ملفك")).catch(()=>{$("m3uMsg").textContent="تعذّرت قراءة الملف."});
+});
+$("m3uLoad").onclick=()=>{
+ const u=$("m3uUrl").value.trim();if(!/^https?:\/\//i.test(u)){$("m3uMsg").textContent="الصق رابط M3U صحيح يبدأ بـ http";return}
+ $("m3uMsg").textContent="جارٍ تحميل قائمتك…";
+ fetch(u).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>setMine(parseM3U(t),"رابطك"))
+ .catch(()=>{$("m3uMsg").textContent="تعذّر تحميل الرابط (قد يمنع المصدر القراءة من المتصفح). جرّب رفع الملف نفسه."});
+};
+$("m3uClear").onclick=()=>{mine=[];localStorage.removeItem("plasmaMine");$("m3uClear").hidden=true;cat="الكل";renderCats();render();$("m3uMsg").textContent="انمسحت قائمتك من هذا الجهاز."};
+if(mine.length)$("m3uClear").hidden=false;
+renderCats();render();
+</script>
+</body>
+</html>
