@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="Ghost AI — جوست: محادثة ذكاء اصطناعي متعددة النماذج من تطوير صالح عباس">
+  <title>Ghost AI | جوست — النماذج المتعددة</title>
+  <style>
+*{box-sizing:border-box}
+:root{--bg:#09090d;--panel:#111118;--panel2:#17171f;--line:#262633;--text:#f4f4f8;--muted:#a7a7b8;--accent:#fff;--ok:#2ee06f;--bad:#ff5c5c}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+.app{display:flex;min-height:100dvh}
+.sidebar{width:270px;flex:0 0 270px;background:var(--panel);border-inline-end:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand-mark{font-size:30px}
+.brand b{font-size:19px;display:block}
+.brand small{color:var(--muted)}
+.new-chat{background:var(--accent);color:#000;border:0;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;font-size:15px}
+.side-label{color:var(--muted);font-size:13px;margin-top:6px}
+.provider-list{display:flex;flex-direction:column;gap:8px}
+.provider-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:start;color:var(--text);font-size:14px;width:100%}
+.provider-card.active{border-color:#fff}
+.provider-card .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-inline-end:7px}
+.provider-card .dot.on{background:var(--ok)}
+.provider-card small{display:block;color:var(--muted);margin-top:3px}
+.side-note{color:var(--muted);font-size:12.5px;line-height:1.7}
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;gap:6px}
+.status-line{display:flex;gap:8px;align-items:center}
+#statusDot{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block}
+#statusDot.online{background:var(--ok)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.eyebrow{color:var(--muted);font-size:11px;letter-spacing:2px}
+.topbar h1{margin:2px 0 0;font-size:22px}
+.top-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.select-wrap{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:14px;max-width:230px}
+.toggle{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:14px;color:var(--muted)}
+.toggle input{display:none}
+.switch{width:40px;height:22px;border-radius:99px;background:#333344;position:relative;transition:.2s;flex:0 0 40px}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.toggle input:checked + .switch{background:var(--ok)}
+.toggle input:checked + .switch::after{transform:translateX(-18px)}
+.ghost-btn{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;font-size:14px}
+.chat-shell{flex:1;display:flex;flex-direction:column;max-width:880px;width:100%;margin:0 auto;padding:16px;min-height:0}
+.messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:10px}
+.welcome{text-align:center;margin:auto;padding:30px 10px}
+.welcome .orb{font-size:52px}
+.welcome h2{margin:10px 0 6px;font-size:27px}
+.muted{color:var(--muted)}
+.suggestions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:18px}
+.suggestions button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:99px;padding:10px 16px;cursor:pointer;font-size:14px}
+.message{display:flex;gap:10px;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.avatar{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px}
+.bubble-wrap{max-width:82%;display:flex;flex-direction:column;gap:5px}
+.message.user .bubble-wrap{align-items:flex-end}
+.bubble{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;font-size:15.5px}
+.message.user .bubble{background:#fff;color:#000;border-color:#fff}
+.bubble.error{border-color:var(--bad);color:#ffb3b3}
+.bubble.typing{color:var(--muted)}
+.copy-btn{align-self:flex-start;background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:12.5px;padding:2px 4px}
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px}
+.composer textarea{width:100%;background:transparent;border:0;outline:0;color:var(--text);resize:none;font:inherit;font-size:16px;line-height:1.7;max-height:180px;padding:6px}
+.composer-bottom{display:flex;justify-content:space-between;align-items:center}
+.hint{color:var(--muted);font-size:12.5px}
+#sendBtn{background:#fff;color:#000;border:0;border-radius:12px;padding:10px 20px;font-weight:700;cursor:pointer;font-size:15px;display:flex;gap:8px;align-items:center}
+#sendBtn:disabled{opacity:.45;cursor:wait}
+.disclaimer{color:var(--muted);font-size:12px;text-align:center;margin:10px 0 0}
+@media (max-width:760px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;flex:none;border-inline-end:0;border-bottom:1px solid var(--line);padding:12px 16px}
+  .provider-list{flex-direction:row;overflow-x:auto}
+  .provider-card{min-width:170px}
+  .side-note,.side-label{display:none}
+  .sidebar-bottom{margin-top:0}
+  .topbar{padding:12px 16px}
+  .topbar h1{font-size:19px}
+  .bubble-wrap{max-width:88%}
+}
+
+
+.key-box{margin-top:14px;padding:12px;border:1px solid #2a2a35;border-radius:14px;background:#101018}
+.key-box label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.key-box input{width:100%;box-sizing:border-box;background:#09090d;border:1px solid #2a2a35;border-radius:10px;color:#fff;padding:10px;font-size:13px;direction:ltr;text-align:left}
+.key-box .key-actions{display:flex;gap:8px;margin-top:8px}
+.key-box button{flex:1;background:#1c1c28;color:#fff;border:1px solid #2a2a35;border-radius:10px;padding:9px;cursor:pointer;font-family:inherit}
+.key-box small{display:block;color:#9a9aad;line-height:1.7;margin-top:8px;font-size:12px}
+.key-state{font-size:12px;margin-top:6px;color:#9a9aad}
+</style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">👻</span><div><b>Ghost AI</b><small>جوست · النماذج المتعددة</small></div></div>
+      <button id="newChat" class="new-chat" type="button">＋ محادثة جديدة</button>
+      <div class="side-label">النماذج</div>
+      <div id="providerList" class="provider-list"></div>
+      <div class="key-box">
+        <label for="openaiKey">مفتاح OpenAI (اختياري)</label>
+        <input id="openaiKey" type="password" autocomplete="off" placeholder="sk-..." aria-label="مفتاح OpenAI">
+        <div class="key-actions">
+          <button id="saveKey" type="button">حفظ المفتاح</button>
+          <button id="clearKey" type="button">مسح المفتاح</button>
+        </div>
+        <div id="keyState" class="key-state"></div>
+        <small>المفتاح يبقى محفوظاً بجهازك فقط (localStorage) ولا يُرسل إلا إلى api.openai.com مباشرة من متصفحك. لا تشاركه مع أحد.</small>
+      </div>
+      <div class="side-note">المحادثة ترد الآن عبر نماذج جوست المجانية. نماذج OpenAI وGemini وDeepSeek تحتاج مفتاحاً على الخادم لتفعيلها فعلياً.</div>
+      <div class="sidebar-bottom">
+        <div class="status-line"><i id="statusDot"></i><span id="statusText">المحادثة جاهزة عبر نماذج جوست المجانية</span></div>
+        <small>من تطوير صالح عباس</small>
+      </div>
+    </aside>
+
+    <section class="main">
+      <header class="topbar">
+        <div><span class="eyebrow">MULTI-MODEL AI</span><h1>محادثة جوست</h1></div>
+        <div class="top-controls">
+          <label class="select-wrap"><span>النموذج</span>
+            <select id="provider">
+              <option value="openai">OpenAI · GPT-4.1 mini (بمفتاحك)</option>
+              <option value="gemini">Google · Gemini 2.5 Flash (يحتاج مفتاح)</option>
+              <option value="deepseek">DeepSeek · Chat (يحتاج مفتاح)</option>
+            </select>
+          </label>
+          <label class="toggle"><input type="checkbox" id="directMode"><span class="switch"></span><span>استجابة مباشرة</span></label>
+          <button id="clearChat" class="ghost-btn" type="button">مسح المحادثة</button>
+        </div>
+      </header>
+
+      <section class="chat-shell">
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <form id="chatForm" class="composer">
+          <textarea id="prompt" rows="1" maxlength="8000" placeholder="اكتب رسالتك هنا… (Enter للإرسال، Shift+Enter لسطر جديد)" required></textarea>
+          <div class="composer-bottom">
+            <span class="hint"><span id="charCount">0</span>/8000</span>
+            <button id="sendBtn" type="submit"><span>إرسال</span><b>➤</b></button>
+          </div>
+        </form>
+        <p class="disclaimer">تحقق من مخرجات الذكاء الاصطناعي قبل استخدامها. لا تضع كلمات مرور أو بيانات سرية في المحادثة.</p>
+      </section>
+    </section>
+  </main>
+  <script>
+const $ = id => document.getElementById(id);
+const messagesEl = $("messages");
+const promptEl = $("prompt");
+const form = $("chatForm");
+const STORE_KEY = "ghost_mm_messages";
+const PROVIDER_KEY = "ghost_mm_provider";
+let messages = [];
+try { messages = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); } catch { messages = []; }
+if (!Array.isArray(messages)) messages = [];
+
+const SUGGESTIONS = [
+  "اكتب لي صفحة HTML عربية بتصميم احترافي",
+  "اشرح لي البرمجة بلغة بايثون للمبتدئين",
+  "ضع خطة تعلم JavaScript في 30 يوماً",
+  "لخّص لي فوائد الذكاء الاصطناعي بنقاط",
+];
+
+function persist() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(messages.slice(-60)));
+}
+
+function addMessage(role, content, opts = {}) {
+  const row = document.createElement("div");
+  row.className = "message " + role;
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "أنت" : "👻";
+  const wrap = document.createElement("div");
+  wrap.className = "bubble-wrap";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble" + (opts.error ? " error" : "") + (opts.typing ? " typing" : "");
+  bubble.textContent = content; // textContent only — no HTML injection
+  wrap.append(bubble);
+  if (role === "assistant" && !opts.typing && !opts.error) {
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-btn";
+    copy.textContent = "نسخ الرد";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(content);
+        copy.textContent = "تم النسخ ✓";
+        setTimeout(() => { copy.textContent = "نسخ الرد"; }, 1600);
+      } catch { copy.textContent = "تعذر النسخ"; }
+    });
+    wrap.append(copy);
+  }
+  row.append(avatar, wrap);
+  messagesEl.append(row);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return bubble;
+}
+
+function render() {
+  messagesEl.replaceChildren();
+  if (!messages.length) {
+    const welcome = document.createElement("div");
+    welcome.className = "welcome";
+    const orb = document.createElement("div"); orb.className = "orb"; orb.textContent = "👻";
+    const h = document.createElement("h2"); h.textContent = "شنو تريد تنجز اليوم؟";
+    const p = document.createElement("p"); p.className = "muted";
+    p.textContent = "اختر النموذج من الأعلى، اكتب رسالتك، وابدأ المحادثة مع جوست.";
+    const sug = document.createElement("div"); sug.className = "suggestions";
+    for (const s of SUGGESTIONS) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = s; b.dataset.prompt = s;
+      sug.append(b);
+    }
+    welcome.append(orb, h, p, sug);
+    messagesEl.append(welcome);
+  } else {
+    messages.forEach(m => addMessage(m.role, m.content));
+  }
+}
+render();
+
+messagesEl.addEventListener("click", e => {
+  const btn = e.target.closest("[data-prompt]");
+  if (btn) { promptEl.value = btn.dataset.prompt; updateCount(); promptEl.focus(); }
+});
+
+function clearChat() {
+  messages = []; persist(); render(); promptEl.focus();
+}
+$("newChat").addEventListener("click", clearChat);
+$("clearChat").addEventListener("click", clearChat);
+
+function updateCount() {
+  $("charCount").textContent = String(promptEl.value.length);
+  promptEl.style.height = "auto";
+  promptEl.style.height = Math.min(promptEl.scrollHeight, 180) + "px";
+}
+promptEl.addEventListener("input", updateCount);
+promptEl.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+});
+
+// Restore last chosen provider
+const savedProvider = localStorage.getItem(PROVIDER_KEY);
+if (savedProvider && [...$("provider").options].some(o => o.value === savedProvider)) {
+  $("provider").value = savedProvider;
+}
+$("provider").addEventListener("change", () => {
+  localStorage.setItem(PROVIDER_KEY, $("provider").value);
+  markActiveProvider();
+});
+
+function markActiveProvider() {
+  document.querySelectorAll(".provider-card").forEach(card => {
+    card.classList.toggle("active", card.dataset.provider === $("provider").value);
+  });
+}
+
+const PROVIDERS=[
+ {name:"openai",label:"OpenAI · GPT-4.1 mini"},
+ {name:"gemini",label:"Google · Gemini 2.5 Flash"},
+ {name:"deepseek",label:"DeepSeek · Chat"},
+];
+function checkStatus(){
+  const list=$("providerList"); list.replaceChildren();
+  for(const info of PROVIDERS){
+    const card=document.createElement("button");
+    card.type="button"; card.className="provider-card"; card.dataset.provider=info.name;
+    const dot=document.createElement("span"); dot.className="dot";
+    const title=document.createElement("span"); title.textContent=info.label;
+    const sub=document.createElement("small"); sub.textContent=info.name==="openai"?(localStorage.getItem("ghost_openai_key")?"مفتاحك محفوظ بجهازك ✓ يرد فعلياً من OpenAI":"أدخل مفتاحك بالأسفل ليرد فعلياً"):"يحتاج مفتاح على الخادم";
+    card.append(dot,title,sub);
+    card.addEventListener("click",()=>{ $("provider").value=info.name; localStorage.setItem(PROVIDER_KEY,info.name); markActiveProvider(); promptEl.focus(); });
+    list.append(card);
+  }
+  markActiveProvider();
+  $("statusDot").classList.add("online");
+  $("statusText").textContent="المحادثة جاهزة عبر نماذج جوست المجانية";
+}
+checkStatus();
+
+function refreshKeyState(){
+  const has=!!localStorage.getItem("ghost_openai_key");
+  $("keyState").textContent=has?"✓ مفتاح OpenAI محفوظ بجهازك":"لا يوجد مفتاح محفوظ — الرد عبر نماذج جوست المجانية";
+  checkStatus();
+}
+$("saveKey").addEventListener("click",()=>{
+  const v=$("openaiKey").value.trim();
+  if(!v){ $("keyState").textContent="الصق المفتاح أولاً"; return; }
+  localStorage.setItem("ghost_openai_key",v);
+  $("openaiKey").value="";
+  refreshKeyState();
+});
+$("clearKey").addEventListener("click",()=>{
+  localStorage.removeItem("ghost_openai_key");
+  $("openaiKey").value="";
+  refreshKeyState();
+});
+refreshKeyState();
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = promptEl.value.trim();
+  if (!text) return;
+  messages.push({ role: "user", content: text });
+  persist(); render();
+  promptEl.value = ""; updateCount();
+  const send = $("sendBtn");
+  send.disabled = true;
+  const typing = addMessage("assistant", "جارٍ التفكير…", { typing: true });
+  try {
+    const system={role:"system",content:"أنت جوست، ذكاء اصطناعي صنّعك صالح عباس، ولست صالح نفسه. أجب بدقة ووضوح وباللغة التي يستخدمها المستخدم، وبالعراقي إذا كتب بالعراقي. لا تدّعِ أنك GPT أو Gemini أو DeepSeek؛ أنت جوست وترد عبر نماذج جوست المجانية."+($("directMode").checked?" أجب بأسلوب مباشر وواضح وركز على تنفيذ الطلب بدقة.":"")};
+    const payloadMsgs=[system,...messages.slice(-20).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
+    async function attempt(model){
+      const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),30000);
+      try{
+        const r=await fetch("https://ghost-server.gcsagn.workers.dev/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:model,messages:payloadMsgs,max_tokens:3000}),signal:ctrl.signal});
+        const data=await r.json().catch(()=>({}));
+        const t=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content||"").trim();
+        if(!r.ok||!t) throw new Error("free-ai");
+        return t;
+      } finally { clearTimeout(timer); }
+    }
+    let answer=null,lastErr=null;
+    const userKey=localStorage.getItem("ghost_openai_key");
+    if($("provider").value==="openai"&&userKey){
+      const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),60000);
+      try{
+        const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+userKey},body:JSON.stringify({model:"gpt-4.1-mini",messages:payloadMsgs,max_tokens:3000}),signal:ctrl.signal});
+        const data=await r.json().catch(()=>({}));
+        const t=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content||"").trim();
+        if(!r.ok||!t) throw new Error(r.status===401?"مفتاح OpenAI غير صحيح أو منتهي. تحقق منه أو امسحه ليرد جوست مجاناً.":"OpenAI رد بخطأ ("+r.status+"). جرّب مرة أخرى.");
+        answer=t;
+      } finally { clearTimeout(timer); }
+    } else {
+      for(const model of ["kilo-auto/free","openrouter/free"]){
+        try{ answer=await attempt(model); break; }catch(e){ lastErr=e; }
+      }
+    }
+    if(!answer) throw new Error("نماذج جوست المجانية مشغولة هسه، جرّب بعد شوية.");
+    messages.push({ role: "assistant", content: answer });
+    persist(); render();
+  } catch (err) {
+    typing.textContent = "⚠️ " + err.message;
+    typing.classList.remove("typing");
+    typing.classList.add("error");
+  } finally {
+    send.disabled = false;
+    promptEl.focus();
+  }
+});
+
+</script>
+</body>
+</html>
