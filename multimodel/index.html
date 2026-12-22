@@ -108,7 +108,7 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
         <div id="keyState" class="key-state"></div>
         <small>المفتاح يبقى محفوظاً بجهازك فقط (localStorage) ولا يُرسل إلا إلى api.openai.com مباشرة من متصفحك. لا تشاركه مع أحد.</small>
       </div>
-      <div class="side-note">المحادثة ترد الآن عبر نماذج جوست المجانية. نماذج OpenAI وGemini وDeepSeek تحتاج مفتاحاً على الخادم لتفعيلها فعلياً.</div>
+      <div class="side-note">«جوست سيرفر صالح» يرد من نماذج محلية على جهاز صالح ويعمل طول ما جهازه شغال. بقية المحادثة عبر نماذج جوست المجانية، وOpenAI بمفتاحك، وGemini وDeepSeek يحتاجان مفتاحاً على الخادم.</div>
       <div class="sidebar-bottom">
         <div class="status-line"><i id="statusDot"></i><span id="statusText">المحادثة جاهزة عبر نماذج جوست المجانية</span></div>
         <small>من تطوير صالح عباس</small>
@@ -121,11 +121,19 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
         <div class="top-controls">
           <label class="select-wrap"><span>النموذج</span>
             <select id="provider">
+              <option value="salh-server">جوست سيرفر صالح · Qwen/Llama محلي</option>
               <option value="openai">OpenAI · GPT-4.1 mini (بمفتاحك)</option>
               <option value="gemini">Google · Gemini 2.5 Flash (يحتاج مفتاح)</option>
               <option value="deepseek">DeepSeek · Chat (يحتاج مفتاح)</option>
             </select>
           </label>
+          <label class="select-wrap" id="serverModelWrap"><span>نموذج السيرفر</span>
+            <select id="serverModel">
+              <option value="qwen2.5:3b">Qwen 2.5 3B (الأفضل عربياً)</option>
+              <option value="llama3.2:3b">Llama 3.2 3B</option>
+            </select>
+          </label>
+          <label class="toggle"><input type="checkbox" id="serverFallback" checked><span class="switch"></span><span>إذا توقف سيرفر صالح رد مجاناً</span></label>
           <label class="toggle"><input type="checkbox" id="directMode"><span class="switch"></span><span>استجابة مباشرة</span></label>
           <button id="clearChat" class="ghost-btn" type="button">مسح المحادثة</button>
         </div>
@@ -247,6 +255,9 @@ const savedProvider = localStorage.getItem(PROVIDER_KEY);
 if (savedProvider && [...$("provider").options].some(o => o.value === savedProvider)) {
   $("provider").value = savedProvider;
 }
+const savedServerModel=localStorage.getItem("ghost_mm_server_model");
+if(savedServerModel&&[...$("serverModel").options].some(o=>o.value===savedServerModel)) $("serverModel").value=savedServerModel;
+$("serverModel").addEventListener("change",()=>localStorage.setItem("ghost_mm_server_model",$("serverModel").value));
 $("provider").addEventListener("change", () => {
   localStorage.setItem(PROVIDER_KEY, $("provider").value);
   markActiveProvider();
@@ -259,6 +270,7 @@ function markActiveProvider() {
 }
 
 const PROVIDERS=[
+ {name:"salh-server",label:"جوست سيرفر صالح"},
  {name:"openai",label:"OpenAI · GPT-4.1 mini"},
  {name:"gemini",label:"Google · Gemini 2.5 Flash"},
  {name:"deepseek",label:"DeepSeek · Chat"},
@@ -268,9 +280,9 @@ function checkStatus(){
   for(const info of PROVIDERS){
     const card=document.createElement("button");
     card.type="button"; card.className="provider-card"; card.dataset.provider=info.name;
-    const dot=document.createElement("span"); dot.className="dot";
+    const dot=document.createElement("span"); dot.className="dot"+(info.name==="salh-server"?" on":"");
     const title=document.createElement("span"); title.textContent=info.label;
-    const sub=document.createElement("small"); sub.textContent=info.name==="openai"?(localStorage.getItem("ghost_openai_key")?"مفتاحك محفوظ بجهازك ✓ يرد فعلياً من OpenAI":"أدخل مفتاحك بالأسفل ليرد فعلياً"):"يحتاج مفتاح على الخادم";
+    const sub=document.createElement("small"); sub.textContent=info.name==="salh-server"?"Qwen / Llama على جهاز صالح · يعمل طول ما الجهاز شغال":info.name==="openai"?(localStorage.getItem("ghost_openai_key")?"مفتاحك محفوظ بجهازك ✓ يرد فعلياً من OpenAI":"أدخل مفتاحك بالأسفل ليرد فعلياً"):"يحتاج مفتاح على الخادم";
     card.append(dot,title,sub);
     card.addEventListener("click",()=>{ $("provider").value=info.name; localStorage.setItem(PROVIDER_KEY,info.name); markActiveProvider(); promptEl.focus(); });
     list.append(card);
@@ -325,7 +337,22 @@ form.addEventListener("submit", async e => {
     }
     let answer=null,lastErr=null;
     const userKey=localStorage.getItem("ghost_openai_key");
-    if($("provider").value==="openai"&&userKey){
+    if($("provider").value==="salh-server"){
+      const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),120000);
+      try{
+        const r=await fetch("https://11434-agrjxlv5ohcglbcjet5g4ljh64.instabox.tech/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:$("serverModel").value,messages:payloadMsgs,stream:false}),signal:ctrl.signal});
+        const data=await r.json().catch(()=>({}));
+        const t=(data.message&&data.message.content||"").trim();
+        if(!r.ok||!t) throw new Error("server-down");
+        answer=t;
+      }catch(e){
+        if(!$("serverFallback").checked) throw new Error("سيرفر صالح متوقف هسه (الجهاز مؤقت ويوقف عند الخمول). شغّل الجهاز أو فعّل خيار الرد المجاني.");
+        for(const model of ["kilo-auto/free","openrouter/free"]){
+          try{ answer=await attempt(model); break; }catch(e2){ lastErr=e2; }
+        }
+        if(answer) answer="ℹ️ سيرفر صالح متوقف، وهذا الرد عبر نماذج جوست المجانية:\n\n"+answer;
+      } finally { clearTimeout(timer); }
+    } else if($("provider").value==="openai"&&userKey){
       const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),60000);
       try{
         const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+userKey},body:JSON.stringify({model:"gpt-4.1-mini",messages:payloadMsgs,max_tokens:3000}),signal:ctrl.signal});
