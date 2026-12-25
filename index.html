@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#000000">
 <script>try{var __t=localStorage.getItem("ghostTheme");document.documentElement.setAttribute("data-theme",__t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
-<meta name="ghost-version" content="84">
+<meta name="ghost-version" content="87">
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -767,7 +767,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 
         <!-- أدوات جوست -->
         <section class="panel" id="toolsView" aria-label="أدوات جوست">
-          <h2>🔐 أدوات جوست</h2>
+          <h2>🔐 أدوات جوست</h2><a href="voice/" style="display:block;margin:12px 0;padding:16px;border-radius:16px;background:#fff;color:#000;text-align:center;font-weight:700;text-decoration:none">🎙️ صوت جوست — اكتب واسمع</a>
           <p class="lede">أدوات مفيدة تشتغل على جهازك مباشرة. ملاحظة: صانع QR يرسل النص لخدمة QR حتى يصنع الصورة، فلا تحط بيه أسرار.</p>
           <div class="settings-box">
             <h3>مولّد كلمات سر قوية</h3>
@@ -919,6 +919,61 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
             </div>
             <div id="discOut" aria-live="polite" style="white-space:pre-wrap;margin-top:12px;line-height:1.9"></div>
             <button class="btn-copy" id="discCopy" type="button" style="display:none;margin-top:8px">نسخ النتيجة</button>
+          </div>
+          <div class="settings-box" id="instBox">
+            <h3>💳 حاسبة تقسيط Ghost</h3>
+            <p>قبل ما تشتري بالتقسيط، احسبها صح: اكتب سعر الشي والدفعة الأولى وعدد الأشهر، وإذا أكو زيادة أو فائدة على الباقي اكتب نسبتها، ويطلع لك جوست القسط الشهري والمبلغ الكلي فوراً. الحساب يصير <b>محلياً بجهازك فقط</b> وما ينحفظ أي شي.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div>
+                <label for="instPrice" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">سعر الشي (كاش)</label>
+                <input id="instPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 1200000" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+              </div>
+              <div>
+                <label for="instDown" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">الدفعة الأولى</label>
+                <input id="instDown" type="number" inputmode="decimal" min="0" step="any" placeholder="0" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+              </div>
+              <div>
+                <label for="instMonths" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">عدد الأشهر</label>
+                <input id="instMonths" type="number" inputmode="numeric" min="1" max="120" step="1" value="12" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+              </div>
+              <div>
+                <label for="instFee" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">زيادة / فائدة على الباقي ٪ (اختياري)</label>
+                <input id="instFee" type="number" inputmode="decimal" min="0" step="any" placeholder="0" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" role="group" aria-label="مدد تقسيط جاهزة">
+              <button class="btn-copy inst-preset" type="button" data-months="6">٦ أشهر</button>
+              <button class="btn-copy inst-preset" type="button" data-months="12">١٢ شهر</button>
+              <button class="btn-copy inst-preset" type="button" data-months="18">١٨ شهر</button>
+              <button class="btn-copy inst-preset" type="button" data-months="24">٢٤ شهر</button>
+            </div>
+            <div id="instOut" aria-live="polite" style="white-space:pre-wrap;margin-top:12px;line-height:1.9"></div>
+            <button class="btn-copy" id="instCopy" type="button" style="display:none;margin-top:8px">نسخ النتيجة</button>
+          </div>
+          <div class="settings-box" id="drawBox">
+            <h3>🎡 قرعة جوست — اختيار فائز</h3>
+            <p>عندك سحب أو هدية بالبث؟ الصق أسماء المشاركين (اسم بكل سطر) واضغط «اسحب الفائز»، وجوست يختار واحداً عشوائياً بعد عدّ تشويقي. القرعة تصير <b>محلياً بجهازك فقط</b> والأسماء ما تنحفظ وما تُرسل لأي مكان.</p>
+            <label for="drawNames" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">أسماء المشاركين (اسم بكل سطر)</label>
+            <textarea id="drawNames" rows="5" maxlength="5000" placeholder="مثال:&#10;أحمد&#10;سارة&#10;علي&#10;نور" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px"></textarea>
+            <p id="drawCount" style="margin:0 0 10px;font-weight:700">عدد المشاركين: ٠</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="primary-btn" id="drawPick" type="button">🎡 اسحب الفائز</button>
+              <button class="btn-copy" id="drawCopy" type="button" style="display:none">نسخ اسم الفائز</button>
+              <button class="btn-copy" id="drawRemove" type="button" style="display:none">شيل الفائز واسحب من جديد</button>
+            </div>
+            <div id="drawOut" aria-live="polite" style="text-align:center;font-size:30px;font-weight:900;margin-top:16px;line-height:1.5;min-height:45px"></div>
+            <p id="drawHint" style="text-align:center;margin:6px 0 0"></p>
+          </div>
+          <div class="settings-box" id="wcBox">
+            <h3>📝 عدّاد كلمات جوست</h3>
+            <p>الصق أي نص (مقال، واجب، سكربت فيديو) وجوست يحسب لك فوراً: عدد الكلمات والحروف والجمل والأسطر، ووقت القراءة والنطق التقريبي. العدّ يصير <b>محلياً بجهازك فقط</b> والنص ما ينحفظ وما يُرسل لأي مكان.</p>
+            <label for="wcText" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">النص</label>
+            <textarea id="wcText" rows="6" maxlength="200000" placeholder="الصق النص هنا وعدّ الكلمات يطلع فوراً وانت تكتب…" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px"></textarea>
+            <div id="wcOut" aria-live="polite" style="white-space:pre-wrap;line-height:1.9;font-weight:700">الكلمات: ٠</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn-copy" id="wcCopy" type="button">نسخ الإحصائيات</button>
+              <button class="btn-copy" id="wcClear" type="button">مسح النص</button>
+            </div>
           </div>
         </section>
 
@@ -5151,5 +5206,187 @@ if(wn&&!wn.querySelector(".v84-news")){
 })();
 </script>
 
+<script>
+/* ---------- حاسبة تقسيط Ghost (محلية فقط، بدون حفظ) ---------- */
+(function(){
+  var price=document.getElementById("instPrice"); if(!price) return;
+  var down=document.getElementById("instDown"),months=document.getElementById("instMonths"),
+      fee=document.getElementById("instFee"),out=document.getElementById("instOut"),
+      copyBtn=document.getElementById("instCopy"),lastText="";
+  function fmt(n){
+    var r=Math.round(n*100)/100;
+    return r.toLocaleString("ar-IQ",{maximumFractionDigits:2});
+  }
+  function calc(){
+    copyBtn.style.display="none"; lastText="";
+    var p=parseFloat(price.value),d=parseFloat(down.value),
+        m=parseInt(months.value,10),f=parseFloat(fee.value);
+    if(isNaN(p)){out.textContent="اكتب سعر الشي وتطلع نتيجة التقسيط فوراً 💳";return;}
+    if(p<=0){out.textContent="اكتب سعر صحيح أكبر من صفر 🙂";return;}
+    if(isNaN(d)||d<0) d=0;
+    if(d>=p){out.textContent="الدفعة الأولى أكبر من السعر أو تساويه — يعني ما يبقى تقسيط 🙂";return;}
+    if(isNaN(m)||m<1||m>120){out.textContent="عدد الأشهر لازم يكون بين ١ و١٢٠ شهر 🙂";return;}
+    if(isNaN(f)||f<0) f=0;
+    var rest=p-d, feeAmt=rest*f/100, total=rest+feeAmt, monthly=total/m;
+    var lines=[
+      "💳 سعر الشي كاش: "+fmt(p),
+      "💵 الدفعة الأولى: "+fmt(d),
+      "🧾 الباقي للتقسيط: "+fmt(rest)
+    ];
+    if(f>0) lines.push("➕ الزيادة ("+fmt(f)+"٪ من الباقي): "+fmt(feeAmt));
+    lines.push("📅 القسط الشهري: "+fmt(monthly)+" × "+m+" شهر");
+    lines.push("✅ المبلغ الكلي اللي تدفعه: "+fmt(d+total));
+    if(f>0) lines.push("⚠️ الفرق عن الكاش: "+fmt(feeAmt)+" زيادة");
+    lastText=lines.join("\n");
+    out.textContent=lastText;
+    copyBtn.style.display="";
+  }
+  [price,down,months,fee].forEach(function(el){el.addEventListener("input",calc);});
+  document.querySelectorAll(".inst-preset").forEach(function(btn){
+    btn.addEventListener("click",function(){months.value=btn.getAttribute("data-months");calc();});
+  });
+  copyBtn.addEventListener("click",function(){
+    if(!lastText) return;
+    function done(){copyBtn.textContent="اننسخت ✅";setTimeout(function(){copyBtn.textContent="نسخ النتيجة";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(done).catch(function(){});}
+    else{var ta=document.createElement("textarea");ta.value=lastText;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}ta.remove();}
+  });
+  calc();
+  /* خبر الإصدار v85 */
+  var wn=document.getElementById("whatsnewView");
+  if(wn&&!wn.querySelector(".v85-news")){
+    var item=document.createElement("div");item.className="news-item v85-news";
+    var bb=document.createElement("b");bb.textContent="💳 حاسبة تقسيط Ghost";
+    var pp=document.createElement("p");
+    pp.textContent="قبل ما تشتري بالتقسيط احسبها صح: السعر والدفعة الأولى وعدد الأشهر والزيادة الاختيارية، ويطلع لك القسط الشهري والمبلغ الكلي فوراً. تلگاها بقسم «أدوات جوست» وتشتغل محلياً بجهازك.";
+    item.appendChild(bb);item.appendChild(pp);
+    var title=wn.querySelector("h2,.panel-title");
+    if(title&&title.nextSibling)wn.insertBefore(item,title.nextSibling);else wn.insertBefore(item,wn.firstChild);
+  }
+})();
+</script>
+
+<script>
+/* ---------- قرعة جوست — اختيار فائز (محلية فقط، بدون حفظ) ---------- */
+(function(){
+  var ta=document.getElementById("drawNames"); if(!ta) return;
+  var countEl=document.getElementById("drawCount"),out=document.getElementById("drawOut"),
+      hint=document.getElementById("drawHint"),pickBtn=document.getElementById("drawPick"),
+      copyBtn=document.getElementById("drawCopy"),removeBtn=document.getElementById("drawRemove"),
+      winner="",timer=null;
+  function names(){
+    return ta.value.split(/\r?\n/).map(function(s){return s.trim();}).filter(function(s){return s.length>0;});
+  }
+  function refresh(){
+    var n=names().length;
+    countEl.textContent="عدد المشاركين: "+n.toLocaleString("ar-IQ");
+  }
+  ta.addEventListener("input",refresh); refresh();
+  function secureIndex(n){
+    if(window.crypto&&crypto.getRandomValues){
+      var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n;
+    }
+    return Math.floor(Math.random()*n);
+  }
+  pickBtn.addEventListener("click",function(){
+    var list=names();
+    copyBtn.style.display="none"; removeBtn.style.display="none"; winner="";
+    if(list.length===0){out.textContent="";hint.textContent="اكتب أسماء المشاركين أولاً، اسم بكل سطر 🙂";ta.focus();return;}
+    if(list.length===1){winner=list[0];out.textContent="🏆 "+winner;hint.textContent="مشارك واحد بس، فهو الفائز تلقائياً 😄";copyBtn.style.display="";return;}
+    pickBtn.disabled=true; hint.textContent="جوست يخلط الأسماء… 🎡";
+    var ticks=0;
+    if(timer)clearInterval(timer);
+    timer=setInterval(function(){
+      out.textContent=list[secureIndex(list.length)];
+      ticks++;
+      if(ticks>=18){
+        clearInterval(timer); timer=null;
+        winner=list[secureIndex(list.length)];
+        out.textContent="🏆 "+winner;
+        hint.textContent="مبروك للفائز! 🎉 من بين "+list.length.toLocaleString("ar-IQ")+" مشارك";
+        pickBtn.disabled=false;
+        copyBtn.style.display=""; removeBtn.style.display="";
+        if(navigator.vibrate)navigator.vibrate(120);
+      }
+    },90);
+  });
+  copyBtn.addEventListener("click",function(){
+    if(!winner) return;
+    function done(){copyBtn.textContent="اننسخ ✅";setTimeout(function(){copyBtn.textContent="نسخ اسم الفائز";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(winner).then(done).catch(function(){});}
+    else{var t=document.createElement("textarea");t.value=winner;document.body.appendChild(t);t.select();try{document.execCommand("copy");done();}catch(e){}t.remove();}
+  });
+  removeBtn.addEventListener("click",function(){
+    if(!winner) return;
+    var list=names(),idx=list.indexOf(winner);
+    if(idx>-1)list.splice(idx,1);
+    ta.value=list.join("\n"); refresh();
+    out.textContent=""; hint.textContent="شلنا «"+winner+"» من القائمة، اسحب فائزاً جديداً 🎡";
+    winner=""; copyBtn.style.display="none"; removeBtn.style.display="none";
+  });
+  /* خبر الإصدار v86 */
+  var wn=document.getElementById("whatsnewView");
+  if(wn&&!wn.querySelector(".v86-news")){
+    var item=document.createElement("div");item.className="news-item v86-news";
+    var bb=document.createElement("b");bb.textContent="🎡 قرعة جوست — اختيار فائز";
+    var pp=document.createElement("p");
+    pp.textContent="الصق أسماء المشاركين وجوست يختار الفائز عشوائياً بعد عدّ تشويقي، مع نسخ اسم الفائز أو شيله والسحب من جديد. تلگاها بقسم «أدوات جوست» وتشتغل محلياً بجهازك.";
+    item.appendChild(bb);item.appendChild(pp);
+    var title=wn.querySelector("h2,.panel-title");
+    if(title&&title.nextSibling)wn.insertBefore(item,title.nextSibling);else wn.insertBefore(item,wn.firstChild);
+  }
+})();
+</script>
+
+<script>
+/* ---------- عدّاد كلمات جوست (محلي فقط، بدون حفظ) ---------- */
+(function(){
+  var ta=document.getElementById("wcText"); if(!ta) return;
+  var out=document.getElementById("wcOut"),copyBtn=document.getElementById("wcCopy"),
+      clearBtn=document.getElementById("wcClear"),lastText="";
+  function ar(n){return Number(n).toLocaleString("ar-EG");}
+  function dur(min){
+    if(min<1) return ar(Math.max(1,Math.round(min*60)))+" ثانية";
+    var m=Math.floor(min),sec=Math.round((min-m)*60);
+    if(sec===60){m++;sec=0;}
+    return ar(m)+" دقيقة"+(sec?" و"+ar(sec)+" ثانية":"");
+  }
+  function count(){
+    var t=ta.value;
+    var words=(t.match(/[^\s]+/g)||[]).length;
+    var chars=t.length;
+    var noSpace=t.replace(/\s/g,"").length;
+    var sentences=(t.match(/[^.!؟?…]+[.!؟?…]+/g)||[]).length;
+    if(words&&!sentences)sentences=1;
+    var lines=t?t.split(/\n/).length:0;
+    lastText="📝 إحصائيات النص من Ghost\nالكلمات: "+ar(words)
+      +"\nالحروف (مع المسافات): "+ar(chars)
+      +"\nالحروف (بدون مسافات): "+ar(noSpace)
+      +"\nالجمل: "+ar(sentences)+"\nالأسطر: "+ar(lines)
+      +"\nوقت القراءة التقريبي: "+dur(words/200)
+      +"\nوقت النطق التقريبي: "+dur(words/130);
+    out.textContent=lastText.split("\n").slice(1).join("\n");
+  }
+  ta.addEventListener("input",count);
+  clearBtn.addEventListener("click",function(){ta.value="";count();ta.focus();});
+  copyBtn.addEventListener("click",function(){
+    function done(){copyBtn.textContent="اننسخ ✅";setTimeout(function(){copyBtn.textContent="نسخ الإحصائيات";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(done).catch(function(){});}
+    else{var x=document.createElement("textarea");x.value=lastText;document.body.appendChild(x);x.select();try{document.execCommand("copy");done();}catch(e){}x.remove();}
+  });
+  count();
+  /* خبر الإصدار v88 */
+  var wn=document.getElementById("whatsnewView");
+  if(wn&&!wn.querySelector(".v88-news")){
+    var item=document.createElement("div");item.className="news-item v88-news";
+    var bb=document.createElement("b");bb.textContent="📝 عدّاد كلمات جوست";
+    var pp=document.createElement("p");
+    pp.textContent="الصق أي نص ويحسب لك جوست فوراً الكلمات والحروف والجمل ووقت القراءة والنطق، مع نسخ الإحصائيات. تلگاه بقسم «أدوات جوست» ويشتغل محلياً بجهازك.";
+    item.appendChild(bb);item.appendChild(pp);
+    var title=wn.querySelector("h2,.panel-title");
+    if(title&&title.nextSibling)wn.insertBefore(item,title.nextSibling);else wn.insertBefore(item,wn.firstChild);
+  }
+})();
+</script>
 </body>
 </html>
