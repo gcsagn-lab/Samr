@@ -201,7 +201,14 @@ async function handleImageGen(env, msg, prompt) {
     return await sendPhoto(env, chatId, bufferFromBase64(image.base64), image.mime, "صورة جوست 👻");
   } catch (e) {
     console.error("gemini image error", e?.message || e);
-    return send(env, chatId, "ما كدرت أولّد الصورة هسه، حاول بعد شوية أو غيّر الوصف.");
+    try {
+      const flux = await fetch("https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?model=flux&width=1024&height=1024&nologo=true");
+      if (!flux.ok) throw new Error("FLUX " + flux.status);
+      return await sendPhoto(env, chatId, new Uint8Array(await flux.arrayBuffer()), flux.headers.get("content-type") || "image/jpeg", "صورة جوست 👻");
+    } catch (e2) {
+      console.error("flux image error", e2?.message || e2);
+      return send(env, chatId, "ما كدرت أولّد الصورة هسه، حاول بعد شوية أو غيّر الوصف.");
+    }
   }
 }
 
