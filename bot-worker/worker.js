@@ -12,7 +12,6 @@ const MAX_TEXT_CHARS = 60_000;
 const DEFAULT_GHOST_CHAT_URL = "https://ghost-server.gcsagn.workers.dev/chat";
 const GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-lite-image";
-const DEFAULT_OLLAMA_URL = "https://11434-agrjxlv5ohcglbcjet5g4ljh64.instabox.tech";
 const SYSTEM =
   "أنت جوست، ذكاء اصطناعي صنّعك صالح عباس. تساعد الناس بالبرمجة بالعربي وبالعراقي، " +
   "تشرح الكود خطوة بخطوة وبأمثلة قصيرة. إذا سُئلت من أنت قل: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس.";
@@ -213,27 +212,14 @@ async function handleImageGen(env, msg, prompt) {
   }
 }
 
-async function mistralChat(env, messages, model = "mistral:7b") {
-  if (model === "mistral:7b" && env.AI) {
-    try {
-      const out = await env.AI.run("@cf/mistralai/mistral-small-3.1-24b-instruct", {
-        messages: [{ role: "system", content: SYSTEM }, ...messages],
-        max_tokens: 1024,
-      });
-      const content = out?.response || out?.result?.response;
-      if (content) return content;
-    } catch (e) { console.error("cloudflare mistral error", e?.message || e); }
-  }
-  const base = (env.OLLAMA_URL || DEFAULT_OLLAMA_URL).replace(/\/$/, "");
-  const res = await fetch(base + "/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model, messages, stream: false }),
+async function mistralChat(env, messages) {
+  if (!env.AI) throw new Error("Workers AI binding missing");
+  const out = await env.AI.run("@cf/mistralai/mistral-small-3.1-24b-instruct", {
+    messages: [{ role: "system", content: SYSTEM }, ...messages],
+    max_tokens: 1024,
   });
-  if (!res.ok) throw new Error(`Ollama ${res.status}`);
-  const data = await res.json();
-  const content = data?.message?.content;
-  if (!content) throw new Error("Ollama returned no content");
+  const content = out?.response || out?.result?.response;
+  if (!content) throw new Error("Cloudflare Mistral returned no content");
   return content;
 }
 
@@ -244,7 +230,7 @@ async function ghostReply(env, uid, user, text) {
   const history = Array.isArray(user.history) ? user.history.slice(-6) : [];
   const useMistral = user.model === "mistral" && (isAdmin(env, uid) || ((user.until || 0) > nowSec() && (user.msgsLeft || 0) > 0));
   const reply = useMistral
-    ? await mistralChat(env, [...history, { role: "user", content: text }], isAdmin(env, uid) ? "ghost-mistral" : "mistral:7b")
+    ? await mistralChat(env, [...history, { role: "user", content: text }])
     : await smartChat(env, [
         { role: "system", content: SYSTEM },
         ...history,
