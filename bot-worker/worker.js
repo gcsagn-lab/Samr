@@ -104,11 +104,12 @@ const typing = (env, chatId) => tg(env, "sendChatAction", { chat_id: chatId, act
 
 async function ghostChat(env, messages) {
   const url = env.GHOST_CHAT_URL || DEFAULT_GHOST_CHAT_URL;
-  const res = await fetch(url, {
+  const init = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model: "kilo-auto/free", messages }),
-  });
+  };
+  const res = env.GHOST_SERVER ? await env.GHOST_SERVER.fetch(url, init) : await fetch(url, init);
   if (!res.ok) throw new Error(`Ghost server ${res.status}`);
   const data = await res.json();
   const content = data?.choices?.[0]?.message?.content;
