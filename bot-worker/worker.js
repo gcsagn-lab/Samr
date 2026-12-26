@@ -12,6 +12,7 @@ const MAX_TEXT_CHARS = 60_000;
 const DEFAULT_GHOST_CHAT_URL = "https://ghost-server.gcsagn.workers.dev/chat";
 const GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-lite-image";
+const DEFAULT_OLLAMA_URL = "https://11434-agrjxlv5ohcglbcjet5g4ljh64.instabox.tech";
 const SYSTEM =
   "أنت جوست، ذكاء اصطناعي صنّعك صالح عباس. تساعد الناس بالبرمجة بالعربي وبالعراقي، " +
   "تشرح الكود خطوة بخطوة وبأمثلة قصيرة. إذا سُئلت من أنت قل: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس.";
@@ -212,16 +213,33 @@ async function handleImageGen(env, msg, prompt) {
   }
 }
 
+async function mistralChat(env, messages, model = "mistral:7b") {
+  const base = (env.OLLAMA_URL || DEFAULT_OLLAMA_URL).replace(/\/$/, "");
+  const res = await fetch(base + "/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages, stream: false }),
+  });
+  if (!res.ok) throw new Error(`Ollama ${res.status}`);
+  const data = await res.json();
+  const content = data?.message?.content;
+  if (!content) throw new Error("Ollama returned no content");
+  return content;
+}
+
 async function ghostReply(env, uid, user, text) {
   if (/^(من انت|منو انت|انت منو|who are you)[؟?\s]*$/i.test(text.trim())) {
     return "أنا جوست، ذكاء اصطناعي صنّعني صالح عباس 👻 أساعدك بالبرمجة بالعربي وبالعراقي خطوة بخطوة.";
   }
   const history = Array.isArray(user.history) ? user.history.slice(-6) : [];
-  const reply = await smartChat(env, [
-    { role: "system", content: SYSTEM },
-    ...history,
-    { role: "user", content: text },
-  ]);
+  const useMistral = user.model === "mistral" && (isAdmin(env, uid) || ((user.until || 0) > nowSec() && (user.msgsLeft || 0) > 0));
+  const reply = useMistral
+    ? await mistralChat(env, [...history, { role: "user", content: text }], isAdmin(env, uid) ? "ghost-mistral" : "mistral:7b")
+    : await smartChat(env, [
+        { role: "system", content: SYSTEM },
+        ...history,
+        { role: "user", content: text },
+      ]);
   user.history = [...history, { role: "user", content: text.slice(0, 2000) }, { role: "assistant", content: reply.slice(0, 2000) }].slice(-6);
   await saveUser(env, uid, user);
   return reply;
@@ -407,7 +425,18 @@ async function handleMessage(env, msg) {
       `عندك ${FREE_DAILY} رسالة مجانية كل يوم. للاشتراك: /buy\n` +
       "عندك كود؟ أرسله هيج: /code GHOST-XXXX-XXXX-XXXX\n" +
       "تكدر ترسل صورة أشرحها، أو ملف كود أعدّله وأرجّعه لك.\n" +
-      "ولتوليد صورة: /image وصف الصورة، أو اكتب: ارسم وصف الصورة.");
+      "ولتوليد صورة: /image وصف الصورة، أو اكتب: ارسم وصف الصورة.\n" +
+      "ولاختيار النموذج: /model");
+  }
+  if (cmd === "/model") {
+    const user = await getUser(env, uid);
+    const current = user.model === "mistral" ? "Ghost Mistral" : "جوست الأساسي";
+    return send(env, chatId, `النموذج الحالي: ${current}\nاختار النموذج:`, {
+      reply_markup: { inline_keyboard: [
+        [{ text: "👻 جوست الأساسي", callback_data: "model:ghost" }],
+        [{ text: "🧠 Ghost Mistral", callback_data: "model:mistral" }],
+      ] },
+    });
   }
   if (cmd === "/image") {
     return handleImageGen(env, msg, text.slice(rawCmd.length).trim());
@@ -450,7 +479,7 @@ async function handleMessage(env, msg) {
     await saveUser(env, uid, user);
     return send(env, chatId, "مسحت سياق المحادثة 👻 ابدي من جديد.");
   }
-  if (text.startsWith("/")) return send(env, chatId, "الأوامر: /start /buy /code /status /image /clear");
+  if (text.startsWith("/")) return send(env, chatId, "الأوامر: /start /buy /code /status /image /model /clear");
   const draw = text.match(/^ارسم(?:لي)?\s+(.+)$/s);
   if (draw) return handleImageGen(env, msg, draw[1].trim());
 
@@ -470,7 +499,19 @@ async function handleCallback(env, cb) {
   const chatId = cb.message?.chat?.id;
   await tg(env, "answerCallbackQuery", { callback_query_id: cb.id }).catch(() => {});
   const data = cb.data || "";
-  if (!data.startsWith("buy:") || !chatId) return;
+  if (!chatId) return;
+  if (data.startsWith("model:")) {
+    const choice = data.split(":")[1];
+    const user = await getUser(env, uid);
+    if (choice === "mistral" && !isAdmin(env, uid) && !((user.until || 0) > nowSec() && (user.msgsLeft || 0) > 0)) {
+      return send(env, chatId, "نموذج Ghost Mistral للمشتركين بس. اشترك من /buy أو فعّل كود بـ /code");
+    }
+    user.model = choice === "mistral" ? "mistral" : "ghost";
+    user.history = [];
+    await saveUser(env, uid, user);
+    return send(env, chatId, user.model === "mistral" ? "تم ✅ صار النموذج Ghost Mistral." : "تم ✅ رجع النموذج لجوست الأساسي.");
+  }
+  if (!data.startsWith("buy:")) return;
   const stars = Number(data.split(":")[1]);
   const plan = PLANS[stars];
   if (!plan) return;
@@ -547,6 +588,7 @@ export default {
           { command: "code", description: "تفعيل كود" },
           { command: "status", description: "حالة اشتراكي" },
           { command: "image", description: "توليد صورة" },
+          { command: "model", description: "اختيار النموذج" },
           { command: "clear", description: "مسح المحادثة" },
         ],
       });
