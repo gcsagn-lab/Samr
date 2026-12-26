@@ -214,6 +214,16 @@ async function handleImageGen(env, msg, prompt) {
 }
 
 async function mistralChat(env, messages, model = "mistral:7b") {
+  if (model === "mistral:7b" && env.AI) {
+    try {
+      const out = await env.AI.run("@cf/mistralai/mistral-small-3.1-24b-instruct", {
+        messages: [{ role: "system", content: SYSTEM }, ...messages],
+        max_tokens: 1024,
+      });
+      const content = out?.response || out?.result?.response;
+      if (content) return content;
+    } catch (e) { console.error("cloudflare mistral error", e?.message || e); }
+  }
   const base = (env.OLLAMA_URL || DEFAULT_OLLAMA_URL).replace(/\/$/, "");
   const res = await fetch(base + "/api/chat", {
     method: "POST",
