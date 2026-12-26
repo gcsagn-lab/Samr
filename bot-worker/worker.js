@@ -152,7 +152,7 @@ async function geminiChat(env, messages) {
 
 async function smartChat(env, messages) {
   if (hasGemini(env)) {
-    try { return await geminiChat(env, messages); } catch { /* رجوع لنموذج جوست الحالي */ }
+    try { return await geminiChat(env, messages); } catch (e) { console.error("gemini chat error", e?.message || e); }
   }
   return ghostChat(env, messages);
 }
@@ -199,7 +199,8 @@ async function handleImageGen(env, msg, prompt) {
   try {
     const image = await geminiImage(env, prompt);
     return await sendPhoto(env, chatId, bufferFromBase64(image.base64), image.mime, "صورة جوست 👻");
-  } catch {
+  } catch (e) {
+    console.error("gemini image error", e?.message || e);
     return send(env, chatId, "ما كدرت أولّد الصورة هسه، حاول بعد شوية أو غيّر الوصف.");
   }
 }
@@ -294,7 +295,7 @@ async function ghostVision(env, buffer, filePath, caption) {
       const text = geminiParts(data).map((p) => p.text || "").join("").trim();
       if (text) return text;
       throw new Error("Gemini returned no text");
-    } catch { /* رجوع لرؤية جوست الحالية */ }
+    } catch (e) { console.error("gemini vision error", e?.message || e); }
   }
   return ghostChat(env, [
     { role: "system", content: SYSTEM },
