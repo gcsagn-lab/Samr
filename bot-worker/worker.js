@@ -1,5 +1,5 @@
 // Ghost AI Telegram Bot — Cloudflare Worker (webhook)
-// لا توكن ولا أسرار داخل الكود: BOT_TOKEN وADMIN_ID وWEBHOOK_SECRET من secrets فقط.
+// لا توكن ولا أسرار داخل الكود: BOT_TOKEN وADMIN_ID وWEBHOOK_SECRET وGEMINI_API_KEY من secrets فقط.
 
 export const PLANS = {
   10: { days: 1, msgs: 500 },
@@ -10,6 +10,8 @@ export const FREE_DAILY = 20;
 const MAX_FILE_BYTES = 2_000_000;
 const MAX_TEXT_CHARS = 60_000;
 const DEFAULT_GHOST_CHAT_URL = "https://ghost-server.gcsagn.workers.dev/chat";
+const GEMINI_TEXT_MODEL = "gemini-2.5-flash";
+const GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image";
 const SYSTEM =
   "أنت جوست، ذكاء اصطناعي صنّعك صالح عباس. تساعد الناس بالبرمجة بالعربي وبالعراقي، " +
   "تشرح الكود خطوة بخطوة وبأمثلة قصيرة. إذا سُئلت من أنت قل: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس.";
@@ -117,12 +119,97 @@ async function ghostChat(env, messages) {
   return content;
 }
 
+const hasGemini = (env) => Boolean(env.GEMINI_API_KEY);
+
+async function geminiGenerate(env, model, body) {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Gemini ${res.status}`);
+  return res.json();
+}
+
+function geminiParts(data) {
+  return data?.candidates?.[0]?.content?.parts || [];
+}
+
+async function geminiChat(env, messages) {
+  const system = messages.filter((m) => m.role === "system").map((m) => String(m.content)).join("\n");
+  const contents = messages.filter((m) => m.role !== "system").map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: String(m.content) }],
+  }));
+  const data = await geminiGenerate(env, GEMINI_TEXT_MODEL, {
+    ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+    contents,
+  });
+  const text = geminiParts(data).map((p) => p.text || "").join("").trim();
+  if (!text) throw new Error("Gemini returned no text");
+  return text;
+}
+
+async function smartChat(env, messages) {
+  if (hasGemini(env)) {
+    try { return await geminiChat(env, messages); } catch { /* رجوع لنموذج جوست الحالي */ }
+  }
+  return ghostChat(env, messages);
+}
+
+async function geminiImage(env, prompt) {
+  const data = await geminiGenerate(env, GEMINI_IMAGE_MODEL, {
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
+  });
+  for (const part of geminiParts(data)) {
+    const inline = part.inlineData || part.inline_data;
+    if (inline?.data) return { base64: inline.data, mime: inline.mimeType || inline.mime_type || "image/png" };
+  }
+  throw new Error("Gemini returned no image");
+}
+
+function bufferFromBase64(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function sendPhoto(env, chatId, bytes, mime, caption = "") {
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  if (caption) form.append("caption", caption);
+  form.append("photo", new Blob([bytes], { type: mime }), "ghost-image.png");
+  const res = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendPhoto`, { method: "POST", body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) throw new Error(`Telegram sendPhoto failed: ${res.status}`);
+  return data.result;
+}
+
+async function handleImageGen(env, msg, prompt) {
+  const chatId = msg.chat.id;
+  const uid = msg.from.id;
+  if (!prompt) return send(env, chatId, "اكتب وصف الصورة هيج: /image شبح أسود فوق بغداد بليل");
+  if (!hasGemini(env)) return send(env, chatId, "توليد الصور بـGemini غير مفعّل بعد 👻 يحتاج مفتاح Gemini ينضاف للبوت أولاً.");
+  const gate = await canChat(env, uid);
+  if (!gate.ok) return send(env, chatId, "خلصت رسائلك المجانية اليوم. اشترك من /buy أو فعّل كود بـ /code");
+  await tg(env, "sendChatAction", { chat_id: chatId, action: "upload_photo" }).catch(() => {});
+  await spend(env, uid, gate.user, gate.subscribed);
+  try {
+    const image = await geminiImage(env, prompt);
+    return await sendPhoto(env, chatId, bufferFromBase64(image.base64), image.mime, "صورة جوست 👻");
+  } catch {
+    return send(env, chatId, "ما كدرت أولّد الصورة هسه، حاول بعد شوية أو غيّر الوصف.");
+  }
+}
+
 async function ghostReply(env, uid, user, text) {
   if (/^(من انت|منو انت|انت منو|who are you)[؟?\s]*$/i.test(text.trim())) {
     return "أنا جوست، ذكاء اصطناعي صنّعني صالح عباس 👻 أساعدك بالبرمجة بالعربي وبالعراقي خطوة بخطوة.";
   }
   const history = Array.isArray(user.history) ? user.history.slice(-6) : [];
-  const reply = await ghostChat(env, [
+  const reply = await smartChat(env, [
     { role: "system", content: SYSTEM },
     ...history,
     { role: "user", content: text },
@@ -194,12 +281,27 @@ function mimeFromPath(path, fallback = "image/jpeg") {
 
 async function ghostVision(env, buffer, filePath, caption) {
   const mime = mimeFromPath(filePath);
+  const ask = caption || "اشرح شنو بالصورة وساعدني بيها، وإذا بيها كود أو خطأ برمجي اشرحه وصلحه.";
+  if (hasGemini(env)) {
+    try {
+      const data = await geminiGenerate(env, GEMINI_TEXT_MODEL, {
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: "user", parts: [
+          { text: ask },
+          { inlineData: { mimeType: mime, data: base64FromBuffer(buffer) } },
+        ] }],
+      });
+      const text = geminiParts(data).map((p) => p.text || "").join("").trim();
+      if (text) return text;
+      throw new Error("Gemini returned no text");
+    } catch { /* رجوع لرؤية جوست الحالية */ }
+  }
   return ghostChat(env, [
     { role: "system", content: SYSTEM },
     {
       role: "user",
       content: [
-        { type: "text", text: caption || "اشرح شنو بالصورة وساعدني بيها، وإذا بيها كود أو خطأ برمجي اشرحه وصلحه." },
+        { type: "text", text: ask },
         { type: "image_url", image_url: { url: `data:${mime};base64,${base64FromBuffer(buffer)}` } },
       ],
     },
@@ -264,7 +366,7 @@ async function handleMedia(env, msg) {
   const ask = caption || "راجع هذا الملف، صلّح أخطاءه وحسّنه، وارجع بالنسخة المعدّلة كاملة فقط بدون شرح.";
   let reply;
   try {
-    reply = await ghostChat(env, [
+    reply = await smartChat(env, [
       { role: "system", content: SYSTEM },
       { role: "user", content: `${ask}\n\nاسم الملف: ${name}\n\`\`\`\n${textIn.slice(0, MAX_TEXT_CHARS)}\n\`\`\`` },
     ]);
@@ -296,7 +398,11 @@ async function handleMessage(env, msg) {
       "هلا بيك 👻 أني جوست، ذكاء اصطناعي صنّعني صالح عباس. أساعدك بالبرمجة خطوة بخطوة.\n" +
       `عندك ${FREE_DAILY} رسالة مجانية كل يوم. للاشتراك: /buy\n` +
       "عندك كود؟ أرسله هيج: /code GHOST-XXXX-XXXX-XXXX\n" +
-      "تكدر ترسل صورة أشرحها، أو ملف كود أعدّله وأرجّعه لك.");
+      "تكدر ترسل صورة أشرحها، أو ملف كود أعدّله وأرجّعه لك.\n" +
+      "ولتوليد صورة: /image وصف الصورة، أو اكتب: ارسم وصف الصورة.");
+  }
+  if (cmd === "/image") {
+    return handleImageGen(env, msg, text.slice(rawCmd.length).trim());
   }
   if (cmd === "/buy" || cmd === "/plans") {
     return send(env, chatId, "اختار خطتك وادفع بنجوم تيليجرام، وبعد الدفع يوصلك كود التفعيل:", { reply_markup: plansKeyboard() });
@@ -336,7 +442,9 @@ async function handleMessage(env, msg) {
     await saveUser(env, uid, user);
     return send(env, chatId, "مسحت سياق المحادثة 👻 ابدي من جديد.");
   }
-  if (text.startsWith("/")) return send(env, chatId, "الأوامر: /start /buy /code /status /clear");
+  if (text.startsWith("/")) return send(env, chatId, "الأوامر: /start /buy /code /status /image /clear");
+  const draw = text.match(/^ارسم(?:لي)?\s+(.+)$/s);
+  if (draw) return handleImageGen(env, msg, draw[1].trim());
 
   const gate = await canChat(env, uid);
   if (!gate.ok) return send(env, chatId, "خلصت رسائلك المجانية اليوم. اشترك من /buy أو فعّل كود بـ /code");
@@ -430,6 +538,7 @@ export default {
           { command: "buy", description: "اشتراك بالنجوم" },
           { command: "code", description: "تفعيل كود" },
           { command: "status", description: "حالة اشتراكي" },
+          { command: "image", description: "توليد صورة" },
           { command: "clear", description: "مسح المحادثة" },
         ],
       });
