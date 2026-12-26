@@ -215,7 +215,7 @@ async function handleImageGen(env, msg, prompt) {
 async function mistralChat(env, messages) {
   if (!env.AI) throw new Error("Workers AI binding missing");
   const out = await env.AI.run("@cf/mistralai/mistral-small-3.1-24b-instruct", {
-    messages: [{ role: "system", content: SYSTEM }, ...messages],
+    messages,
     max_tokens: 1024,
   });
   const content = out?.response || out?.result?.response;
