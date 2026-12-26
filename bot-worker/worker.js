@@ -10,8 +10,8 @@ export const FREE_DAILY = 20;
 const MAX_FILE_BYTES = 2_000_000;
 const MAX_TEXT_CHARS = 60_000;
 const DEFAULT_GHOST_CHAT_URL = "https://ghost-server.gcsagn.workers.dev/chat";
-const GEMINI_TEXT_MODEL = "gemini-2.5-flash";
-const GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image";
+const GEMINI_TEXT_MODEL = "gemini-flash-latest";
+const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-lite-image";
 const SYSTEM =
   "أنت جوست، ذكاء اصطناعي صنّعك صالح عباس. تساعد الناس بالبرمجة بالعربي وبالعراقي، " +
   "تشرح الكود خطوة بخطوة وبأمثلة قصيرة. إذا سُئلت من أنت قل: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس.";
