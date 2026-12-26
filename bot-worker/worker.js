@@ -118,6 +118,9 @@ async function ghostChat(env, messages) {
 }
 
 async function ghostReply(env, uid, user, text) {
+  if (/^(من انت|منو انت|انت منو|who are you)[؟?\s]*$/i.test(text.trim())) {
+    return "أنا جوست، ذكاء اصطناعي صنّعني صالح عباس 👻 أساعدك بالبرمجة بالعربي وبالعراقي خطوة بخطوة.";
+  }
   const history = Array.isArray(user.history) ? user.history.slice(-6) : [];
   const reply = await ghostChat(env, [
     { role: "system", content: SYSTEM },
