@@ -975,6 +975,25 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
               <button class="btn-copy" id="wcClear" type="button">مسح النص</button>
             </div>
           </div>
+          <div class="settings-box" id="listCleanBox">
+            <h3>🧹 منظّف قوائم جوست</h3>
+            <p>عندك قائمة أسماء أو روابط أو أي أسطر بيها تكرار وفراغات؟ الصقها هنا وجوست ينظّفها فوراً: يشيل المكرر والأسطر الفارغة، ويگدر يرتّبها أبجدياً أو يرقّمها. التنظيف يصير <b>محلياً بجهازك فقط</b> والقائمة ما تنحفظ وما تُرسل لأي مكان.</p>
+            <label for="lcIn" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">القائمة (سطر لكل عنصر)</label>
+            <textarea id="lcIn" rows="6" maxlength="200000" placeholder="الصق القائمة هنا، مثال:&#10;أحمد&#10;سارة&#10;أحمد&#10;&#10;علي" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px"></textarea>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-weight:700">
+              <label><input type="checkbox" id="lcDedup" checked> شيل المكرر</label>
+              <label><input type="checkbox" id="lcEmpty" checked> شيل الأسطر الفارغة</label>
+              <label><input type="checkbox" id="lcSort"> رتّب أبجدياً</label>
+              <label><input type="checkbox" id="lcNumber"> رقّم الأسطر</label>
+            </div>
+            <label for="lcOut" style="display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px">القائمة النظيفة</label>
+            <textarea id="lcOut" rows="6" readonly placeholder="النتيجة تطلع هنا فوراً وانت تكتب…" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px"></textarea>
+            <p id="lcStats" aria-live="polite" style="margin:0 0 10px;font-weight:700">الأسطر: ٠</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-copy" id="lcCopy" type="button">نسخ القائمة النظيفة</button>
+              <button class="btn-copy" id="lcClear" type="button">مسح الكل</button>
+            </div>
+          </div>
         </section>
 
         <!-- برومبت مخصص -->
@@ -5382,6 +5401,68 @@ if(wn&&!wn.querySelector(".v84-news")){
     var bb=document.createElement("b");bb.textContent="📝 عدّاد كلمات جوست";
     var pp=document.createElement("p");
     pp.textContent="الصق أي نص ويحسب لك جوست فوراً الكلمات والحروف والجمل ووقت القراءة والنطق، مع نسخ الإحصائيات. تلگاه بقسم «أدوات جوست» ويشتغل محلياً بجهازك.";
+    item.appendChild(bb);item.appendChild(pp);
+    var title=wn.querySelector("h2,.panel-title");
+    if(title&&title.nextSibling)wn.insertBefore(item,title.nextSibling);else wn.insertBefore(item,wn.firstChild);
+  }
+})();
+</script>
+<script>
+/* ---------- منظّف قوائم جوست v90 (محلي فقط، بدون حفظ) ---------- */
+(function(){
+  var inp=document.getElementById("lcIn"); if(!inp) return;
+  var out=document.getElementById("lcOut"),stats=document.getElementById("lcStats"),
+      dedup=document.getElementById("lcDedup"),empty=document.getElementById("lcEmpty"),
+      sort=document.getElementById("lcSort"),number=document.getElementById("lcNumber"),
+      copyBtn=document.getElementById("lcCopy"),clearBtn=document.getElementById("lcClear");
+  function ar(n){return Number(n).toLocaleString("ar-EG");}
+  function clean(){
+    var raw=inp.value?inp.value.split(/\r?\n/):[];
+    var total=raw.length,lines=raw.map(function(x){return x.trim();});
+    var removedEmpty=0,removedDup=0;
+    if(empty.checked){
+      var before=lines.length;
+      lines=lines.filter(function(x){return x!=="";});
+      removedEmpty=before-lines.length;
+    }
+    if(dedup.checked){
+      var seen={},uniq=[];
+      lines.forEach(function(x){
+        var key=x.toLocaleLowerCase();
+        if(seen[key]){removedDup++;}
+        else{seen[key]=true;uniq.push(x);}
+      });
+      lines=uniq;
+    }
+    if(sort.checked){
+      lines=lines.slice().sort(function(a,b){return a.localeCompare(b,"ar");});
+    }
+    var result=number.checked
+      ? lines.map(function(x,i){return (i+1)+". "+x;})
+      : lines;
+    out.value=result.join("\n");
+    stats.textContent="الأسطر قبل: "+ar(total)+" • بعد التنظيف: "+ar(lines.length)
+      +" • انشال فارغ: "+ar(removedEmpty)+" • انشال مكرر: "+ar(removedDup);
+  }
+  [inp,dedup,empty,sort,number].forEach(function(el){
+    el.addEventListener("input",clean);
+    el.addEventListener("change",clean);
+  });
+  clearBtn.addEventListener("click",function(){inp.value="";clean();inp.focus();});
+  copyBtn.addEventListener("click",function(){
+    if(!out.value) return;
+    function done(){copyBtn.textContent="اننسخ ✅";setTimeout(function(){copyBtn.textContent="نسخ القائمة النظيفة";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out.value).then(done).catch(function(){});}
+    else{out.select();try{document.execCommand("copy");done();}catch(e){}}
+  });
+  clean();
+  /* خبر الإصدار v90 */
+  var wn=document.getElementById("whatsnewView");
+  if(wn&&!wn.querySelector(".v90-news")){
+    var item=document.createElement("div");item.className="news-item v90-news";
+    var bb=document.createElement("b");bb.textContent="🧹 منظّف قوائم جوست";
+    var pp=document.createElement("p");
+    pp.textContent="الصق أي قائمة وجوست يشيل المكرر والأسطر الفارغة فوراً، مع ترتيب أبجدي وترقيم ونسخ النتيجة. تلگاه بقسم «أدوات جوست» ويشتغل محلياً بجهازك.";
     item.appendChild(bb);item.appendChild(pp);
     var title=wn.querySelector("h2,.panel-title");
     if(title&&title.nextSibling)wn.insertBefore(item,title.nextSibling);else wn.insertBefore(item,wn.firstChild);
