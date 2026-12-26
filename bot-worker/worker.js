@@ -412,6 +412,25 @@ export default {
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       return Response.json({ ok: true, service: "ghost-telegram-bot" });
     }
+    if (request.method === "GET" && url.pathname === "/setup") {
+      if (!env.BOT_TOKEN) return Response.json({ ok: false, error: "BOT_TOKEN missing" }, { status: 500 });
+      const me = await tg(env, "getMe", {});
+      const hook = await tg(env, "setWebhook", {
+        url: url.origin + "/webhook",
+        allowed_updates: ["message", "callback_query", "pre_checkout_query"],
+        drop_pending_updates: false,
+      });
+      const cmds = await tg(env, "setMyCommands", {
+        commands: [
+          { command: "start", description: "بدء" },
+          { command: "buy", description: "اشتراك بالنجوم" },
+          { command: "code", description: "تفعيل كود" },
+          { command: "status", description: "حالة اشتراكي" },
+          { command: "clear", description: "مسح المحادثة" },
+        ],
+      });
+      return Response.json({ ok: Boolean(me?.username && hook && cmds), bot: me?.username || null, webhook: Boolean(hook), commands: Boolean(cmds) });
+    }
     if (request.method !== "POST" || url.pathname !== "/webhook") {
       return new Response("Not found", { status: 404 });
     }
