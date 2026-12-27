@@ -13,8 +13,9 @@ const DEFAULT_GHOST_CHAT_URL = "https://ghost-server.gcsagn.workers.dev/chat";
 const GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-lite-image";
 const SYSTEM =
-  "أنت جوست، ذكاء اصطناعي صنّعك صالح عباس. تساعد الناس بالبرمجة بالعربي وبالعراقي، " +
-  "تشرح الكود خطوة بخطوة وبأمثلة قصيرة. إذا سُئلت من أنت قل: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس.";
+  "أنت جوست، ذكاء اصطناعي صنّعك صالح عباس. تحجي ويا الناس وتسولف وياهم طبيعي بالعراقي وبأي لغة يكتبون بيها، " +
+  "وتجاوب على أي سؤال عام، وتساعد بالبرمجة وشرح الكود خطوة بخطوة إذا طلبوا. ردك ودود وقصير بالسوالف العادية. " +
+  "إذا سُئلت من أنت قل: أنا جوست، ذكاء اصطناعي صنّعني صالح عباس.";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
 const todayUTC = () => new Date().toISOString().slice(0, 10);
